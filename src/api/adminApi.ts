@@ -1,0 +1,15 @@
+import api from './client';
+
+export const adminApi = {
+  getOverviewMetrics: () => api.get('/admin/overview-metrics'),
+  getUsers: (role?: string) => api.get('/admin/users', { params: { role } }),
+  updateUserStatus: (id: string, status: 'active' | 'suspended') =>
+    api.put(`/admin/users/${id}/status`, { status }),
+  getAgencies: () => api.get('/admin/agencies'),
+  updateAgencyVerification: (id: string, verificationStatus: 'verified' | 'pending' | 'rejected') =>
+    api.put(`/admin/agencies/${id}/verification`, { verificationStatus }),
+  getPricingSettings: () => api.get('/admin/pricing-settings'),
+  updatePricingSettings: (data: any) => api.put('/admin/pricing-settings', data),
+  getAuditLogs: () => api.get('/admin/audit-logs'),
+  triggerJobAssistCycle: () => api.post('/admin/trigger-job-assist-cycle'),
+};

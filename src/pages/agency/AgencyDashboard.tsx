@@ -1,0 +1,691 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { agencyApi } from '../../api/agencyApi';
+import { useAuthStore } from '../../store/authStore';
+import { Badge } from '../../components/Badge';
+import { Modal } from '../../components/Modal';
+import { AuthModal } from '../../components/AuthModal';
+import {
+  Briefcase,
+  Layers,
+  Coins,
+  Users,
+  Plus,
+  Clock,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  Building2,
+  Phone,
+  Mail,
+  MapPin,
+  Calendar,
+  AlertCircle
+} from 'lucide-react';
+
+export const AgencyDashboard: React.FC = () => {
+  const { isAuthenticated } = useAuthStore();
+  const [data, setData] = useState<any>(null);
+  const [requirements, setRequirements] = useState<any[]>([]);
+  const [slots, setSlots] = useState<any[]>([]);
+  const [clients, setClients] = useState<any[]>([]);
+  const [walletData, setWalletData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'requirements' | 'clients' | 'slots' | 'wallet'>('requirements');
+
+  // Modals
+  const [isSlotModalOpen, setIsSlotModalOpen] = useState(false);
+  const [slotQuantity, setSlotQuantity] = useState(1);
+  const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
+  const [walletAmount, setWalletAmount] = useState(2500);
+  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // New Client Form State
+  const [newClientName, setNewClientName] = useState('');
+  const [newClientIndustry, setNewClientIndustry] = useState('Information Technology');
+  const [newClientContactPerson, setNewClientContactPerson] = useState('');
+  const [newClientContactEmail, setNewClientContactEmail] = useState('');
+  const [newClientContactPhone, setNewClientContactPhone] = useState('');
+  const [newClientCity, setNewClientCity] = useState('Bengaluru');
+  const [newClientNotes, setNewClientNotes] = useState('');
+  const [submittingClient, setSubmittingClient] = useState(false);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const [statsRes, reqsRes, slotsRes, clientsRes, walletRes] = await Promise.all([
+        agencyApi.getDashboardStats(),
+        agencyApi.getRequirements(),
+        agencyApi.getSlots(),
+        agencyApi.getClients(),
+        agencyApi.getWallet(),
+      ]);
+
+      if (statsRes.data.success) setData(statsRes.data);
+      if (reqsRes.data.success) setRequirements(reqsRes.data.requirements);
+      if (slotsRes.data.success) setSlots(slotsRes.data.slots);
+      if (clientsRes.data.success) setClients(clientsRes.data.clients);
+      if (walletRes.data.success) setWalletData(walletRes.data);
+    } catch (err) {
+      console.error('Agency dashboard load error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handlePurchaseSlots = async () => {
+    try {
+      const res = await agencyApi.purchaseSlots(slotQuantity);
+      if (res.data.success) {
+        alert(`Successfully purchased ${slotQuantity} slot(s)!`);
+        setIsSlotModalOpen(false);
+        loadData();
+      }
+    } catch (err: any) {
+      alert(`Slot purchase error: ${err.message}`);
+    }
+  };
+
+  const handleExtendSlot = async (slotId: string) => {
+    try {
+      const res = await agencyApi.extendSlot(slotId);
+      if (res.data.success) {
+        alert(res.data.message);
+        loadData();
+      }
+    } catch (err: any) {
+      alert(`Extension error: ${err.response?.data?.message || err.message}`);
+    }
+  };
+
+  const handleTopupWallet = async () => {
+    try {
+      const res = await agencyApi.addWalletFunds(walletAmount);
+      if (res.data.success) {
+        alert(res.data.message);
+        setIsWalletModalOpen(false);
+        loadData();
+      }
+    } catch (err: any) {
+      alert(`Top-up error: ${err.message}`);
+    }
+  };
+
+  const handleCreateClient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newClientName) {
+      alert('Client name is required.');
+      return;
+    }
+    try {
+      setSubmittingClient(true);
+      const res = await agencyApi.createClient({
+        clientName: newClientName,
+        industry: newClientIndustry,
+        contactPerson: newClientContactPerson,
+        contactEmail: newClientContactEmail,
+        contactPhone: newClientContactPhone,
+        city: newClientCity,
+        notes: newClientNotes,
+      });
+
+      if (res.data.success) {
+        alert('Client added successfully!');
+        setIsClientModalOpen(false);
+        // Reset form
+        setNewClientName('');
+        setNewClientContactPerson('');
+        setNewClientContactEmail('');
+        setNewClientContactPhone('');
+        setNewClientNotes('');
+        loadData();
+      }
+    } catch (err: any) {
+      alert(`Error adding client: ${err.message}`);
+    } finally {
+      setSubmittingClient(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-96 items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-r-transparent"></div>
+          <p className="mt-3 text-sm font-medium text-slate-600">Loading Agency Recruitment Workspace...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { stats, agency } = data || {};
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {!isAuthenticated && (
+        <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
+            <div>
+              <p className="font-bold">Viewing Recruitment Agency Portal in Guest Mode</p>
+              <p className="text-amber-700">Sign in to your agency recruiter account or quick-switch to manage slots, client requisitions, and wallet balances.</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsAuthModalOpen(true)}
+            className="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-semibold text-white shadow hover:bg-indigo-700 transition"
+          >
+            Sign In / Switch Persona
+          </button>
+        </div>
+      )}
+
+      {/* Top Welcome Bar */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-extrabold text-slate-900">{agency?.name || 'Recruitment Agency'}</h1>
+              <Badge variant="success">Tenant Isolated</Badge>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Official Email: {agency?.officialEmail} • City: {agency?.city} • GST: {agency?.gstNumber || '29ABCDE1234F1Z5'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => setIsSlotModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition shadow-sm"
+            >
+              <Layers className="h-4 w-4" /> Buy Slots (₹2,500)
+            </button>
+            <button
+              onClick={() => setIsWalletModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition shadow-sm"
+            >
+              <Coins className="h-4 w-4" /> Wallet: ₹{agency?.walletBalanceRupees || 0}
+            </button>
+            <Link
+              to="/agency/requirements/new"
+              className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
+            >
+              <Plus className="h-4 w-4" /> Create Requirement
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Available Slots</span>
+            <div className="h-8 w-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <Layers className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 mt-3">{stats?.availableSlots || 0}</p>
+          <p className="text-xs text-slate-500 mt-1">{stats?.occupiedSlots || 0} slots actively occupied</p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Active Requirements</span>
+            <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <Briefcase className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 mt-3">{stats?.activeRequirements || 0}</p>
+          <p className="text-xs text-slate-500 mt-1">Live client positions</p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Clients</span>
+            <div className="h-8 w-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+              <Users className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 mt-3">{clients.length || 0}</p>
+          <p className="text-xs text-slate-500 mt-1">Enterprise hiring accounts</p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Wallet Balance</span>
+            <div className="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <Coins className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 mt-3">₹{agency?.walletBalanceRupees || 0}</p>
+          <p className="text-xs text-slate-500 mt-1">60-day credit validity ledger</p>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex border-b border-slate-200 mb-6 space-x-6 overflow-x-auto">
+        <button
+          onClick={() => setActiveTab('requirements')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'requirements' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Active Requirements ({requirements.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('clients')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'clients' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Client Management ({clients.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('slots')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'slots' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Requirement Slots Lifecycle ({slots.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('wallet')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'wallet' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Rupee Wallet & Invoices
+        </button>
+      </div>
+
+      {/* Tab 1: Requirements List */}
+      {activeTab === 'requirements' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Active Job Requirements</h2>
+              <p className="text-xs text-slate-500">Each active requirement consumes 1 requirement slot (30-day lifecycle).</p>
+            </div>
+            <Link
+              to="/agency/requirements/new"
+              className="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              <Plus className="h-4 w-4" /> New Requirement
+            </Link>
+          </div>
+
+          {requirements.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-500">
+              No active requirements. Use your available slot to create a new requirement!
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {requirements.map((req) => (
+                <div key={req._id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-slate-900">{req.title}</h3>
+                      <Badge variant={req.status === 'active' ? 'success' : 'neutral'}>
+                        {req.status.toUpperCase()}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Client: <span className="font-semibold text-slate-700">{req.clientId?.clientName || 'Client'}</span> • Location: {req.location} • Experience: {req.minExperienceYears}-{req.maxExperienceYears} yrs • Salary: ₹{req.minSalaryLPA}-{req.maxSalaryLPA} LPA
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Link
+                      to={`/agency/requirements/${req._id}`}
+                      className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm"
+                    >
+                      Matching Intelligence & Reveal <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 2: Client Management */}
+      {activeTab === 'clients' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Client Accounts & Hiring Partners</h2>
+              <p className="text-xs text-slate-500">Manage client details and track requirement history.</p>
+            </div>
+            <button
+              onClick={() => setIsClientModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
+            >
+              <Plus className="h-4 w-4" /> Add New Client
+            </button>
+          </div>
+
+          {clients.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-500">
+              No clients added yet. Click 'Add New Client' to get started.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {clients.map((c) => (
+                <div key={c._id} className="rounded-xl border border-slate-200 p-4 bg-slate-50/50">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{c.clientName}</h3>
+                      <span className="text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                        {c.industry || 'IT'}
+                      </span>
+                    </div>
+                    <span className="text-xs text-slate-400">{c.city}</span>
+                  </div>
+
+                  <div className="mt-3 space-y-1 text-xs text-slate-600">
+                    <p className="flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-slate-400" /> Contact: {c.contactPerson || 'N/A'}
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Mail className="h-3.5 w-3.5 text-slate-400" /> {c.contactEmail || 'N/A'}
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Phone className="h-3.5 w-3.5 text-slate-400" /> {c.contactPhone || 'N/A'}
+                    </p>
+                  </div>
+
+                  {c.notes && (
+                    <p className="mt-2 text-[11px] text-slate-500 italic bg-white p-2 rounded border border-slate-200">
+                      "{c.notes}"
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 3: Requirement Slots Lifecycle */}
+      {activeTab === 'slots' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Requirement Slots Lifecycle (30-Day Policy)</h2>
+              <p className="text-xs text-slate-500">
+                One slot enables one active client requirement. After genuine closure, the slot is released for reuse.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsSlotModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
+            >
+              <Plus className="h-4 w-4" /> Purchase Slots (₹2,500)
+            </button>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {slots.map((s) => (
+              <div key={s._id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-slate-900">{s.slotCode}</span>
+                    <Badge variant={s.status === 'occupied' ? 'warning' : 'success'}>
+                      {s.status.toUpperCase()}
+                    </Badge>
+                    {s.reusableCount > 0 && (
+                      <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold">
+                        Reused {s.reusableCount}x
+                      </span>
+                    )}
+                  </div>
+                  {s.expiresDate && (
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Expires: {new Date(s.expiresDate).toLocaleDateString()} • Extension: {s.extensionGranted ? 'Granted (+15 days)' : 'Available'}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  {s.status === 'occupied' && !s.extensionGranted && (
+                    <button
+                      onClick={() => handleExtendSlot(s._id)}
+                      className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition"
+                    >
+                      Apply 15-Day Extension
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4: Rupee Wallet & Ledger */}
+      {activeTab === 'wallet' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Agency Rupee-Based Wallet & Ledger</h2>
+              <p className="text-xs text-slate-500">
+                Credits are maintained in separate credit lots with strict 60-day expiry dates. Deductions follow FIFO.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsWalletModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm"
+            >
+              <Coins className="h-4 w-4" /> Add Funds
+            </button>
+          </div>
+
+          <div className="rounded-xl bg-emerald-50 p-4 border border-emerald-200 mb-6 flex justify-between items-baseline">
+            <div>
+              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Current Balance</span>
+              <div className="text-3xl font-black text-emerald-900 mt-1">₹{agency?.walletBalanceRupees || 0}</div>
+            </div>
+            <span className="text-xs text-emerald-700 font-semibold">FIFO Credit Ledger Active</span>
+          </div>
+
+          <h3 className="text-sm font-bold text-slate-900 mb-3">Transaction History</h3>
+          <div className="divide-y divide-slate-100 font-mono text-xs">
+            {walletData?.transactions?.length === 0 ? (
+              <p className="py-4 text-center text-slate-400">No transactions recorded yet.</p>
+            ) : (
+              walletData?.transactions?.map((tx: any) => (
+                <div key={tx._id} className="py-3 flex items-center justify-between">
+                  <div>
+                    <span className={`font-bold ${tx.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                      [{tx.type.toUpperCase()}] ₹{tx.amountRupees}
+                    </span>
+                    <span className="text-slate-600 ml-2">({tx.description})</span>
+                    {tx.expiryDate && (
+                      <span className="text-[11px] text-slate-400 block sm:inline sm:ml-2">
+                        Lot Expiry: {new Date(tx.expiryDate).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <span className="text-slate-700 font-semibold">Balance: ₹{tx.balanceAfterRupees}</span>
+                    <span className="text-[10px] text-slate-400 block">{new Date(tx.createdAt).toLocaleDateString()}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Slot Purchase Modal */}
+      <Modal
+        isOpen={isSlotModalOpen}
+        onClose={() => setIsSlotModalOpen(false)}
+        title="Purchase Requirement Slots"
+        subtitle="One slot allows one active client requirement"
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl bg-indigo-50 p-4 border border-indigo-200">
+            <div className="flex justify-between items-baseline">
+              <span className="text-2xl font-black text-indigo-900">₹2,500</span>
+              <span className="text-xs font-semibold text-indigo-700">Per Slot (+ 18% GST = ₹2,950 total)</span>
+            </div>
+            <p className="mt-2 text-xs text-indigo-800">
+              Each slot allows 30-day active requirement recruitment with a possible 15-day extension upon client hiring confirmation.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Quantity of Slots:</label>
+            <input
+              type="number"
+              min={1}
+              max={10}
+              value={slotQuantity}
+              onChange={(e) => setSlotQuantity(parseInt(e.target.value) || 1)}
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+            />
+          </div>
+
+          <div className="py-2 border-t border-slate-100 flex justify-between text-xs font-bold text-slate-800">
+            <span>Total Payable:</span>
+            <span>₹{(2500 * slotQuantity * 1.18).toFixed(2)}</span>
+          </div>
+
+          <button
+            onClick={handlePurchaseSlots}
+            className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700"
+          >
+            Confirm Slot Purchase
+          </button>
+        </div>
+      </Modal>
+
+      {/* Wallet Topup Modal */}
+      <Modal
+        isOpen={isWalletModalOpen}
+        onClose={() => setIsWalletModalOpen(false)}
+        title="Agency Wallet Recharge"
+        subtitle="Credits have a strict 60-day validity policy"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Top-up Amount (₹):</label>
+            <input
+              type="number"
+              min={500}
+              step={500}
+              value={walletAmount}
+              onChange={(e) => setWalletAmount(parseInt(e.target.value) || 500)}
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+            />
+          </div>
+          <button
+            onClick={handleTopupWallet}
+            className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700"
+          >
+            Credit Wallet Now
+          </button>
+        </div>
+      </Modal>
+
+      {/* Add Client Modal */}
+      <Modal
+        isOpen={isClientModalOpen}
+        onClose={() => setIsClientModalOpen(false)}
+        title="Add New Hiring Client"
+        subtitle="Client records are isolated to your agency tenant"
+      >
+        <form onSubmit={handleCreateClient} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Client Company Name:</label>
+            <input
+              type="text"
+              value={newClientName}
+              onChange={(e) => setNewClientName(e.target.value)}
+              placeholder="e.g. Wipro Digital Enterprise"
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Industry:</label>
+              <input
+                type="text"
+                value={newClientIndustry}
+                onChange={(e) => setNewClientIndustry(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">City:</label>
+              <input
+                type="text"
+                value={newClientCity}
+                onChange={(e) => setNewClientCity(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Contact Person:</label>
+              <input
+                type="text"
+                value={newClientContactPerson}
+                onChange={(e) => setNewClientContactPerson(e.target.value)}
+                placeholder="Hiring Manager"
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Contact Email:</label>
+              <input
+                type="email"
+                value={newClientContactEmail}
+                onChange={(e) => setNewClientContactEmail(e.target.value)}
+                placeholder="contact@client.com"
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Notes / Partnership Terms:</label>
+            <textarea
+              rows={2}
+              value={newClientNotes}
+              onChange={(e) => setNewClientNotes(e.target.value)}
+              placeholder="e.g. Tier-1 enterprise vendor agreement for cloud engineering roles."
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submittingClient}
+            className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700"
+          >
+            {submittingClient ? 'Adding Client...' : 'Save Client'}
+          </button>
+        </form>
+      </Modal>
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => {
+          setIsAuthModalOpen(false);
+          loadData();
+        }}
+        initialRole="agency_admin"
+      />
+    </div>
+  );
+};
