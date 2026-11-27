@@ -3,10 +3,13 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
+import { CandidateLogin } from './pages/candidate/CandidateLogin';
 import { CandidateDashboard } from './pages/candidate/CandidateDashboard';
+import { AgencyLogin } from './pages/agency/AgencyLogin';
 import { AgencyDashboard } from './pages/agency/AgencyDashboard';
 import { RequirementCreate } from './pages/agency/RequirementCreate';
 import { RequirementDetail } from './pages/agency/RequirementDetail';
+import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
 export const App: React.FC = () => {
@@ -17,7 +20,14 @@ export const App: React.FC = () => {
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            
+
+            {/* Public Authentication Portals */}
+            <Route path="/candidate/login" element={<CandidateLogin />} />
+            <Route path="/agency/login" element={<AgencyLogin />} />
+
+            {/* Private Super Admin Login */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+
             {/* Candidate Portal: Strictly candidate & super_admin only */}
             <Route
               path="/candidate"
@@ -28,11 +38,11 @@ export const App: React.FC = () => {
               }
             />
 
-            {/* Agency Portal: Strictly agency_admin & super_admin only */}
+            {/* Agency Portal: Strictly agency_admin, recruiter & super_admin only */}
             <Route
               path="/agency"
               element={
-                <ProtectedRoute allowedRoles={['agency_admin', 'super_admin']}>
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <AgencyDashboard />
                 </ProtectedRoute>
               }
@@ -40,7 +50,7 @@ export const App: React.FC = () => {
             <Route
               path="/agency/requirements/new"
               element={
-                <ProtectedRoute allowedRoles={['agency_admin', 'super_admin']}>
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <RequirementCreate />
                 </ProtectedRoute>
               }
@@ -48,7 +58,7 @@ export const App: React.FC = () => {
             <Route
               path="/agency/requirements/:id"
               element={
-                <ProtectedRoute allowedRoles={['agency_admin', 'super_admin']}>
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <RequirementDetail />
                 </ProtectedRoute>
               }

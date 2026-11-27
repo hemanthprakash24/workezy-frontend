@@ -17,22 +17,54 @@ interface AuthState {
   logout: () => void;
 }
 
+const safeStorage = {
+  getItem: (key: string): string | null => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage.getItem(key);
+      }
+    } catch {}
+    return null;
+  },
+  setItem: (key: string, value: string): void => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(key, value);
+      }
+    } catch {}
+  },
+  removeItem: (key: string): void => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(key);
+      }
+    } catch {}
+  },
+};
+
 export const useAuthStore = create<AuthState>((set) => {
-  const savedToken = localStorage.getItem('workessy_token');
-  const savedUser = localStorage.getItem('workessy_user');
+  const savedToken = safeStorage.getItem('workessy_token');
+  const savedUser = safeStorage.getItem('workessy_user');
+
+  let parsedUser: User | null = null;
+  if (savedUser) {
+    try {
+      parsedUser = JSON.parse(savedUser);
+    } catch {}
+  }
 
   return {
     token: savedToken,
-    user: savedUser ? JSON.parse(savedUser) : null,
-    isAuthenticated: Boolean(savedToken && savedUser),
+    user: parsedUser,
+    isAuthenticated: Boolean(savedToken && parsedUser),
     setAuth: (token: string, user: User) => {
-      localStorage.setItem('workessy_token', token);
-      localStorage.setItem('workessy_user', JSON.stringify(user));
+      safeStorage.setItem('workessy_token', token);
+      safeStorage.setItem('workessy_user', JSON.stringify(user));
       set({ token, user, isAuthenticated: true });
     },
     logout: () => {
-      localStorage.removeItem('workessy_token');
-      localStorage.removeItem('workessy_user');
+      safeStorage.removeItem('workessy_token');
+      safeStorage.removeItem('workessy_user');
       set({ token: null, user: null, isAuthenticated: false });
     },
   };

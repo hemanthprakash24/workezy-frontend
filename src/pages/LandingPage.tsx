@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { authApi } from '../api/authApi';
 import {
   Sparkles,
   Briefcase,
@@ -17,40 +16,21 @@ import {
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { setAuth } = useAuthStore();
-  const [loading, setLoading] = useState<string | null>(null);
+  const { user, isAuthenticated } = useAuthStore();
 
-  // Quick Demo Login Handler
-  const handleQuickDemoLogin = async (role: 'candidate' | 'agency' | 'admin') => {
-    setLoading(role);
-    try {
-      let email = 'arun.java@example.com';
-      let password = 'Candidate#2026';
-      let targetPath = '/candidate';
+  const handleCandidatePortal = () => {
+    if (isAuthenticated && user?.role === 'candidate') {
+      navigate('/candidate');
+    } else {
+      navigate('/candidate/login');
+    }
+  };
 
-      if (role === 'agency') {
-        email = 'recruiter@apextalent.com';
-        password = 'ApexRecruiter#2026';
-        targetPath = '/agency';
-      } else if (role === 'admin') {
-        email = 'admin@workessy.com';
-        password = 'WorkessyAdmin#2026';
-        targetPath = '/admin';
-      }
-
-      const res = await authApi.login({ email, password });
-      if (res.data.success) {
-        setAuth(res.data.token, res.data.user);
-        navigate(targetPath);
-      }
-    } catch (err: any) {
-      console.error('Demo login error:', err);
-      // Fallback direct navigation for offline review
-      if (role === 'candidate') navigate('/candidate');
-      else if (role === 'agency') navigate('/agency');
-      else navigate('/admin');
-    } finally {
-      setLoading(null);
+  const handleAgencyPortal = () => {
+    if (isAuthenticated && (user?.role === 'agency_admin' || user?.role === 'recruiter')) {
+      navigate('/agency');
+    } else {
+      navigate('/agency/login');
     }
   };
 
@@ -73,7 +53,7 @@ export const LandingPage: React.FC = () => {
             Workessy analyzes candidates at the project and responsibility level—evaluating whether a skill was demonstrated in the current project, earlier projects, or merely mentioned in general.
           </p>
 
-          {/* Instant Access Portal Cards */}
+          {/* Access Portal Cards */}
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Candidate Portal */}
             <div className="rounded-2xl border border-slate-700 bg-slate-800/80 p-6 backdrop-blur transition hover:border-emerald-500/50 hover:shadow-xl hover:shadow-emerald-500/10 flex flex-col justify-between">
@@ -88,11 +68,10 @@ export const LandingPage: React.FC = () => {
               </div>
               <div className="mt-6 pt-4 border-t border-slate-700/60">
                 <button
-                  onClick={() => handleQuickDemoLogin('candidate')}
-                  disabled={loading !== null}
+                  onClick={handleCandidatePortal}
                   className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
                 >
-                  {loading === 'candidate' ? 'Authenticating...' : 'Enter Candidate Portal'} <ArrowRight className="h-4 w-4" />
+                  Enter Candidate Portal <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -110,34 +89,32 @@ export const LandingPage: React.FC = () => {
               </div>
               <div className="mt-6 pt-4 border-t border-slate-700/60">
                 <button
-                  onClick={() => handleQuickDemoLogin('agency')}
-                  disabled={loading !== null}
+                  onClick={handleAgencyPortal}
                   className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
                 >
-                  {loading === 'agency' ? 'Authenticating...' : 'Enter Agency Portal'} <ArrowRight className="h-4 w-4" />
+                  Enter Agency Portal <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Super Admin */}
+            {/* Enterprise Platform Governance */}
             <div className="rounded-2xl border border-slate-700 bg-slate-800/80 p-6 backdrop-blur transition hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/10 flex flex-col justify-between">
               <div>
                 <div className="h-10 w-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mb-4">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
-                <h3 className="text-xl font-bold text-white">Super Admin Control</h3>
+                <h3 className="text-xl font-bold text-white">Platform Governance</h3>
                 <p className="mt-2 text-sm text-slate-300">
-                  Dynamic business pricing, slot limits, AI provider selection, revenue metrics, audit logs & governance.
+                  Multi-tenant isolation, 100% mathematical matching, Razorpay webhook idempotency, and multi-tier AI resilience.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-700/60">
-                <button
-                  onClick={() => handleQuickDemoLogin('admin')}
-                  disabled={loading !== null}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500"
+                <a
+                  href="#evidence-intelligence"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-700/50 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-700 hover:text-white"
                 >
-                  {loading === 'admin' ? 'Authenticating...' : 'Enter Super Admin'} <ArrowRight className="h-4 w-4" />
-                </button>
+                  Learn Architecture <ArrowRight className="h-4 w-4" />
+                </a>
               </div>
             </div>
           </div>
@@ -145,7 +122,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Core Differentiation: 3 Skill Categories */}
-      <section className="py-20 border-b border-slate-200 bg-white">
+      <section id="evidence-intelligence" className="py-20 border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-600">The Workessy Difference</h2>
