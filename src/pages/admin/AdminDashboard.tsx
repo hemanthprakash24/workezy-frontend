@@ -15,7 +15,10 @@ import {
   History,
   CheckCircle,
   Play,
-  AlertCircle
+  AlertCircle,
+  Activity,
+  Terminal,
+  XCircle,
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -29,6 +32,12 @@ export const AdminDashboard: React.FC = () => {
   const [savingSettings, setSavingSettings] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'metrics' | 'settings' | 'users' | 'agencies' | 'logs'>('metrics');
+
+  // Live AI Subsystem State
+  const [aiStatus, setAiStatus] = useState<any>(null);
+  const [checkingAIHealth, setCheckingAIHealth] = useState(false);
+  const [aiTestResult, setAiTestResult] = useState<any>(null);
+  const [runningAITest, setRunningAITest] = useState(false);
 
   const loadAll = async () => {
     try {
@@ -95,6 +104,40 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  const checkAIHealth = async () => {
+    try {
+      setCheckingAIHealth(true);
+      const res = await adminApi.getAIStatus();
+      if (res.data.success) {
+        setAiStatus(res.data);
+      }
+    } catch (err: any) {
+      alert(`AI Health Check failed: ${err.response?.data?.message || err.message}`);
+    } finally {
+      setCheckingAIHealth(false);
+    }
+  };
+
+  const runAITest = async () => {
+    try {
+      setRunningAITest(true);
+      setAiTestResult(null);
+      const res = await adminApi.testAIProvider({
+        provider: settings?.aiProvider || 'ollama',
+        model: settings?.activeAIModel || 'qwen2.5:3b',
+        baseUrl: settings?.ollamaBaseUrl || 'http://127.0.0.1:11434',
+        timeoutMs: settings?.ollamaTimeoutMs || 30000,
+      });
+      if (res.data.success) {
+        setAiTestResult(res.data);
+      }
+    } catch (err: any) {
+      alert(`AI Test failed: ${err.response?.data?.message || err.message}`);
+    } finally {
+      setRunningAITest(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-96 items-center justify-center">
@@ -108,23 +151,6 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {!isAuthenticated && (
-        <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
-            <div>
-              <p className="font-bold">Viewing Central Super Admin Portal in Guest Mode</p>
-              <p className="text-amber-700">Sign in with administrator credentials or quick-switch persona to adjust pricing and audit platform operations.</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setIsAuthModalOpen(true)}
-            className="shrink-0 rounded-lg bg-purple-600 px-3.5 py-1.5 font-semibold text-white shadow hover:bg-purple-700 transition"
-          >
-            Sign In / Switch Persona
-          </button>
-        </div>
-      )}
 
       {/* Header */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
@@ -298,32 +324,149 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* AI Architecture */}
-            <div className="pt-4 border-t border-slate-100">
-              <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-purple-600" /> Interchangeable AI Provider
-              </h3>
+            {/* AI Architecture & Ollama Orchestration */}
+            <div className="pt-4 border-t border-slate-100 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <Cpu className="h-4 w-4 text-purple-600" /> AI Provider & Fallback Engine
+                </h3>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={checkAIHealth}
+                    disabled={checkingAIHealth}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                  >
+                    <Activity className={`h-3.5 w-3.5 ${checkingAIHealth ? 'animate-spin' : 'text-slate-600'}`} />
+                    {checkingAIHealth ? 'Probing...' : 'Check Health'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={runAITest}
+                    disabled={runningAITest}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 transition border border-purple-200"
+                  >
+                    <Terminal className={`h-3.5 w-3.5 ${runningAITest ? 'animate-pulse' : 'text-purple-600'}`} />
+                    {runningAITest ? 'Testing...' : 'Test Inference'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Health and Test Results Banner */}
+              {aiStatus && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800">Live Health Status:</span>
+                    <span className="text-slate-500 text-[10px]">Active Host Checked</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="flex items-center gap-1.5">
+                      {aiStatus.health?.primary?.healthy ? (
+                        <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                      )}
+                      <span>
+                        Primary: <strong>{aiStatus.config?.activeProvider}</strong> ({aiStatus.config?.activeModel})
+                        {aiStatus.health?.primary?.latencyMs && ` — ${aiStatus.health.primary.latencyMs}ms`}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`inline-block h-2 w-2 rounded-full ${aiStatus.health?.ollamaLocalDetected ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
+                      <span>Local Ollama Daemon: {aiStatus.health?.ollamaLocalDetected ? 'Online & Listening' : 'Not Detected'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {aiTestResult && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs space-y-1">
+                  <div className="flex items-center justify-between text-emerald-900 font-bold">
+                    <span>Inference Test Succeeded ({aiTestResult.latencyMs}ms)</span>
+                    <span className="text-[10px] text-emerald-700">Model: {aiTestResult.model}</span>
+                  </div>
+                  <pre className="text-[11px] font-mono bg-white/80 p-2 rounded border border-emerald-200 overflow-x-auto text-slate-800">
+                    {JSON.stringify(aiTestResult.output, null, 2)}
+                  </pre>
+                </div>
+              )}
+
+              {/* Primary Provider Configuration */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Active AI Provider:</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Primary AI Provider:</label>
                   <select
-                    value={settings?.aiProvider || 'gemini'}
+                    value={settings?.aiProvider || 'ollama'}
                     onChange={(e) => setSettings({ ...settings, aiProvider: e.target.value })}
                     className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                   >
-                    <option value="gemini">Google Gemini (Default)</option>
-                    <option value="groq">Groq (Ultra-fast Llama 3.3)</option>
-                    <option value="ollama">Ollama (Local Offline Fallback)</option>
+                    <option value="ollama">Ollama (Local / Dedicated VPS - Primary)</option>
+                    <option value="gemini">Google Gemini (Cloud)</option>
+                    <option value="groq">Groq Llama 3.3 (High-Speed Cloud)</option>
                     <option value="openai">OpenAI (GPT-4o Mini)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Active Model Name:</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Primary Model Name:</label>
                   <input
                     type="text"
-                    value={settings?.activeAIModel || 'gemini-1.5-flash'}
+                    value={settings?.activeAIModel || 'qwen2.5:3b'}
                     onChange={(e) => setSettings({ ...settings, activeAIModel: e.target.value })}
                     className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                    placeholder="e.g. qwen2.5:3b or gemini-1.5-flash"
+                  />
+                </div>
+              </div>
+
+              {/* Ollama Endpoint Configuration */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Ollama Base URL:</label>
+                  <input
+                    type="text"
+                    value={settings?.ollamaBaseUrl || 'http://127.0.0.1:11434'}
+                    onChange={(e) => setSettings({ ...settings, ollamaBaseUrl: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                    placeholder="http://127.0.0.1:11434"
+                  />
+                  <p className="text-[10px] text-slate-500 mt-1">Use http://127.0.0.1:11434 locally. Use authenticated remote URL for production.</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Ollama Timeout (ms):</label>
+                  <input
+                    type="number"
+                    value={settings?.ollamaTimeoutMs || 30000}
+                    onChange={(e) => setSettings({ ...settings, ollamaTimeoutMs: parseInt(e.target.value) || 30000 })}
+                    className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                    placeholder="30000"
+                  />
+                  <p className="text-[10px] text-slate-500 mt-1">Abort request after this timeout and engage secondary fallback.</p>
+                </div>
+              </div>
+
+              {/* Secondary Fallback Configuration */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Secondary Fallback Provider:</label>
+                  <select
+                    value={settings?.aiFallbackProvider || 'gemini'}
+                    onChange={(e) => setSettings({ ...settings, aiFallbackProvider: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                  >
+                    <option value="none">None (Degrade directly to Rule Engine)</option>
+                    <option value="gemini">Google Gemini 1.5 Flash</option>
+                    <option value="groq">Groq (Llama 3.3)</option>
+                    <option value="openai">OpenAI (GPT-4o Mini)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Fallback Model Name:</label>
+                  <input
+                    type="text"
+                    value={settings?.aiFallbackModel || 'gemini-1.5-flash'}
+                    onChange={(e) => setSettings({ ...settings, aiFallbackModel: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                    placeholder="e.g. gemini-1.5-flash or llama-3.3-70b-versatile"
                   />
                 </div>
               </div>

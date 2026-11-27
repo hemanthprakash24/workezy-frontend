@@ -86,30 +86,11 @@ export const Navbar: React.FC = () => {
               )}
             </div>
           ) : (
-            /* Unauthenticated Demo Quick-Links */
-            <div className="hidden items-center gap-2 rounded-lg bg-slate-100 p-1 text-xs md:flex">
-              <span className="px-2 font-medium text-slate-500">Portals:</span>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('candidate')}
-                className="flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium text-slate-700 transition hover:bg-white hover:text-emerald-700 hover:shadow-sm"
-              >
-                <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('agency_admin')}
-                className="flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium text-slate-700 transition hover:bg-white hover:text-indigo-700 hover:shadow-sm"
-              >
-                <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> Agency
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('super_admin')}
-                className="flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium text-slate-700 transition hover:bg-white hover:text-purple-700 hover:shadow-sm"
-              >
-                <Shield className="h-3.5 w-3.5 text-purple-600" /> Super Admin
-              </button>
+            /* Commercial Public Navigation Links */
+            <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+              <Link to="/" className="transition hover:text-emerald-700">Platform Overview</Link>
+              <a href="#evidence-intelligence" className="transition hover:text-emerald-700">Evidence Intelligence</a>
+              <a href="#how-it-works" className="transition hover:text-emerald-700">How It Works</a>
             </div>
           )}
         </div>
@@ -137,13 +118,6 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleOpenAuth('candidate')}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-              >
-                <Zap className="h-3.5 w-3.5 text-amber-500" /> Demo Switch
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('candidate')}
                 className="rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
               >
                 Candidate Sign In
@@ -153,7 +127,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => handleOpenAuth('agency_admin')}
                 className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
-                Agency Login
+                Agency Login / Register
               </button>
             </div>
           )}

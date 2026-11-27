@@ -10,6 +10,9 @@ export const adminApi = {
     api.put(`/admin/agencies/${id}/verification`, { verificationStatus }),
   getPricingSettings: () => api.get('/admin/pricing-settings'),
   updatePricingSettings: (data: any) => api.put('/admin/pricing-settings', data),
+  getAIStatus: () => api.get('/admin/ai-status'),
+  testAIProvider: (data: { provider: string; model?: string; baseUrl?: string; timeoutMs?: number }) =>
+    api.post('/admin/ai-test', data),
   getAuditLogs: () => api.get('/admin/audit-logs'),
   triggerJobAssistCycle: () => api.post('/admin/trigger-job-assist-cycle'),
 };
