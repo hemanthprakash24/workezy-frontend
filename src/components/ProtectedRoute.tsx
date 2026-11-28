@@ -1,7 +1,7 @@
 import React from 'react';
-import { Navigate, useLocation, Link } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { ShieldAlert, ArrowLeft, LogOut } from 'lucide-react';
+import { ShieldAlert, ArrowLeft, LogOut, UserCheck } from 'lucide-react';
 
 interface ProtectedRouteProps {
   children: React.ReactElement;
@@ -11,6 +11,7 @@ interface ProtectedRouteProps {
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
   const { isAuthenticated, user, logout } = useAuthStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // 1. Unauthenticated Redirection
   if (!isAuthenticated || !user) {
@@ -42,6 +43,25 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
         ? 'Agency Portal'
         : 'Candidate Portal';
 
+    const targetLoginPath =
+      allowedRoles.includes('candidate')
+        ? '/candidate/login'
+        : allowedRoles.includes('agency_admin')
+        ? '/agency/login'
+        : '/admin/login';
+
+    const targetRoleName =
+      allowedRoles.includes('candidate')
+        ? 'Candidate'
+        : allowedRoles.includes('agency_admin')
+        ? 'Agency Recruiter'
+        : 'Super Admin';
+
+    const handleSwitchRole = () => {
+      logout();
+      navigate(targetLoginPath);
+    };
+
     return (
       <div className="min-h-[80vh] flex items-center justify-center bg-slate-50 px-4 py-12">
         <div className="w-full max-w-lg rounded-2xl border border-rose-200 bg-white p-8 shadow-xl text-center">
@@ -70,6 +90,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Return to {portalName}
             </Link>
+            <button
+              onClick={handleSwitchRole}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+            >
+              <UserCheck className="h-3.5 w-3.5" /> Sign In as {targetRoleName}
+            </button>
             <button
               onClick={() => logout()}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
