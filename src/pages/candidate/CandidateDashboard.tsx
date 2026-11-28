@@ -517,8 +517,28 @@ export const CandidateDashboard: React.FC = () => {
                       <Badge variant="neutral">Previous Project</Badge>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {proj.role} • {proj.clientOrCompany || 'Enterprise Client'} • {proj.durationMonths} months
+                  <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-semibold text-slate-800">{proj.role}</span>
+                    <span>•</span>
+                    <span>{proj.clientOrCompany || 'Enterprise Client'}</span>
+                    {proj.startDate && (
+                      <>
+                        <span>•</span>
+                        <span className="font-medium text-slate-700">
+                          {new Date(proj.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                          {' – '}
+                          {proj.endDate
+                            ? new Date(proj.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+                            : proj.isCurrent ? 'Present' : 'Completed'}
+                        </span>
+                      </>
+                    )}
+                    <span>•</span>
+                    <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
+                      {proj.durationMonths >= 12
+                        ? `${proj.durationMonths} months (${Math.floor(proj.durationMonths / 12)} yr${Math.floor(proj.durationMonths / 12) > 1 ? 's' : ''}${proj.durationMonths % 12 > 0 ? ` ${proj.durationMonths % 12} mos` : ''})`
+                        : `${proj.durationMonths} month${proj.durationMonths > 1 ? 's' : ''}`}
+                    </span>
                   </p>
                 </div>
               </div>
