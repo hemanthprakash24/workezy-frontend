@@ -326,37 +326,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
 
           <div className="pt-3 border-t border-slate-100 text-center">
-            {isAgency ? (
-              <p className="text-xs text-slate-500">
-                Looking for jobs as a candidate?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRole('candidate');
-                    setActiveTab('login');
-                    setError(null);
-                  }}
-                  className="font-semibold text-emerald-600 hover:underline"
-                >
-                  Switch to Candidate Sign In
-                </button>
-              </p>
-            ) : (
-              <p className="text-xs text-slate-500">
-                Recruitment Agency?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRole('agency_admin');
-                    setActiveTab('login');
-                    setError(null);
-                  }}
-                  className="font-semibold text-indigo-600 hover:underline"
-                >
-                  Access Agency Portal & Register
-                </button>
-              </p>
-            )}
+            <p className="text-[11px] text-slate-400">
+              {isAgency
+                ? 'Workessy Agency Recruiter Portal.'
+                : 'Protected candidate intelligence with strict consent controls.'}
+            </p>
           </div>
         </form>
       )}
@@ -421,19 +395,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
 
           <div className="pt-3 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-500">
-              Are you a recruitment agency?{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setRole('agency_admin');
-                  setActiveTab('register');
-                  setError(null);
-                }}
-                className="font-semibold text-indigo-600 hover:underline"
-              >
-                Access Agency Portal & Register
-              </button>
+            <p className="text-[11px] text-slate-400">
+              Free candidate registration. Profile and evidence protected by explicit consent.
             </p>
           </div>
         </form>
@@ -547,19 +510,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
 
           <div className="pt-3 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-500">
-              Looking for jobs as a candidate?{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setRole('candidate');
-                  setActiveTab('register');
-                  setError(null);
-                }}
-                className="font-semibold text-emerald-600 hover:underline"
-              >
-                Candidate Registration
-              </button>
+            <p className="text-[11px] text-slate-400">
+              Includes 1 complimentary 30-day requirement slot for immediate verification.
             </p>
           </div>
         </form>

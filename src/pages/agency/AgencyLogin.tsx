@@ -364,12 +364,9 @@ export const AgencyLogin: React.FC = () => {
           </form>
         )}
 
-        <div className="pt-4 border-t border-slate-100 text-center space-y-2">
-          <p className="text-xs text-slate-500">
-            Looking for jobs as a candidate?{' '}
-            <Link to="/candidate/login" className="font-semibold text-emerald-600 hover:underline">
-              Switch to Candidate Portal <ArrowRight className="inline h-3 w-3" />
-            </Link>
+        <div className="pt-4 border-t border-slate-100 text-center">
+          <p className="text-[11px] text-slate-400">
+            Workessy Agency Recruiter Portal. Includes 1 complimentary 30-day requirement slot.
           </p>
         </div>
       </div>

@@ -309,12 +309,9 @@ export const CandidateLogin: React.FC = () => {
           </form>
         )}
 
-        <div className="pt-4 border-t border-slate-100 text-center space-y-2">
-          <p className="text-xs text-slate-500">
-            Recruitment Agency?{' '}
-            <Link to="/agency/login" className="font-semibold text-indigo-600 hover:underline">
-              Access Agency Portal & Register <ArrowRight className="inline h-3 w-3" />
-            </Link>
+        <div className="pt-4 border-t border-slate-100 text-center">
+          <p className="text-[11px] text-slate-400">
+            Protected candidate intelligence. Your profile and verified skill evidence are shared only with your explicit consent.
           </p>
         </div>
       </div>
