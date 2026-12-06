@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getPortalFromPath, getTokenForPortal, clearPortalSession } from '../store/authStore';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -8,7 +9,10 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('workessy_token');
+  const portal = getPortalFromPath(
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const token = getTokenForPortal(portal);
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,10 +23,9 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Don't auto-clear if already on landing
-      if (window.location.pathname !== '/') {
-        localStorage.removeItem('workessy_token');
-        localStorage.removeItem('workessy_user');
+      if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+        const portal = getPortalFromPath(window.location.pathname);
+        clearPortalSession(portal);
       }
     }
     return Promise.reject(error);

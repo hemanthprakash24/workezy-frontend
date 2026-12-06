@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
+import { paymentApi, VerifyPaymentParams } from '../../api/paymentApi';
+import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
@@ -40,6 +42,8 @@ export const AgencyDashboard: React.FC = () => {
   const [walletAmount, setWalletAmount] = useState(2500);
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutFeedback, setCheckoutFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string; retryPayload?: VerifyPaymentParams } | null>(null);
 
   // New Client Form State
   const [newClientName, setNewClientName] = useState('');
@@ -79,16 +83,46 @@ export const AgencyDashboard: React.FC = () => {
   }, []);
 
   const handlePurchaseSlots = async () => {
+    if (checkoutBusy) return;
+    setCheckoutBusy(true);
+    setCheckoutFeedback(null);
     try {
       const res = await agencyApi.purchaseSlots(slotQuantity);
       if (res.data.success) {
-        alert(`Successfully purchased ${slotQuantity} slot(s)!`);
+        setCheckoutFeedback({ type: 'success', message: `Successfully purchased ${slotQuantity} slot(s) via wallet!` });
         setIsSlotModalOpen(false);
-        loadData();
+        await loadData();
       }
     } catch (err: any) {
-      alert(`Slot purchase error: ${err.message}`);
+      setCheckoutFeedback({ type: 'error', message: err.response?.data?.message || err.message || 'Slot purchase failed.' });
+    } finally {
+      setCheckoutBusy(false);
     }
+  };
+
+  const handlePurchaseSlotsRazorpay = async () => {
+    if (checkoutBusy) return;
+    setCheckoutBusy(true);
+    setCheckoutFeedback(null);
+    await startRazorpayCheckout({
+      orderParams: { itemType: 'requirement_slots', quantity: slotQuantity },
+      description: `${slotQuantity} Requirement Slot(s)`,
+      themeColor: '#4f46e5',
+      onSuccess: async (verifyRes) => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'success', message: verifyRes?.message || `Successfully purchased ${slotQuantity} slot(s) via Razorpay!` });
+        setIsSlotModalOpen(false);
+        await loadData();
+      },
+      onCancel: () => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'info', message: 'Razorpay checkout was cancelled. No slots were charged.' });
+      },
+      onError: (msg, retryPayload) => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'error', message: msg, retryPayload });
+      },
+    });
   };
 
   const handleExtendSlot = async (slotId: string) => {
@@ -104,16 +138,47 @@ export const AgencyDashboard: React.FC = () => {
   };
 
   const handleTopupWallet = async () => {
-    try {
-      const res = await agencyApi.addWalletFunds(walletAmount);
-      if (res.data.success) {
-        alert(res.data.message);
+    if (checkoutBusy) return;
+    setCheckoutBusy(true);
+    setCheckoutFeedback(null);
+    await startRazorpayCheckout({
+      orderParams: { itemType: 'wallet_topup', amountRupees: walletAmount },
+      description: `Agency Wallet Recharge (₹${walletAmount})`,
+      themeColor: '#059669',
+      onSuccess: async (verifyRes) => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'success', message: verifyRes?.message || 'Wallet recharged successfully.' });
         setIsWalletModalOpen(false);
-        loadData();
+        await loadData();
+      },
+      onCancel: () => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'info', message: 'Wallet recharge checkout was cancelled.' });
+      },
+      onError: (msg, retryPayload) => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'error', message: msg, retryPayload });
+      },
+    });
+  };
+
+  const handleRetryPaymentVerification = async () => {
+    if (!checkoutFeedback?.retryPayload || checkoutBusy) return;
+    setCheckoutBusy(true);
+    await retryRazorpayVerification(
+      checkoutFeedback.retryPayload,
+      async (verifyRes) => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'success', message: verifyRes?.message || 'Payment verified and fulfilled!' });
+        setIsSlotModalOpen(false);
+        setIsWalletModalOpen(false);
+        await loadData();
+      },
+      (msg, retryPayload) => {
+        setCheckoutBusy(false);
+        setCheckoutFeedback({ type: 'error', message: msg, retryPayload });
       }
-    } catch (err: any) {
-      alert(`Top-up error: ${err.message}`);
-    }
+    );
   };
 
   const handleCreateClient = async (e: React.FormEvent) => {
@@ -210,6 +275,12 @@ export const AgencyDashboard: React.FC = () => {
             >
               <Coins className="h-4 w-4" /> Wallet: ₹{agency?.walletBalanceRupees || 0}
             </button>
+            <Link
+              to="/agency/job-postings/new"
+              className="flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+            >
+              <Plus className="h-4 w-4" /> Post Free Job
+            </Link>
             <Link
               to="/agency/requirements/new"
               className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
@@ -551,17 +622,48 @@ export const AgencyDashboard: React.FC = () => {
             />
           </div>
 
-          <div className="py-2 border-t border-slate-100 flex justify-between text-xs font-bold text-slate-800">
-            <span>Total Payable:</span>
-            <span>₹{(2500 * slotQuantity * 1.18).toFixed(2)}</span>
+          <div className="py-2 border-t border-slate-100 space-y-1 text-xs text-slate-700">
+            <div className="flex justify-between">
+              <span>Base Price ({slotQuantity} × ₹2,500):</span>
+              <span>₹{(2500 * slotQuantity).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>GST (18%):</span>
+              <span>₹{(2500 * slotQuantity * 0.18).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-slate-100">
+              <span>Total Payable:</span>
+              <span>₹{(2500 * slotQuantity * 1.18).toFixed(2)}</span>
+            </div>
           </div>
 
-          <button
-            onClick={handlePurchaseSlots}
-            className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700"
-          >
-            Confirm Slot Purchase
-          </button>
+          {checkoutFeedback && (
+            <div className={`rounded-xl p-3 text-xs ${checkoutFeedback.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : checkoutFeedback.type === 'info' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+              <p>{checkoutFeedback.message}</p>
+              {checkoutFeedback.retryPayload && (
+                <button onClick={handleRetryPaymentVerification} disabled={checkoutBusy} className="mt-2 font-bold underline">
+                  Retry Verification
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              onClick={handlePurchaseSlots}
+              disabled={checkoutBusy}
+              className="w-full rounded-xl border border-indigo-600 py-3 text-sm font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+            >
+              {checkoutBusy ? 'Processing...' : 'Pay via Wallet'}
+            </button>
+            <button
+              onClick={handlePurchaseSlotsRazorpay}
+              disabled={checkoutBusy}
+              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {checkoutBusy ? 'Processing...' : 'Pay via Razorpay'}
+            </button>
+          </div>
         </div>
       </Modal>
 
@@ -584,11 +686,36 @@ export const AgencyDashboard: React.FC = () => {
               className="w-full rounded-xl border border-slate-300 p-2 text-sm"
             />
           </div>
+          <div className="py-2 border-t border-slate-100 space-y-1 text-xs text-slate-700">
+            <div className="flex justify-between">
+              <span>Wallet Credit Amount:</span>
+              <span>₹{walletAmount.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>GST (18%):</span>
+              <span>₹{(walletAmount * 0.18).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-slate-100">
+              <span>Total Payable:</span>
+              <span>₹{(walletAmount * 1.18).toFixed(2)}</span>
+            </div>
+          </div>
+          {checkoutFeedback && (
+            <div className={`rounded-xl p-3 text-xs ${checkoutFeedback.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : checkoutFeedback.type === 'info' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+              <p>{checkoutFeedback.message}</p>
+              {checkoutFeedback.retryPayload && (
+                <button onClick={handleRetryPaymentVerification} disabled={checkoutBusy} className="mt-2 font-bold underline">
+                  Retry Verification
+                </button>
+              )}
+            </div>
+          )}
           <button
             onClick={handleTopupWallet}
-            className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700"
+            disabled={checkoutBusy}
+            className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
-            Credit Wallet Now
+            {checkoutBusy ? 'Processing...' : 'Pay via Razorpay'}
           </button>
         </div>
       </Modal>

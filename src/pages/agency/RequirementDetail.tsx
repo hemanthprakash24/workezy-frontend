@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
+import { VerifyPaymentParams } from '../../api/paymentApi';
+import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
 import {
@@ -13,7 +15,14 @@ import {
   FileText,
   AlertTriangle,
   RefreshCw,
-  Coins
+  Coins,
+  Users,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  MessageSquare,
+  Check,
+  Tag,
 } from 'lucide-react';
 
 export const RequirementDetail: React.FC = () => {
@@ -26,26 +35,63 @@ export const RequirementDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [matchingRunning, setMatchingRunning] = useState(false);
   const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
+  const [pkgCheckoutBusy, setPkgCheckoutBusy] = useState(false);
+  const [pkgFeedback, setPkgFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string; retryPayload?: VerifyPaymentParams } | null>(null);
   const [isRevealModalOpen, setIsRevealModalOpen] = useState(false);
   const [selectedCandidates, setSelectedCandidates] = useState<string[]>([]);
   const [revealing, setRevealing] = useState(false);
   const [closing, setClosing] = useState(false);
 
+  // Application Pipeline & Recruiter Status Management
+  const [applications, setApplications] = useState<any[]>([]);
+  const [activeSection, setActiveSection] = useState<'matches' | 'applications'>('matches');
+  const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
+  const [appStatusMap, setAppStatusMap] = useState<Record<string, string>>({});
+  const [appNotesMap, setAppNotesMap] = useState<Record<string, string>>({});
+  const [expandedHistoryAppId, setExpandedHistoryAppId] = useState<string | null>(null);
+
   const loadData = async () => {
     if (!id) return;
     try {
       setLoading(true);
-      const [detRes, matRes] = await Promise.all([
+      const [detRes, matRes, appRes] = await Promise.all([
         agencyApi.getRequirementDetail(id),
         agencyApi.getMatches(id, selectedTier || undefined),
+        agencyApi.getRequirementApplications(id),
       ]);
 
       if (detRes.data.success) setDetail(detRes.data);
       if (matRes.data.success) setMatches(matRes.data.matches);
+      if (appRes.data.success) setApplications(appRes.data.applications);
     } catch (err) {
       console.error('Failed to load requirement details:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUpdateStatus = async (appId: string) => {
+    if (!id) return;
+    const newStatus = appStatusMap[appId];
+    if (!newStatus) {
+      alert('Please select a target status.');
+      return;
+    }
+    const notes = appNotesMap[appId] || '';
+
+    try {
+      setUpdatingAppId(appId);
+      const res = await agencyApi.updateApplicationStatus(id, appId, newStatus, notes);
+      if (res.data.success) {
+        alert(res.data.message || 'Status successfully updated.');
+        const appRes = await agencyApi.getRequirementApplications(id);
+        if (appRes.data.success) setApplications(appRes.data.applications);
+        setAppNotesMap((prev) => ({ ...prev, [appId]: '' }));
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to update status.');
+    } finally {
+      setUpdatingAppId(null);
     }
   };
 
@@ -70,17 +116,67 @@ export const RequirementDetail: React.FC = () => {
   };
 
   const handlePurchasePackage = async (type: 'pkg_30' | 'pkg_50') => {
-    if (!id) return;
+    if (!id || pkgCheckoutBusy) return;
+    setPkgCheckoutBusy(true);
+    setPkgFeedback(null);
     try {
       const res = await agencyApi.purchasePackage(id, type);
       if (res.data.success) {
-        alert(res.data.message);
+        setPkgFeedback({ type: 'success', message: res.data.message || 'Profile package activated via wallet.' });
         setIsPackageModalOpen(false);
-        loadData();
+        await loadData();
       }
     } catch (err: any) {
-      alert(`Package purchase error: ${err.message}`);
+      setPkgFeedback({
+        type: 'error',
+        message: err.response?.data?.message || (err.response?.status === 402 ? 'Insufficient wallet balance. Use Pay via Razorpay or recharge your wallet first.' : err.message),
+      });
+    } finally {
+      setPkgCheckoutBusy(false);
     }
+  };
+
+  const handlePurchasePackageRazorpay = async (type: 'pkg_30' | 'pkg_50') => {
+    if (!id || pkgCheckoutBusy) return;
+    setPkgCheckoutBusy(true);
+    setPkgFeedback(null);
+    await startRazorpayCheckout({
+      orderParams: { itemType: 'profile_package', packageType: type, requirementId: id },
+      description: type === 'pkg_30' ? 'Candidate Profile Package (30 Reveals)' : 'Candidate Profile Package (50 Reveals)',
+      themeColor: '#4f46e5',
+      onSuccess: async (verifyRes) => {
+        setPkgCheckoutBusy(false);
+        setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package activated via Razorpay!' });
+        setIsPackageModalOpen(false);
+        await loadData();
+      },
+      onCancel: () => {
+        setPkgCheckoutBusy(false);
+        setPkgFeedback({ type: 'info', message: 'Razorpay checkout was cancelled. No package was billed.' });
+      },
+      onError: (msg, retryPayload) => {
+        setPkgCheckoutBusy(false);
+        setPkgFeedback({ type: 'error', message: msg, retryPayload });
+      },
+    });
+  };
+
+  const handleRetryPackageVerification = async () => {
+    if (!pkgFeedback?.retryPayload || pkgCheckoutBusy) return;
+    setPkgCheckoutBusy(true);
+    await retryRazorpayVerification(
+      pkgFeedback.retryPayload,
+      async (verifyRes) => {
+        setPkgCheckoutBusy(false);
+        setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package verified and activated!' });
+        setIsPackageModalOpen(false);
+        await loadData();
+      },
+      (msg, retryPayload) => {
+        setPkgCheckoutBusy(false);
+        setPkgFeedback({ type: 'error', message: msg, retryPayload });
+      }
+    );
   };
 
   const handleRevealSelected = async () => {
@@ -163,9 +259,51 @@ export const RequirementDetail: React.FC = () => {
               <h1 className="text-2xl font-extrabold text-slate-900">{requirement?.title}</h1>
               <Badge variant="success">{requirement?.status?.toUpperCase()}</Badge>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Client: <span className="font-semibold text-slate-700">{requirement?.clientId?.clientName}</span> • Exp: {requirement?.minExperienceYears}-{requirement?.maxExperienceYears} yrs • Location: {requirement?.location}
-            </p>
+            <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+              <span>Client:</span>
+              {requirement?.isConfidential || requirement?.clientDisclosureMode === 'confidential' ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
+                  🔒 Confidential Client ({requirement?.clientDisplayName || 'Agency Managed'})
+                </span>
+              ) : (
+                <span className="font-semibold text-slate-700">
+                  {requirement?.clientId?.clientName || requirement?.clientDisplayName || 'Client'}
+                </span>
+              )}
+              <span>•</span>
+              <span>
+                Exp:{' '}
+                {requirement?.minExperienceYears != null
+                  ? `${requirement.minExperienceYears}-${requirement.maxExperienceYears || 'Open'} yrs`
+                  : 'Unspecified in JD'}
+              </span>
+              <span>•</span>
+              <span>Location: {requirement?.location}</span>
+              {requirement?.domain && (
+                <>
+                  <span>•</span>
+                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-200">
+                    {requirement.domain}
+                  </span>
+                </>
+              )}
+            </div>
+
+            {/* Alternate Designations */}
+            {requirement?.alternateDesignations && requirement.alternateDesignations.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                <span className="text-[11px] font-semibold text-slate-500">Equivalent Designations:</span>
+                {requirement.alternateDesignations.map((alt: string, i: number) => (
+                  <span
+                    key={i}
+                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                  >
+                    <Tag className="h-2.5 w-2.5 text-slate-400" />
+                    {alt}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -203,155 +341,431 @@ export const RequirementDetail: React.FC = () => {
             )}
           </div>
         </div>
-      </div>
 
-      {/* Live Match-Quality Distribution */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-        <button
-          onClick={() => setSelectedTier(selectedTier === '80_plus' ? '' : '80_plus')}
-          className={`rounded-2xl p-5 border text-left transition ${
-            selectedTier === '80_plus' ? 'border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500' : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
-        >
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Tier 1: 80% and Above</span>
-          <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier80Plus || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">High fit + mandatory passed</p>
-        </button>
-
-        <button
-          onClick={() => setSelectedTier(selectedTier === '70_to_79' ? '' : '70_to_79')}
-          className={`rounded-2xl p-5 border text-left transition ${
-            selectedTier === '70_to_79' ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500' : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
-        >
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">Tier 2: 70–79%</span>
-          <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier70To79 || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">Strong fit candidates</p>
-        </button>
-
-        <button
-          onClick={() => setSelectedTier(selectedTier === '50_to_69' ? '' : '50_to_69')}
-          className={`rounded-2xl p-5 border text-left transition ${
-            selectedTier === '50_to_69' ? 'border-amber-500 bg-amber-50/60 ring-2 ring-amber-500' : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
-        >
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Tier 3: 50–69%</span>
-          <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier50To69 || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">Moderate fit</p>
-        </button>
-
-        <button
-          onClick={() => setSelectedTier(selectedTier === 'below_50' ? '' : 'below_50')}
-          className={`rounded-2xl p-5 border text-left transition ${
-            selectedTier === 'below_50' ? 'border-rose-500 bg-rose-50/60 ring-2 ring-rose-500' : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
-        >
-          <span className="text-xs font-bold uppercase tracking-wider text-rose-700">Below 50%</span>
-          <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tierBelow50 || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">Mandatory check failed</p>
-        </button>
-      </div>
-
-      {/* Candidates List with Explainable Match Result */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Matched Candidates ({matches.length})
-            </h2>
-            <p className="text-xs text-slate-500">
-              {selectedTier ? `Filtered by ${selectedTier}` : 'All candidates ranked by project-to-requirement intelligence'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {selectedCandidates.length > 0 && (
-              <button
-                onClick={() => setIsRevealModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm"
-              >
-                <Eye className="h-4 w-4" /> Reveal {selectedCandidates.length} Selected Profiles
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          {matches.map((m) => (
-            <div
-              key={m.matchId}
-              className={`rounded-xl border p-5 transition ${
-                m.isRevealed ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'
-              }`}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  {!m.isRevealed && activePackage && (
-                    <input
-                      type="checkbox"
-                      checked={selectedCandidates.includes(m.candidateId)}
-                      onChange={() => toggleSelectCandidate(m.candidateId)}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
-                    />
-                  )}
-
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900">{m.candidateName}</h3>
-                      <Badge variant={m.mandatoryPassed ? 'strong' : 'danger'}>
-                        {m.mandatoryPassed ? 'Mandatory Checks Passed' : 'Mandatory Check Failed'}
-                      </Badge>
-                      {m.isRevealed ? (
-                        <Badge variant="success">Profile Revealed</Badge>
-                      ) : (
-                        <Badge variant="neutral">Contact Hidden</Badge>
-                      )}
-                      {m.appliedViaJobAssist && (
-                        <Badge variant="info">Applied via Job Assist (Free Reveal)</Badge>
-                      )}
+        {/* Configured Matching Criteria & Alternate Keywords */}
+        {skills && skills.length > 0 && (
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-2">
+              Recruiter-Configured Skills & Finalized Alternate Keywords:
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {skills.map((sk: any, i: number) => {
+                const isMandatory = (sk.matchRule || '').startsWith('mandatory');
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-xl border p-2.5 text-xs ${
+                      isMandatory ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 font-bold text-slate-900">
+                      <span>{sk.skillName}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                          isMandatory ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {isMandatory ? 'Mandatory' : 'Preferred'}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-normal">Weight: {sk.weight}/10</span>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {m.currentTitle} • {m.totalExperienceYears} yrs experience • {m.currentCity}
-                    </p>
-                    {m.isRevealed && (
-                      <p className="text-xs text-emerald-800 font-semibold mt-1">
-                        Email: {m.email} • Phone: {m.phone}
-                      </p>
+                    {sk.synonyms && sk.synonyms.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {sk.synonyms.map((syn: string, sIdx: number) => (
+                          <span
+                            key={sIdx}
+                            className="bg-white border border-slate-200 text-[10px] text-slate-600 px-1.5 py-0.5 rounded shadow-2xs font-medium"
+                          >
+                            {syn}
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
-                </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
 
-                <div className="text-right">
-                  <div className="inline-flex items-baseline gap-1">
-                    <span className="text-2xl font-black text-slate-900">{m.overallScore}%</span>
-                    <span className="text-xs font-semibold text-slate-500">Match</span>
+      {/* Sourcing & Pipeline Tab Navigation */}
+      <div className="flex items-center gap-3 border-b border-slate-200 pb-3 mb-6">
+        <button
+          onClick={() => setActiveSection('matches')}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+            activeSection === 'matches'
+              ? 'bg-slate-900 text-white shadow'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <Sparkles className="h-4 w-4" />
+          AI Matched Talent ({matches.length})
+        </button>
+        <button
+          onClick={() => setActiveSection('applications')}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+            activeSection === 'applications'
+              ? 'bg-slate-900 text-white shadow'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <Users className="h-4 w-4" />
+          Applications & Pipeline ({applications.length})
+        </button>
+      </div>
+
+      {activeSection === 'applications' ? (
+        /* Applications Pipeline & Recruiter Status Workflow */
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Candidate Applications ({applications.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Direct applications and auto-applied candidates via Job Assist with recruiter status management
+              </p>
+            </div>
+          </div>
+
+          {applications.length === 0 ? (
+            <div className="text-center py-12 text-slate-500">
+              <Users className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-slate-700">No applications received yet</p>
+              <p className="text-xs text-slate-400 mt-1">
+                Candidates applying directly or routed via Job Assist will appear in this pipeline.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {applications.map((app) => {
+                const candidate = app.candidateId;
+                const isHired = app.status === 'hired';
+
+                const statusColor =
+                  app.status === 'hired'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : app.status === 'rejected'
+                    ? 'bg-rose-100 text-rose-800 border-rose-200'
+                    : app.status === 'interview'
+                    ? 'bg-purple-100 text-purple-800 border-purple-200'
+                    : app.status === 'shortlisted'
+                    ? 'bg-blue-100 text-blue-800 border-blue-200'
+                    : app.status === 'under_review'
+                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+
+                return (
+                  <div
+                    key={app._id}
+                    className="rounded-xl border border-slate-200 bg-white p-5 hover:border-slate-300 transition"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-bold text-slate-900">
+                            {candidate?.fullName || 'Candidate Profile'}
+                          </h3>
+                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${statusColor}`}>
+                            {app.status.toUpperCase().replace('_', ' ')}
+                          </span>
+                          <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            Match: {app.matchScore}%
+                          </span>
+                          {app.source === 'job_assist_auto' ? (
+                            <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-purple-50 text-purple-700 border border-purple-100">
+                              Job Assist
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-50 text-slate-600 border border-slate-100">
+                              Direct Application
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-600">
+                          {candidate?.currentTitle || 'Candidate'} •{' '}
+                          {candidate?.totalExperienceYears ? `${candidate.totalExperienceYears} yrs experience • ` : ''}
+                          {candidate?.currentCity || 'India'}
+                        </p>
+
+                        {candidate?.email && (
+                          <p className="text-xs text-slate-500">
+                            Contact: <span className="font-mono text-slate-700">{candidate.email}</span>
+                            {candidate.phone && (
+                              <span>
+                                {' '}
+                                • Phone: <span className="font-mono text-slate-700">{candidate.phone}</span>
+                              </span>
+                            )}
+                          </p>
+                        )}
+
+                        <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-100 text-xs text-slate-600 mt-2">
+                          <span className="font-semibold text-slate-700">Fit Explanation:</span>{' '}
+                          {app.matchExplanation}
+                        </div>
+
+                        <p className="text-[11px] text-slate-400 mt-1">
+                          Applied: {new Date(app.appliedAt).toLocaleDateString()}{' '}
+                          {new Date(app.appliedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+
+                      {/* Recruiter Status Transition Controls */}
+                      <div className="lg:w-80 bg-slate-50 rounded-xl p-4 border border-slate-200 self-stretch flex flex-col justify-between">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-700 block mb-1.5">
+                            Recruiter Pipeline Status:
+                          </label>
+
+                          {isHired ? (
+                            <div className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5 py-2">
+                              <Check className="h-4 w-4" /> Candidate Hired (Final Status)
+                            </div>
+                          ) : (
+                            <div className="space-y-2">
+                              <select
+                                value={appStatusMap[app._id] || app.status}
+                                onChange={(e) =>
+                                  setAppStatusMap((prev) => ({ ...prev, [app._id]: e.target.value }))
+                                }
+                                className="w-full text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                              >
+                                <option value="under_review">Under Review</option>
+                                <option value="shortlisted">Shortlist Candidate</option>
+                                <option value="interview">Advance to Interview</option>
+                                <option value="hired">Mark as Hired</option>
+                                <option value="rejected">Reject Application</option>
+                              </select>
+
+                              <input
+                                type="text"
+                                value={appNotesMap[app._id] || ''}
+                                onChange={(e) =>
+                                  setAppNotesMap((prev) => ({ ...prev, [app._id]: e.target.value }))
+                                }
+                                placeholder="Recruiter notes (optional)..."
+                                className="w-full text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                              />
+
+                              <button
+                                onClick={() => handleUpdateStatus(app._id)}
+                                disabled={
+                                  updatingAppId === app._id ||
+                                  (appStatusMap[app._id] || app.status) === app.status
+                                }
+                                className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm"
+                              >
+                                {updatingAppId === app._id ? 'Updating...' : 'Update Status'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Status History Audit Trail Toggle */}
+                        {app.statusHistory && app.statusHistory.length > 0 && (
+                          <div className="mt-3 pt-2 border-t border-slate-200">
+                            <button
+                              onClick={() =>
+                                setExpandedHistoryAppId(
+                                  expandedHistoryAppId === app._id ? null : app._id
+                                )
+                              }
+                              className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900"
+                            >
+                              {expandedHistoryAppId === app._id ? (
+                                <ChevronUp className="h-3.5 w-3.5" />
+                              ) : (
+                                <ChevronDown className="h-3.5 w-3.5" />
+                              )}
+                              Status History ({app.statusHistory.length} events)
+                            </button>
+
+                            {expandedHistoryAppId === app._id && (
+                              <div className="mt-2 space-y-1.5 pl-2 border-l-2 border-indigo-200">
+                                {app.statusHistory.map((h: any, hIdx: number) => (
+                                  <div key={hIdx} className="text-[10px] text-slate-600">
+                                    <span className="font-bold text-slate-800 uppercase">{h.status}</span> •{' '}
+                                    <span className="text-slate-500">
+                                      {new Date(h.changedAt).toLocaleDateString()}{' '}
+                                      {new Date(h.changedAt).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                      })}
+                                    </span>{' '}
+                                    • <span className="font-mono text-slate-700">{h.changedByRole}</span>
+                                    {h.notes && (
+                                      <p className="italic text-slate-500 mt-0.5">"{h.notes}"</p>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Live Match-Quality Distribution */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+            <button
+              onClick={() => setSelectedTier(selectedTier === '80_plus' ? '' : '80_plus')}
+              className={`rounded-2xl p-5 border text-left transition ${
+                selectedTier === '80_plus' ? 'border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              }`}
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Tier 1: 80% and Above</span>
+              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier80Plus || 0}</p>
+              <p className="text-xs text-slate-500 mt-1">High fit + mandatory passed</p>
+            </button>
+
+            <button
+              onClick={() => setSelectedTier(selectedTier === '70_to_79' ? '' : '70_to_79')}
+              className={`rounded-2xl p-5 border text-left transition ${
+                selectedTier === '70_to_79' ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              }`}
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">Tier 2: 70–79%</span>
+              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier70To79 || 0}</p>
+              <p className="text-xs text-slate-500 mt-1">Strong fit candidates</p>
+            </button>
+
+            <button
+              onClick={() => setSelectedTier(selectedTier === '50_to_69' ? '' : '50_to_69')}
+              className={`rounded-2xl p-5 border text-left transition ${
+                selectedTier === '50_to_69' ? 'border-amber-500 bg-amber-50/60 ring-2 ring-amber-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              }`}
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Tier 3: 50–69%</span>
+              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier50To69 || 0}</p>
+              <p className="text-xs text-slate-500 mt-1">Moderate fit</p>
+            </button>
+
+            <button
+              onClick={() => setSelectedTier(selectedTier === 'below_50' ? '' : 'below_50')}
+              className={`rounded-2xl p-5 border text-left transition ${
+                selectedTier === 'below_50' ? 'border-rose-500 bg-rose-50/60 ring-2 ring-rose-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              }`}
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-700">Below 50%</span>
+              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tierBelow50 || 0}</p>
+              <p className="text-xs text-slate-500 mt-1">Mandatory check failed</p>
+            </button>
+          </div>
+
+          {/* Candidates List with Explainable Match Result */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Matched Candidates ({matches.length})
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {selectedTier ? `Filtered by ${selectedTier}` : 'All candidates ranked by project-to-requirement intelligence'}
+                </p>
               </div>
 
-              {/* Explainable Skill Matching Reason */}
-              <div className="mt-4 pt-3 border-t border-slate-100">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Project-to-Requirement Evidence:
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                  {m.skillMatches?.map((sm: any, idx: number) => (
-                    <div key={idx} className="rounded-lg bg-slate-50 p-2.5 border border-slate-200">
-                      <div className="flex justify-between items-center">
-                        <span className="font-bold text-slate-800">{sm.skillName}</span>
-                        <Badge variant={sm.ruleSatisfied ? 'success' : 'danger'}>
-                          {sm.ruleSatisfied ? 'Satisfied' : 'Not Satisfied'}
-                        </Badge>
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-600">{sm.reason}</p>
-                    </div>
-                  ))}
-                </div>
+              <div className="flex items-center gap-3">
+                {selectedCandidates.length > 0 && (
+                  <button
+                    onClick={() => setIsRevealModalOpen(true)}
+                    className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm"
+                  >
+                    <Eye className="h-4 w-4" /> Reveal {selectedCandidates.length} Selected Profiles
+                  </button>
+                )}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+
+            <div className="space-y-6">
+              {matches.map((m) => (
+                <div
+                  key={m.matchId}
+                  className={`rounded-xl border p-5 transition ${
+                    m.isRevealed ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      {!m.isRevealed && activePackage && (
+                        <input
+                          type="checkbox"
+                          checked={selectedCandidates.includes(m.matchId)}
+                          onChange={() => toggleSelectCandidate(m.matchId)}
+                          className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
+                        />
+                      )}
+
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-bold text-slate-900">{m.candidateName}</h3>
+                          <Badge variant={m.mandatoryPassed ? 'strong' : 'danger'}>
+                            {m.mandatoryPassed ? 'Mandatory Checks Passed' : 'Mandatory Check Failed'}
+                          </Badge>
+                          {m.isRevealed ? (
+                            <Badge variant="success">Profile Revealed</Badge>
+                          ) : (
+                            <Badge variant="neutral">Contact Hidden</Badge>
+                          )}
+                          {m.appliedViaJobAssist && (
+                            <Badge variant="info">Applied via Job Assist (Free Reveal)</Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1">
+                          {m.currentTitle} • {m.totalExperienceYears} yrs experience • {m.currentCity}
+                        </p>
+                        {m.isRevealed && (
+                          <p className="text-xs text-emerald-800 font-semibold mt-1">
+                            Email: {m.email} • Phone: {m.phone}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <div className="inline-flex items-baseline gap-1">
+                        <span className="text-2xl font-black text-slate-900">
+                          {m.isRevealed && m.overallScore !== undefined ? `${m.overallScore}%` : (m.scoreBandLabel || m.scoreCategory)}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-500">Match</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Explainable Skill Matching Reason */}
+                  <div className="mt-4 pt-3 border-t border-slate-100">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                      Project-to-Requirement Evidence:
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                      {m.skillMatches?.map((sm: any, idx: number) => (
+                        <div key={idx} className="rounded-lg bg-slate-50 p-2.5 border border-slate-200">
+                          <div className="flex justify-between items-center">
+                            <span className="font-bold text-slate-800">{sm.skillName}</span>
+                            <Badge variant={sm.ruleSatisfied ? 'success' : 'danger'}>
+                              {sm.ruleSatisfied ? 'Satisfied' : 'Not Satisfied'}
+                            </Badge>
+                          </div>
+                          <p className="mt-1 text-[11px] text-slate-600">{sm.reason}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Package Purchase Modal */}
       <Modal
@@ -361,29 +775,61 @@ export const RequirementDetail: React.FC = () => {
         subtitle="Unused profile allowance cannot be transferred to another requirement"
       >
         <div className="space-y-4">
+          {pkgFeedback && (
+            <div className={`rounded-xl p-3 text-xs ${pkgFeedback.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : pkgFeedback.type === 'info' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+              <p>{pkgFeedback.message}</p>
+              {pkgFeedback.retryPayload && (
+                <button onClick={handleRetryPackageVerification} disabled={pkgCheckoutBusy} className="mt-2 font-bold underline">
+                  Retry Verification
+                </button>
+              )}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
               <span className="text-xs font-bold text-indigo-700 uppercase">Package 30</span>
               <div className="text-2xl font-black text-indigo-900 mt-1">₹999</div>
-              <p className="text-xs text-slate-600 mt-2">Up to 30 candidate profile reveals (+ 18% GST)</p>
-              <button
-                onClick={() => handlePurchasePackage('pkg_30')}
-                className="mt-4 w-full rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-700"
-              >
-                Select Package 30
-              </button>
+              <p className="text-xs text-slate-600 mt-1">Up to 30 candidate profile reveals</p>
+              <p className="text-[11px] font-semibold text-indigo-800 mt-1">+ 18% GST (₹179.82) = ₹1,178.82 total</p>
+              <div className="mt-4 space-y-2">
+                <button
+                  onClick={() => handlePurchasePackage('pkg_30')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg border border-indigo-600 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
+                </button>
+                <button
+                  onClick={() => handlePurchasePackageRazorpay('pkg_30')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
+                </button>
+              </div>
             </div>
 
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
               <span className="text-xs font-bold text-emerald-700 uppercase">Package 50</span>
               <div className="text-2xl font-black text-emerald-900 mt-1">₹1,260</div>
-              <p className="text-xs text-slate-600 mt-2">Up to 50 candidate profile reveals (+ 18% GST)</p>
-              <button
-                onClick={() => handlePurchasePackage('pkg_50')}
-                className="mt-4 w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-              >
-                Select Package 50
-              </button>
+              <p className="text-xs text-slate-600 mt-1">Up to 50 candidate profile reveals</p>
+              <p className="text-[11px] font-semibold text-emerald-800 mt-1">+ 18% GST (₹226.80) = ₹1,486.80 total</p>
+              <div className="mt-4 space-y-2">
+                <button
+                  onClick={() => handlePurchasePackage('pkg_50')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg border border-emerald-600 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
+                </button>
+                <button
+                  onClick={() => handlePurchasePackageRazorpay('pkg_50')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

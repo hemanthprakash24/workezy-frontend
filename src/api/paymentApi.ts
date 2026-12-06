@@ -1,0 +1,33 @@
+import api from './client';
+
+export interface CreateOrderParams {
+  itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'wallet_topup';
+  quantity?: number;
+  packageType?: 'pkg_30' | 'pkg_50';
+  requirementId?: string;
+  amountRupees?: number;
+}
+
+export interface VerifyPaymentParams {
+  orderId: string;
+  paymentId: string;
+  signature: string;
+  itemType: string;
+  quantity?: number;
+  packageType?: string;
+  requirementId?: string;
+  amountRupees?: number;
+}
+
+export const paymentApi = {
+  createOrder: (data: CreateOrderParams) =>
+    api.post('/payments/create-order', data),
+  verifyPayment: (data: VerifyPaymentParams) =>
+    api.post('/payments/verify', data),
+  getHistory: () =>
+    api.get('/payments/history'),
+  getReconciliation: () =>
+    api.get('/payments/reconcile'),
+  retryReconciliation: (orderId: string) =>
+    api.post(`/payments/reconcile/${orderId}/retry`),
+};

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { candidateApi } from '../../api/candidateApi';
+import { VerifyPaymentParams } from '../../api/paymentApi';
+import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
@@ -29,6 +31,8 @@ export const CandidateDashboard: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [activeTab, setActiveTab] = useState<'skills' | 'projects' | 'applications' | 'consent'>('skills');
   const [isJobAssistModalOpen, setIsJobAssistModalOpen] = useState(false);
+  const [jobAssistBusy, setJobAssistBusy] = useState(false);
+  const [jobAssistFeedback, setJobAssistFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string; retryPayload?: VerifyPaymentParams } | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [applications, setApplications] = useState<any[]>([]);
 
@@ -39,6 +43,12 @@ export const CandidateDashboard: React.FC = () => {
   const [editExperience, setEditExperience] = useState(0);
   const [editCity, setEditCity] = useState('');
   const [editSummary, setEditSummary] = useState('');
+  const [editNoticePeriod, setEditNoticePeriod] = useState<string>('30');
+  const [editEducation, setEditEducation] = useState<Array<{ degree: string; institution: string; fieldOfStudy?: string; graduationYear?: number }>>([]);
+  const [newEduDegree, setNewEduDegree] = useState('');
+  const [newEduInstitution, setNewEduInstitution] = useState('');
+  const [newEduField, setNewEduField] = useState('');
+  const [newEduYear, setNewEduYear] = useState('');
 
   // Add Skill Modal State
   const [isAddSkillModalOpen, setIsAddSkillModalOpen] = useState(false);
@@ -72,6 +82,12 @@ export const CandidateDashboard: React.FC = () => {
           setEditExperience(cand.totalExperienceYears || 0);
           setEditCity(cand.currentCity || '');
           setEditSummary(cand.summary || '');
+          setEditNoticePeriod(
+            cand.preferences?.noticePeriodDays !== undefined && cand.preferences?.noticePeriodDays !== null
+              ? String(cand.preferences.noticePeriodDays)
+              : ''
+          );
+          setEditEducation(Array.isArray(cand.education) ? cand.education : []);
         }
       }
       const appRes = await candidateApi.getApplications();
@@ -128,6 +144,8 @@ export const CandidateDashboard: React.FC = () => {
         totalExperienceYears: Number(editExperience),
         currentCity: editCity,
         summary: editSummary,
+        noticePeriodDays: editNoticePeriod === '' ? undefined : Number(editNoticePeriod),
+        education: editEducation,
       });
       if (res.data.success) {
         alert('Profile details updated!');
@@ -214,16 +232,52 @@ export const CandidateDashboard: React.FC = () => {
   };
 
   const handleSubscribeJobAssist = async () => {
-    try {
-      const res = await candidateApi.subscribeJobAssist({ paymentId: 'PAY-DEMO-' + Date.now() });
-      if (res.data.success) {
-        alert('Job Assist 6-Month Subscription successfully activated!');
+    if (jobAssistBusy) return;
+    setJobAssistBusy(true);
+    setJobAssistFeedback(null);
+
+    await startRazorpayCheckout({
+      orderParams: { itemType: 'job_assist' },
+      description: 'Job Assist (₹200 / 6 Months Automated Matching)',
+      themeColor: '#059669',
+      prefill: {
+        name: profileData?.candidate?.fullName,
+        email: profileData?.candidate?.email,
+        contact: profileData?.candidate?.phone,
+      },
+      onSuccess: async (verifyRes) => {
+        setJobAssistBusy(false);
+        setJobAssistFeedback({ type: 'success', message: verifyRes?.message || 'Job Assist 6-Month Subscription activated!' });
         setIsJobAssistModalOpen(false);
-        loadProfile();
+        await loadProfile();
+      },
+      onCancel: () => {
+        setJobAssistBusy(false);
+        setJobAssistFeedback({ type: 'info', message: 'Razorpay checkout was cancelled. Subscription was not charged.' });
+      },
+      onError: (msg, retryPayload) => {
+        setJobAssistBusy(false);
+        setJobAssistFeedback({ type: 'error', message: msg, retryPayload });
+      },
+    });
+  };
+
+  const handleRetryJobAssistVerification = async () => {
+    if (!jobAssistFeedback?.retryPayload || jobAssistBusy) return;
+    setJobAssistBusy(true);
+    await retryRazorpayVerification(
+      jobAssistFeedback.retryPayload,
+      async (verifyRes) => {
+        setJobAssistBusy(false);
+        setJobAssistFeedback({ type: 'success', message: verifyRes?.message || 'Job Assist 6-Month Subscription activated!' });
+        setIsJobAssistModalOpen(false);
+        await loadProfile();
+      },
+      (msg, retryPayload) => {
+        setJobAssistBusy(false);
+        setJobAssistFeedback({ type: 'error', message: msg, retryPayload });
       }
-    } catch (err: any) {
-      alert(`Subscription error: ${err.message}`);
-    }
+    );
   };
 
   if (loading) {
@@ -273,7 +327,19 @@ export const CandidateDashboard: React.FC = () => {
             </div>
             <p className="mt-1 text-sm text-slate-600">
               {candidate?.currentTitle || 'Software Engineer'} • {candidate?.totalExperienceYears || 0} years experience • {candidate?.currentCity || 'India'}
+              {candidate?.preferences?.noticePeriodDays !== undefined && candidate?.preferences?.noticePeriodDays !== null && (
+                <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
+              )}
             </p>
+            {Array.isArray(candidate?.education) && candidate.education.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {candidate.education.map((edu: any, idx: number) => (
+                  <span key={idx} className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200">
+                    {edu.degree}{edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ''}{edu.institution ? ` — ${edu.institution}` : ''}
+                  </span>
+                ))}
+              </div>
+            )}
             <p className="mt-2 text-xs text-slate-500 max-w-2xl">
               {candidate?.summary || 'No summary available. Upload resume to parse comprehensive profile.'}
             </p>
@@ -685,6 +751,102 @@ export const CandidateDashboard: React.FC = () => {
             </div>
           </div>
           <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Notice Period:</label>
+            <select
+              value={editNoticePeriod}
+              onChange={(e) => setEditNoticePeriod(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm bg-white"
+            >
+              <option value="">Select Notice Period</option>
+              <option value="0">Immediate Joiner (0 Days)</option>
+              <option value="15">15 Days</option>
+              <option value="30">30 Days</option>
+              <option value="45">45 Days</option>
+              <option value="60">60 Days</option>
+              <option value="90">90 Days</option>
+            </select>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <label className="block text-xs font-bold text-slate-700">
+              Education (Auto-parsed from Resume or Add Manually):
+            </label>
+            {editEducation.length > 0 && (
+              <div className="space-y-1.5">
+                {editEducation.map((edu, idx) => (
+                  <div key={idx} className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-xs border border-slate-200">
+                    <span className="truncate">
+                      <strong>{edu.degree}</strong>
+                      {edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ''}
+                      {edu.institution ? ` • ${edu.institution}` : ''}
+                      {edu.graduationYear ? ` • ${edu.graduationYear}` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setEditEducation(editEducation.filter((_, i) => i !== idx))}
+                      className="text-rose-600 hover:text-rose-800 font-bold shrink-0"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={newEduDegree}
+                onChange={(e) => setNewEduDegree(e.target.value)}
+                placeholder="Degree (e.g. B.Tech, MBA)"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                value={newEduField}
+                onChange={(e) => setNewEduField(e.target.value)}
+                placeholder="Specialization (e.g. CS, Finance)"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                value={newEduInstitution}
+                onChange={(e) => setNewEduInstitution(e.target.value)}
+                placeholder="University / College"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              />
+              <div className="flex gap-1.5">
+                <input
+                  type="number"
+                  value={newEduYear}
+                  onChange={(e) => setNewEduYear(e.target.value)}
+                  placeholder="Year"
+                  className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newEduDegree.trim()) return;
+                    setEditEducation([
+                      ...editEducation,
+                      {
+                        degree: newEduDegree.trim(),
+                        institution: newEduInstitution.trim(),
+                        fieldOfStudy: newEduField.trim() || undefined,
+                        graduationYear: newEduYear ? parseInt(newEduYear, 10) : undefined,
+                      },
+                    ]);
+                    setNewEduDegree('');
+                    setNewEduInstitution('');
+                    setNewEduField('');
+                    setNewEduYear('');
+                  }}
+                  className="flex-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+          </div>
+          <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Professional Summary:</label>
             <textarea
               rows={3}
@@ -904,11 +1066,38 @@ export const CandidateDashboard: React.FC = () => {
             </div>
           </div>
 
+          <div className="py-2 border-t border-slate-100 space-y-1 text-xs text-slate-700">
+            <div className="flex justify-between">
+              <span>Subscription Price (6 Months):</span>
+              <span>₹200.00</span>
+            </div>
+            <div className="flex justify-between">
+              <span>GST (18%):</span>
+              <span>₹36.00</span>
+            </div>
+            <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-slate-100">
+              <span>Total Payable:</span>
+              <span>₹236.00</span>
+            </div>
+          </div>
+
+          {jobAssistFeedback && (
+            <div className={`rounded-xl p-3 text-xs ${jobAssistFeedback.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : jobAssistFeedback.type === 'info' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+              <p>{jobAssistFeedback.message}</p>
+              {jobAssistFeedback.retryPayload && (
+                <button onClick={handleRetryJobAssistVerification} disabled={jobAssistBusy} className="mt-2 font-bold underline">
+                  Retry Verification
+                </button>
+              )}
+            </div>
+          )}
+
           <button
             onClick={handleSubscribeJobAssist}
-            className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-md shadow-emerald-600/20"
+            disabled={jobAssistBusy}
+            className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-md shadow-emerald-600/20 disabled:opacity-50"
           >
-            Activate 6-Month Job Assist (Pay ₹236 incl. GST)
+            {jobAssistBusy ? 'Processing Checkout...' : 'Activate 6-Month Job Assist (Pay ₹236 incl. GST)'}
           </button>
         </div>
       </Modal>

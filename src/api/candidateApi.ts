@@ -14,8 +14,8 @@ export const candidateApi = {
   updateConsent: (data: { consent?: any; preferences?: any }) =>
     api.put('/candidates/consent-preferences', data),
   getApplications: () => api.get('/candidates/applications'),
-  subscribeJobAssist: (paymentDetails?: any) =>
-    api.post('/candidates/subscribe-job-assist', { paymentDetails }),
+  subscribeJobAssist: (paymentData: { orderId: string; paymentId: string; signature: string }) =>
+    api.post('/candidates/subscribe-job-assist', paymentData),
   toggleAutoApply: (allow: boolean) =>
     api.post('/candidates/toggle-auto-apply', { allow }),
 

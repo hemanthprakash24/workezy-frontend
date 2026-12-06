@@ -19,6 +19,15 @@ import {
   Activity,
   Terminal,
   XCircle,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  Receipt,
+  FileText,
+  DollarSign,
+  RefreshCw,
+  Check,
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -31,13 +40,163 @@ export const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'metrics' | 'settings' | 'users' | 'agencies' | 'logs'>('metrics');
+  const [activeTab, setActiveTab] = useState<
+    | 'metrics'
+    | 'candidates'
+    | 'requirements'
+    | 'applications'
+    | 'payments'
+    | 'users'
+    | 'agencies'
+    | 'settings'
+    | 'logs'
+  >('metrics');
+
+  // Dedicated View 1: Candidates Oversight State
+  const [candidatesList, setCandidatesList] = useState<any[]>([]);
+  const [candidatesTotal, setCandidatesTotal] = useState(0);
+  const [candidatesPage, setCandidatesPage] = useState(1);
+  const [candidatesTotalPages, setCandidatesTotalPages] = useState(1);
+  const [candidatesSearch, setCandidatesSearch] = useState('');
+  const [candidatesConfirmedFilter, setCandidatesConfirmedFilter] = useState('all');
+  const [candidatesJobAssistFilter, setCandidatesJobAssistFilter] = useState('all');
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidatesError, setCandidatesError] = useState<string | null>(null);
+
+  // Dedicated View 2: Requirements Oversight State
+  const [requirementsList, setRequirementsList] = useState<any[]>([]);
+  const [requirementsTotal, setRequirementsTotal] = useState(0);
+  const [requirementsPage, setRequirementsPage] = useState(1);
+  const [requirementsTotalPages, setRequirementsTotalPages] = useState(1);
+  const [requirementsSearch, setRequirementsSearch] = useState('');
+  const [requirementsStatusFilter, setRequirementsStatusFilter] = useState('all');
+  const [requirementsLoading, setRequirementsLoading] = useState(false);
+  const [requirementsError, setRequirementsError] = useState<string | null>(null);
+
+  // Dedicated View 3: Applications Oversight State
+  const [applicationsList, setApplicationsList] = useState<any[]>([]);
+  const [applicationsTotal, setApplicationsTotal] = useState(0);
+  const [applicationsPage, setApplicationsPage] = useState(1);
+  const [applicationsTotalPages, setApplicationsTotalPages] = useState(1);
+  const [applicationsStatusFilter, setApplicationsStatusFilter] = useState('all');
+  const [applicationsSourceFilter, setApplicationsSourceFilter] = useState('all');
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [applicationsError, setApplicationsError] = useState<string | null>(null);
+
+  // Dedicated View 4: Financial Ledger & Payments Oversight State
+  const [paymentsList, setPaymentsList] = useState<any[]>([]);
+  const [paymentsTotal, setPaymentsTotal] = useState(0);
+  const [paymentsPage, setPaymentsPage] = useState(1);
+  const [paymentsTotalPages, setPaymentsTotalPages] = useState(1);
+  const [paymentsStatusFilter, setPaymentsStatusFilter] = useState('all');
+  const [paymentsItemTypeFilter, setPaymentsItemTypeFilter] = useState('all');
+  const [paymentsSummary, setPaymentsSummary] = useState<any>(null);
+  const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [paymentsError, setPaymentsError] = useState<string | null>(null);
 
   // Live AI Subsystem State
   const [aiStatus, setAiStatus] = useState<any>(null);
   const [checkingAIHealth, setCheckingAIHealth] = useState(false);
   const [aiTestResult, setAiTestResult] = useState<any>(null);
   const [runningAITest, setRunningAITest] = useState(false);
+
+  // Dedicated Loaders
+  const loadCandidates = async (page = 1) => {
+    try {
+      setCandidatesLoading(true);
+      setCandidatesError(null);
+      const params: any = { page, limit: 15 };
+      if (candidatesSearch.trim()) params.search = candidatesSearch.trim();
+      if (candidatesConfirmedFilter !== 'all') params.isConfirmed = candidatesConfirmedFilter === 'true';
+      if (candidatesJobAssistFilter !== 'all') params.hasJobAssist = candidatesJobAssistFilter === 'true';
+
+      const res = await adminApi.getCandidates(params);
+      if (res.data.success) {
+        setCandidatesList(res.data.candidates || []);
+        setCandidatesTotal(res.data.total || 0);
+        setCandidatesPage(res.data.page || 1);
+        setCandidatesTotalPages(res.data.totalPages || 1);
+      }
+    } catch (err: any) {
+      setCandidatesError(err.response?.data?.message || err.message || 'Failed to load candidates.');
+    } finally {
+      setCandidatesLoading(false);
+    }
+  };
+
+  const loadRequirements = async (page = 1) => {
+    try {
+      setRequirementsLoading(true);
+      setRequirementsError(null);
+      const params: any = { page, limit: 15 };
+      if (requirementsSearch.trim()) params.search = requirementsSearch.trim();
+      if (requirementsStatusFilter !== 'all') params.status = requirementsStatusFilter;
+
+      const res = await adminApi.getRequirements(params);
+      if (res.data.success) {
+        setRequirementsList(res.data.requirements || []);
+        setRequirementsTotal(res.data.total || 0);
+        setRequirementsPage(res.data.page || 1);
+        setRequirementsTotalPages(res.data.totalPages || 1);
+      }
+    } catch (err: any) {
+      setRequirementsError(err.response?.data?.message || err.message || 'Failed to load requirements.');
+    } finally {
+      setRequirementsLoading(false);
+    }
+  };
+
+  const loadApplications = async (page = 1) => {
+    try {
+      setApplicationsLoading(true);
+      setApplicationsError(null);
+      const params: any = { page, limit: 15 };
+      if (applicationsStatusFilter !== 'all') params.status = applicationsStatusFilter;
+      if (applicationsSourceFilter !== 'all') params.source = applicationsSourceFilter;
+
+      const res = await adminApi.getApplications(params);
+      if (res.data.success) {
+        setApplicationsList(res.data.applications || []);
+        setApplicationsTotal(res.data.total || 0);
+        setApplicationsPage(res.data.page || 1);
+        setApplicationsTotalPages(res.data.totalPages || 1);
+      }
+    } catch (err: any) {
+      setApplicationsError(err.response?.data?.message || err.message || 'Failed to load applications.');
+    } finally {
+      setApplicationsLoading(false);
+    }
+  };
+
+  const loadPayments = async (page = 1) => {
+    try {
+      setPaymentsLoading(true);
+      setPaymentsError(null);
+      const params: any = { page, limit: 15 };
+      if (paymentsStatusFilter !== 'all') params.status = paymentsStatusFilter;
+      if (paymentsItemTypeFilter !== 'all') params.itemType = paymentsItemTypeFilter;
+
+      const res = await adminApi.getPayments(params);
+      if (res.data.success) {
+        setPaymentsList(res.data.payments || []);
+        setPaymentsTotal(res.data.total || 0);
+        setPaymentsPage(res.data.page || 1);
+        setPaymentsTotalPages(res.data.totalPages || 1);
+        setPaymentsSummary(res.data.revenueSummary || res.data.summary || null);
+      }
+    } catch (err: any) {
+      setPaymentsError(err.response?.data?.message || err.message || 'Failed to load payments.');
+    } finally {
+      setPaymentsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'candidates') loadCandidates(1);
+    if (activeTab === 'requirements') loadRequirements(1);
+    if (activeTab === 'applications') loadApplications(1);
+    if (activeTab === 'payments') loadPayments(1);
+  }, [activeTab]);
 
   const loadAll = async () => {
     try {
@@ -189,20 +348,36 @@ export const AdminDashboard: React.FC = () => {
           Executive Metrics
         </button>
         <button
-          onClick={() => setActiveTab('settings')}
+          onClick={() => setActiveTab('candidates')}
           className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === 'settings' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+            activeTab === 'candidates' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
           }`}
         >
-          Business Pricing & AI Config
+          Candidates ({candidatesTotal || 0})
         </button>
         <button
-          onClick={() => setActiveTab('users')}
+          onClick={() => setActiveTab('requirements')}
           className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === 'users' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+            activeTab === 'requirements' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
           }`}
         >
-          User Accounts ({users.length})
+          Requirements ({requirementsTotal || 0})
+        </button>
+        <button
+          onClick={() => setActiveTab('applications')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'applications' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Applications ({applicationsTotal || 0})
+        </button>
+        <button
+          onClick={() => setActiveTab('payments')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'payments' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Financial Ledger ({paymentsTotal || 0})
         </button>
         <button
           onClick={() => setActiveTab('agencies')}
@@ -211,6 +386,22 @@ export const AdminDashboard: React.FC = () => {
           }`}
         >
           Agencies ({agencies.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('users')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'users' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Users ({users.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('settings')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'settings' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Pricing & AI Config
         </button>
         <button
           onClick={() => setActiveTab('logs')}
@@ -480,6 +671,692 @@ export const AdminDashboard: React.FC = () => {
               {savingSettings ? 'Saving Configuration...' : 'Save & Publish Business Settings'}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Dedicated View: Candidates Oversight */}
+      {activeTab === 'candidates' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Candidate Profiles Oversight ({candidatesTotal})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Cross-platform registered talent, profile extraction status & Job Assist enrolment
+              </p>
+            </div>
+            <button
+              onClick={() => loadCandidates(candidatesPage)}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+          </div>
+
+          {/* Search & Filter Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+            <div className="sm:col-span-2 relative">
+              <Search className="h-4 w-4 absolute left-3 top-2.5 text-slate-400" />
+              <input
+                type="text"
+                value={candidatesSearch}
+                onChange={(e) => setCandidatesSearch(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && loadCandidates(1)}
+                placeholder="Search candidates by name, email, title, city..."
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              />
+            </div>
+            <div>
+              <select
+                value={candidatesConfirmedFilter}
+                onChange={(e) => {
+                  setCandidatesConfirmedFilter(e.target.value);
+                }}
+                className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              >
+                <option value="all">All Extraction States</option>
+                <option value="true">Confirmed Profiles</option>
+                <option value="false">Needs Confirmation</option>
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <select
+                value={candidatesJobAssistFilter}
+                onChange={(e) => {
+                  setCandidatesJobAssistFilter(e.target.value);
+                }}
+                className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              >
+                <option value="all">All Job Assist</option>
+                <option value="true">Active Job Assist</option>
+                <option value="false">Standard Free</option>
+              </select>
+              <button
+                onClick={() => loadCandidates(1)}
+                className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 transition"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+
+          {candidatesError && (
+            <div className="rounded-xl bg-rose-50 p-4 border border-rose-200 text-rose-700 text-xs mb-4 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {candidatesError}
+            </div>
+          )}
+
+          {candidatesLoading ? (
+            <div className="py-12 text-center text-slate-400 text-xs">
+              <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-purple-600" />
+              Loading candidate records...
+            </div>
+          ) : candidatesList.length === 0 ? (
+            <div className="py-12 text-center text-slate-500">
+              <Users className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-slate-700">No candidate profiles found</p>
+              <p className="text-xs text-slate-400 mt-1">Try adjusting your search terms or filters.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                  <tr>
+                    <th className="py-3 px-3">Candidate</th>
+                    <th className="py-3 px-3">Current Role & Exp</th>
+                    <th className="py-3 px-3">Location</th>
+                    <th className="py-3 px-3">Confirmation</th>
+                    <th className="py-3 px-3">Job Assist</th>
+                    <th className="py-3 px-3">Registered</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {candidatesList.map((c) => (
+                    <tr key={c._id} className="hover:bg-slate-50/80 transition">
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-slate-900">{c.fullName}</p>
+                        <p className="font-mono text-slate-400 text-[11px]">{c.email}</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-medium text-slate-800">{c.currentTitle || 'N/A'}</p>
+                        <p className="text-slate-400 text-[11px]">{c.totalExperienceYears} yrs experience</p>
+                      </td>
+                      <td className="py-3 px-3">{c.currentCity || 'India'}</td>
+                      <td className="py-3 px-3">
+                        {c.isProfileConfirmed ? (
+                          <Badge variant="success">Confirmed</Badge>
+                        ) : (
+                          <Badge variant="neutral">Pending Confirmation</Badge>
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        {c.hasActiveJobAssist ? (
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Active (₹200)
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-50 text-slate-500 border border-slate-200">
+                            Free Tier
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-slate-400 text-[11px]">
+                        {new Date(c.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Pagination Controls */}
+          {candidatesTotalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-6 text-xs text-slate-500">
+              <span>
+                Page <strong className="text-slate-800">{candidatesPage}</strong> of{' '}
+                <strong className="text-slate-800">{candidatesTotalPages}</strong> ({candidatesTotal} total candidates)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={candidatesPage <= 1}
+                  onClick={() => loadCandidates(candidatesPage - 1)}
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" /> Previous
+                </button>
+                <button
+                  disabled={candidatesPage >= candidatesTotalPages}
+                  onClick={() => loadCandidates(candidatesPage + 1)}
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Dedicated View: Requirements Oversight */}
+      {activeTab === 'requirements' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Job Requirements Oversight ({requirementsTotal})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Cross-agency requirement status, slot allocations & client assignments
+              </p>
+            </div>
+            <button
+              onClick={() => loadRequirements(requirementsPage)}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+          </div>
+
+          {/* Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div className="sm:col-span-2 relative">
+              <Search className="h-4 w-4 absolute left-3 top-2.5 text-slate-400" />
+              <input
+                type="text"
+                value={requirementsSearch}
+                onChange={(e) => setRequirementsSearch(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && loadRequirements(1)}
+                placeholder="Search requirements by job title or location..."
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              />
+            </div>
+            <div className="flex gap-2">
+              <select
+                value={requirementsStatusFilter}
+                onChange={(e) => {
+                  setRequirementsStatusFilter(e.target.value);
+                }}
+                className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              >
+                <option value="all">All Requirement Statuses</option>
+                <option value="active">Active</option>
+                <option value="closed">Closed</option>
+                <option value="draft">Draft</option>
+              </select>
+              <button
+                onClick={() => loadRequirements(1)}
+                className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 transition"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+
+          {requirementsError && (
+            <div className="rounded-xl bg-rose-50 p-4 border border-rose-200 text-rose-700 text-xs mb-4 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {requirementsError}
+            </div>
+          )}
+
+          {requirementsLoading ? (
+            <div className="py-12 text-center text-slate-400 text-xs">
+              <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-purple-600" />
+              Loading job requirements...
+            </div>
+          ) : requirementsList.length === 0 ? (
+            <div className="py-12 text-center text-slate-500">
+              <Briefcase className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-slate-700">No job requirements found</p>
+              <p className="text-xs text-slate-400 mt-1">Try adjusting your search terms or status filters.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                  <tr>
+                    <th className="py-3 px-3">Requirement Title</th>
+                    <th className="py-3 px-3">Agency Owner</th>
+                    <th className="py-3 px-3">Client</th>
+                    <th className="py-3 px-3">Location & Exp</th>
+                    <th className="py-3 px-3">Openings</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3">Created</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {requirementsList.map((r) => (
+                    <tr key={r._id} className="hover:bg-slate-50/80 transition">
+                      <td className="py-3 px-3 font-bold text-slate-900">{r.title}</td>
+                      <td className="py-3 px-3">
+                        <p className="font-medium text-slate-800">{r.agencyId?.name || 'N/A'}</p>
+                        <p className="text-slate-400 text-[11px]">{r.agencyId?.email}</p>
+                      </td>
+                      <td className="py-3 px-3">{r.clientId?.clientName || r.clientName || 'Confidential'}</td>
+                      <td className="py-3 px-3">
+                        <p className="text-slate-800">{r.location}</p>
+                        <p className="text-slate-400 text-[11px]">{r.minExperienceYears}–{r.maxExperienceYears} yrs</p>
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-slate-700">{r.openingsCount}</td>
+                      <td className="py-3 px-3">
+                        <Badge variant={r.status === 'active' ? 'success' : 'neutral'}>
+                          {r.status.toUpperCase()}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-3 text-slate-400 text-[11px]">
+                        {new Date(r.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {requirementsTotalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-6 text-xs text-slate-500">
+              <span>
+                Page <strong className="text-slate-800">{requirementsPage}</strong> of{' '}
+                <strong className="text-slate-800">{requirementsTotalPages}</strong> ({requirementsTotal} total requirements)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={requirementsPage <= 1}
+                  onClick={() => loadRequirements(requirementsPage - 1)}
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" /> Previous
+                </button>
+                <button
+                  disabled={requirementsPage >= requirementsTotalPages}
+                  onClick={() => loadRequirements(requirementsPage + 1)}
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Dedicated View: Applications Oversight */}
+      {activeTab === 'applications' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Platform-Wide Applications Oversight ({applicationsTotal})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Candidate submissions across direct applications, Job Assist auto-apply cycles & agency pipeline statuses
+              </p>
+            </div>
+            <button
+              onClick={() => loadApplications(applicationsPage)}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+          </div>
+
+          {/* Filters */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+            <div>
+              <select
+                value={applicationsStatusFilter}
+                onChange={(e) => {
+                  setApplicationsStatusFilter(e.target.value);
+                }}
+                className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              >
+                <option value="all">All Pipeline Statuses</option>
+                <option value="submitted">Submitted</option>
+                <option value="under_review">Under Review</option>
+                <option value="shortlisted">Shortlisted</option>
+                <option value="interview">Interview</option>
+                <option value="hired">Hired</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <select
+                value={applicationsSourceFilter}
+                onChange={(e) => {
+                  setApplicationsSourceFilter(e.target.value);
+                }}
+                className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+              >
+                <option value="all">All Submission Sources</option>
+                <option value="job_assist_auto">Job Assist (Automated)</option>
+                <option value="candidate_manual">Candidate Manual Apply</option>
+                <option value="recruiter_sourced">Recruiter Sourced</option>
+              </select>
+              <button
+                onClick={() => loadApplications(1)}
+                className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 transition"
+              >
+                Filter
+              </button>
+            </div>
+          </div>
+
+          {applicationsError && (
+            <div className="rounded-xl bg-rose-50 p-4 border border-rose-200 text-rose-700 text-xs mb-4 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {applicationsError}
+            </div>
+          )}
+
+          {applicationsLoading ? (
+            <div className="py-12 text-center text-slate-400 text-xs">
+              <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-purple-600" />
+              Loading application submissions...
+            </div>
+          ) : applicationsList.length === 0 ? (
+            <div className="py-12 text-center text-slate-500">
+              <FileText className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-slate-700">No applications found</p>
+              <p className="text-xs text-slate-400 mt-1">Try selecting different status or source filters.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                  <tr>
+                    <th className="py-3 px-3">Candidate</th>
+                    <th className="py-3 px-3">Applied Requirement</th>
+                    <th className="py-3 px-3">Match Score</th>
+                    <th className="py-3 px-3">Source</th>
+                    <th className="py-3 px-3">Pipeline Status</th>
+                    <th className="py-3 px-3">Applied Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {applicationsList.map((app) => (
+                    <tr key={app._id} className="hover:bg-slate-50/80 transition">
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-slate-900">{app.candidateId?.fullName || 'Candidate'}</p>
+                        <p className="font-mono text-slate-400 text-[11px]">{app.candidateId?.email}</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-medium text-slate-800">{app.requirementId?.title || 'Job Opening'}</p>
+                        <p className="text-slate-400 text-[11px]">{app.requirementId?.location}</p>
+                      </td>
+                      <td className="py-3 px-3 font-bold text-slate-900">{app.matchScore}%</td>
+                      <td className="py-3 px-3">
+                        {app.source === 'job_assist_auto' ? (
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-purple-50 text-purple-700 border border-purple-100">
+                            Job Assist
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-slate-50 text-slate-600 border border-slate-100">
+                            Direct
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        <Badge
+                          variant={
+                            app.status === 'hired'
+                              ? 'success'
+                              : app.status === 'rejected'
+                              ? 'danger'
+                              : app.status === 'interview'
+                              ? 'strong'
+                              : 'neutral'
+                          }
+                        >
+                          {app.status.toUpperCase().replace('_', ' ')}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-3 text-slate-400 text-[11px]">
+                        {new Date(app.appliedAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {applicationsTotalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-6 text-xs text-slate-500">
+              <span>
+                Page <strong className="text-slate-800">{applicationsPage}</strong> of{' '}
+                <strong className="text-slate-800">{applicationsTotalPages}</strong> ({applicationsTotal} total applications)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={applicationsPage <= 1}
+                  onClick={() => loadApplications(applicationsPage - 1)}
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" /> Previous
+                </button>
+                <button
+                  disabled={applicationsPage >= applicationsTotalPages}
+                  onClick={() => loadApplications(applicationsPage + 1)}
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Dedicated View: Financial Ledger & Payments */}
+      {activeTab === 'payments' && (
+        <div className="space-y-6">
+          {/* Verified Revenue & GST Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  Verified Paid Revenue
+                </span>
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              </div>
+              <p className="text-2xl font-black text-emerald-950 mt-2">
+                ₹{(paymentsSummary?.totalCollected || 0).toLocaleString()}
+              </p>
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mt-1">
+                <Check className="h-3.5 w-3.5" /> Verified Paid Only
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-800">
+                Pre-Tax Base Revenue
+              </span>
+              <p className="text-2xl font-black text-indigo-950 mt-2">
+                ₹{(paymentsSummary?.totalBase || 0).toLocaleString()}
+              </p>
+              <p className="text-[11px] text-indigo-600 mt-1">Excludes GST</p>
+            </div>
+
+            <div className="rounded-2xl border border-purple-200 bg-purple-50/60 p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase tracking-wider text-purple-800">
+                18% GST Collected
+              </span>
+              <p className="text-2xl font-black text-purple-950 mt-2">
+                ₹{(paymentsSummary?.totalGst || 0).toLocaleString()}
+              </p>
+              <p className="text-[11px] text-purple-600 mt-1">Statutory Tax Ledger</p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Settled Transactions
+              </span>
+              <p className="text-2xl font-black text-slate-900 mt-2">
+                {paymentsSummary?.paidCount || 0}
+              </p>
+              <p className="text-[11px] text-slate-500 mt-1">Paid Invoices</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Financial Ledger & Invoice Logs ({paymentsTotal})
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Statutory GST invoice trail, Razorpay order bindings & monetization transactions
+                </p>
+              </div>
+              <button
+                onClick={() => loadPayments(paymentsPage)}
+                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Refresh
+              </button>
+            </div>
+
+            {/* Filters */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+              <div>
+                <select
+                  value={paymentsStatusFilter}
+                  onChange={(e) => {
+                    setPaymentsStatusFilter(e.target.value);
+                  }}
+                  className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+                >
+                  <option value="all">All Payment Statuses</option>
+                  <option value="paid">Verified Paid</option>
+                  <option value="created">Created / Pending</option>
+                  <option value="failed">Failed</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+              </div>
+              <div className="flex gap-2">
+                <select
+                  value={paymentsItemTypeFilter}
+                  onChange={(e) => {
+                    setPaymentsItemTypeFilter(e.target.value);
+                  }}
+                  className="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+                >
+                  <option value="all">All Item Types</option>
+                  <option value="job_assist">Job Assist (Candidate)</option>
+                  <option value="profile_package">Profile Reveal Package (Agency)</option>
+                  <option value="requirement_slots">Requirement Slot Purchase</option>
+                  <option value="wallet_topup">Agency Wallet Top-up</option>
+                </select>
+                <button
+                  onClick={() => loadPayments(1)}
+                  className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 transition"
+                >
+                  Filter
+                </button>
+              </div>
+            </div>
+
+            {paymentsError && (
+              <div className="rounded-xl bg-rose-50 p-4 border border-rose-200 text-rose-700 text-xs mb-4 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                {paymentsError}
+              </div>
+            )}
+
+            {paymentsLoading ? (
+              <div className="py-12 text-center text-slate-400 text-xs">
+                <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-purple-600" />
+                Loading ledger records...
+              </div>
+            ) : paymentsList.length === 0 ? (
+              <div className="py-12 text-center text-slate-500">
+                <Receipt className="h-10 w-10 mx-auto text-slate-300 mb-2" />
+                <p className="font-semibold text-slate-700">No payment records found</p>
+                <p className="text-xs text-slate-400 mt-1">Try selecting different status or item filters.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                    <tr>
+                      <th className="py-3 px-3">Invoice #</th>
+                      <th className="py-3 px-3">Payer / Agency</th>
+                      <th className="py-3 px-3">Item Type</th>
+                      <th className="py-3 px-3">Base (₹)</th>
+                      <th className="py-3 px-3">18% GST (₹)</th>
+                      <th className="py-3 px-3">Total (₹)</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-3">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
+                    {paymentsList.map((p) => (
+                      <tr key={p._id} className="hover:bg-slate-50/80 transition">
+                        <td className="py-3 px-3 font-bold text-purple-700">{p.invoiceNumber}</td>
+                        <td className="py-3 px-3 font-sans">
+                          <p className="font-bold text-slate-900">{p.agencyId?.name || p.userId?.fullName || 'User'}</p>
+                          <p className="text-slate-400 font-mono text-[10px]">{p.userId?.email || p.orderId}</p>
+                        </td>
+                        <td className="py-3 px-3 font-sans">
+                          <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-700">
+                            {p.itemType.toUpperCase().replace('_', ' ')}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-slate-700">₹{p.amountRupees}</td>
+                        <td className="py-3 px-3 text-slate-500">₹{p.gstAmountRupees}</td>
+                        <td className="py-3 px-3 font-bold text-slate-900">₹{p.totalAmountRupees}</td>
+                        <td className="py-3 px-3 font-sans">
+                          {p.status === 'paid' ? (
+                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              PAID
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-100 text-slate-600">
+                              {p.status.toUpperCase()}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-slate-400 text-[10px]">
+                          {new Date(p.createdAt).toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Pagination */}
+            {paymentsTotalPages > 1 && (
+              <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-6 text-xs text-slate-500">
+                <span>
+                  Page <strong className="text-slate-800">{paymentsPage}</strong> of{' '}
+                  <strong className="text-slate-800">{paymentsTotalPages}</strong> ({paymentsTotal} total records)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={paymentsPage <= 1}
+                    onClick={() => loadPayments(paymentsPage - 1)}
+                    className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" /> Previous
+                  </button>
+                  <button
+                    disabled={paymentsPage >= paymentsTotalPages}
+                    onClick={() => loadPayments(paymentsPage + 1)}
+                    className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                  >
+                    Next <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

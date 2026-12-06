@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { AuthModal } from './AuthModal';
@@ -17,9 +17,19 @@ import {
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const { user, isAuthenticated, logout, syncPortalSession } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    syncPortalSession(location.pathname);
+  }, [location.pathname, syncPortalSession]);
+
+  useEffect(() => {
+    const onFocus = () => syncPortalSession(window.location.pathname);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [syncPortalSession]);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [initialAuthRole, setInitialAuthRole] = useState<'candidate' | 'agency_admin' | 'super_admin'>('candidate');
 
@@ -51,13 +61,13 @@ export const Navbar: React.FC = () => {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <div className="flex items-center gap-8">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-500/20">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-xl font-bold tracking-tight text-slate-900">Workessy</span>
-              <span className="ml-1 text-xs font-semibold uppercase tracking-wider text-emerald-600">AI</span>
+          <Link to="/" className="flex items-center group">
+            <div className="flex h-12 w-36 items-center justify-center overflow-hidden rounded-xl bg-[#04091e] px-2 shadow-md shadow-indigo-950/20 ring-1 ring-slate-900/10 transition group-hover:shadow-lg group-hover:ring-cyan-400/50">
+              <img
+                src="/workezzy-logo.jpg"
+                alt="Workezzy"
+                className="h-full w-full scale-125 object-contain"
+              />
             </div>
           </Link>
 
@@ -65,8 +75,19 @@ export const Navbar: React.FC = () => {
           {isAuthenticated && user ? (
             <div className="hidden items-center gap-2 text-xs md:flex">
               {user.role === 'candidate' && (
-                <div className="flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/60 px-3 py-1 font-semibold text-emerald-800">
-                  <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate Portal
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/candidate"
+                    className="flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/60 px-3 py-1 font-semibold text-emerald-800"
+                  >
+                    <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate Portal
+                  </Link>
+                  <Link
+                    to="/jobs"
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 transition"
+                  >
+                    <Briefcase className="h-3.5 w-3.5 text-emerald-600" /> Browse Jobs
+                  </Link>
                 </div>
               )}
 
@@ -115,9 +136,12 @@ export const Navbar: React.FC = () => {
           ) : (
             /* Commercial Public Navigation Links (Home only) */
             <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+              <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700">
+                <Briefcase className="h-4 w-4" /> Browse Jobs
+              </Link>
               <Link to="/" className="transition hover:text-emerald-700">Platform Overview</Link>
-              <a href="#evidence-intelligence" className="transition hover:text-emerald-700">Evidence Intelligence</a>
-              <a href="#how-it-works" className="transition hover:text-emerald-700">How It Works</a>
+              <a href="/#evidence-intelligence" className="transition hover:text-emerald-700">Evidence Intelligence</a>
+              <a href="/#how-it-works" className="transition hover:text-emerald-700">How It Works</a>
             </div>
           )}
         </div>

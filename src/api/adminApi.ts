@@ -15,4 +15,12 @@ export const adminApi = {
     api.post('/admin/ai-test', data),
   getAuditLogs: () => api.get('/admin/audit-logs'),
   triggerJobAssistCycle: () => api.post('/admin/trigger-job-assist-cycle'),
+  getCandidates: (params?: { search?: string; isConfirmed?: boolean; hasJobAssist?: boolean; page?: number; limit?: number }) =>
+    api.get('/admin/candidates', { params }),
+  getRequirements: (params?: { search?: string; status?: string; agencyId?: string; page?: number; limit?: number }) =>
+    api.get('/admin/requirements', { params }),
+  getApplications: (params?: { source?: string; status?: string; page?: number; limit?: number }) =>
+    api.get('/admin/applications', { params }),
+  getPayments: (params?: { status?: string; itemType?: string; page?: number; limit?: number }) =>
+    api.get('/admin/payments', { params }),
 };

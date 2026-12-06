@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
-import { Shield, Lock, Mail, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Shield, Mail, AlertCircle, ArrowLeft } from 'lucide-react';
+import { PasswordInput } from '../../components/PasswordInput';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 export const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
@@ -10,8 +12,12 @@ export const AdminLogin: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaNotice, setMfaNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showForgotModal, setShowForgotModal] = useState(false);
 
   // If already authenticated as super_admin, redirect to admin dashboard
   React.useEffect(() => {
@@ -29,7 +35,14 @@ export const AdminLogin: React.FC = () => {
       const res = await authApi.login({
         email: email.trim().toLowerCase(),
         password,
+        ...(mfaRequired && mfaCode.trim() ? { mfaCode: mfaCode.trim() } : {}),
       });
+
+      if (res.data.mfaRequired) {
+        setMfaRequired(true);
+        setMfaNotice(res.data.message || 'MFA verification code sent to your administrative email.');
+        return;
+      }
 
       if (res.data.success) {
         const loggedUser = res.data.user;
@@ -93,21 +106,45 @@ export const AdminLogin: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300">
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(true)}
+                className="text-[11px] font-semibold text-purple-400 hover:underline cursor-pointer"
+              >
+                Forgot Password?
+              </button>
+            </div>
+            <PasswordInput
+              value={password}
+              onChange={setPassword}
+              placeholder="••••••••••••"
+              dark
+            />
+          </div>
+
+          {mfaRequired && (
+            <div>
+              <label className="block text-xs font-semibold text-purple-300 mb-1.5">
+                MFA Verification Code
+              </label>
+              {mfaNotice && (
+                <p className="text-[11px] text-emerald-300 mb-2">{mfaNotice}</p>
+              )}
               <input
-                type="password"
+                type="text"
+                inputMode="numeric"
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2.5 pl-10 pr-3.5 text-xs text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value)}
+                placeholder="Enter 6-digit MFA code"
+                className="w-full rounded-xl border border-purple-700/70 bg-slate-900 py-2.5 px-3.5 text-xs text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 tracking-widest"
               />
             </div>
-          </div>
+          )}
 
           <button
             type="submit"
@@ -127,6 +164,13 @@ export const AdminLogin: React.FC = () => {
           </Link>
         </div>
       </div>
+
+      <ForgotPasswordModal
+        isOpen={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        defaultEmail={email}
+        dark
+      />
     </div>
   );
 };

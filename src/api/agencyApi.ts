@@ -7,27 +7,43 @@ export const agencyApi = {
   getClientDetail: (id: string) => api.get(`/agency/clients/${id}`),
   createClient: (data: any) => api.post('/agency/clients', data),
   getSlots: () => api.get('/agency/slots'),
-  purchaseSlots: (quantity: number) => api.post('/agency/slots/purchase', { quantity }),
+  purchaseSlots: (quantity: number, paymentMethod: 'wallet' = 'wallet') =>
+    api.post('/agency/slots/purchase', { quantity, paymentMethod }),
   extendSlot: (slotId: string) => api.post(`/agency/slots/${slotId}/extend`),
   getWallet: () => api.get('/agency/wallet'),
-  addWalletFunds: (amountRupees: number) => api.post('/agency/wallet/add-funds', { amountRupees }),
 
   // Requirement management
-  analyzeJd: (title: string, description: string) =>
-    api.post('/requirements/analyze-jd', { title, description }),
+  uploadJd: (formData: FormData, onUploadProgress?: (pct: number) => void) =>
+    api.post('/requirements/upload-jd', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (evt) => {
+        if (onUploadProgress && evt.total) {
+          onUploadProgress(Math.round((evt.loaded * 100) / evt.total));
+        }
+      },
+    }),
+  analyzeJd: (title: string, description: string, preserveManualTitle: boolean = false) =>
+    api.post('/requirements/analyze-jd', { title, description, preserveManualTitle }),
+  resolveSynonyms: (skill?: string, title?: string) =>
+    api.get('/requirements/resolve-synonyms', { params: { skill, title } }),
+  normalizeSkills: (payload: { rawText?: string; skills?: string[] }) =>
+    api.post('/requirements/normalize-skills', payload),
   createRequirement: (data: any) => api.post('/requirements', data),
+  createFreePosting: (data: any) => api.post('/requirements/free-posting', data),
   updateRequirement: (id: string, data: any) => api.put(`/requirements/${id}`, data),
   getRequirements: () => api.get('/requirements'),
   getRequirementDetail: (id: string) => api.get(`/requirements/${id}`),
   runMatch: (id: string) => api.post(`/requirements/${id}/match`),
-  getMatches: (id: string, tier?: string) =>
-    api.get(`/requirements/${id}/matches`, { params: { tier } }),
-  purchasePackage: (id: string, packageType: 'pkg_30' | 'pkg_50') =>
-    api.post(`/requirements/${id}/purchase-package`, { packageType }),
-  revealProfiles: (id: string, candidateIds: string[]) =>
-    api.post(`/requirements/${id}/reveal-profiles`, { candidateIds }),
+  getMatches: (id: string, tier?: string, page?: number, limit?: number) =>
+    api.get(`/requirements/${id}/matches`, { params: { tier, page, limit } }),
+  purchasePackage: (id: string, packageType: 'pkg_30' | 'pkg_50', paymentMethod: 'wallet' = 'wallet') =>
+    api.post(`/requirements/${id}/purchase-package`, { packageType, paymentMethod }),
+  revealProfiles: (id: string, matchIds: string[]) =>
+    api.post(`/requirements/${id}/reveal-profiles`, { matchIds }),
   getRequirementApplications: (id: string) =>
     api.get(`/requirements/${id}/applications`),
+  updateApplicationStatus: (id: string, appId: string, status: string, notes?: string) =>
+    api.patch(`/requirements/${id}/applications/${appId}/status`, { status, notes }),
   closeRequirement: (id: string, reason?: string) =>
     api.post(`/requirements/${id}/close`, { reason }),
 };

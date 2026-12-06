@@ -3,7 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
 import { agencyApi } from '../../api/agencyApi';
-import { Building2, Mail, Lock, Phone, MapPin, User, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { Building2, Mail, Phone, MapPin, User, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { PasswordInput } from '../../components/PasswordInput';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 export const AgencyLogin: React.FC = () => {
   const navigate = useNavigate();
@@ -17,6 +19,7 @@ export const AgencyLogin: React.FC = () => {
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
 
   // Registration form
   const [agencyName, setAgencyName] = useState('');
@@ -25,6 +28,7 @@ export const AgencyLogin: React.FC = () => {
   const [agencyPhone, setAgencyPhone] = useState('');
   const [city, setCity] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,8 +84,7 @@ export const AgencyLogin: React.FC = () => {
       if (res.data.success) {
         setOtpSent(true);
         if (res.data.otpCode) {
-          setOtpCode(res.data.otpCode);
-          setSuccessMsg(`OTP: ${res.data.otpCode}`);
+          setSuccessMsg(`Dev Mode OTP (no SMTP configured): ${res.data.otpCode}`);
         } else {
           setSuccessMsg('OTP code sent to your registered contact.');
         }
@@ -96,6 +99,10 @@ export const AgencyLogin: React.FC = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!acceptedTerms) {
+      setError('Please accept the Terms & Conditions, Privacy Policy, and Refund Policy to register.');
+      return;
+    }
     setLoading(true);
 
     try {
@@ -210,18 +217,21 @@ export const AgencyLogin: React.FC = () => {
 
             {authMethod === 'password' ? (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-xs focus:border-indigo-500 focus:outline-none"
-                  />
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotModal(true)}
+                    className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                  >
+                    Forgot Password?
+                  </button>
                 </div>
+                <PasswordInput
+                  value={password}
+                  onChange={setPassword}
+                  placeholder="Enter your password"
+                />
               </div>
             ) : (
               <div>
@@ -336,27 +346,37 @@ export const AgencyLogin: React.FC = () => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Admin Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <input
-                  type="password"
-                  required
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  minLength={6}
-                  className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-xs focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
+              <PasswordInput
+                value={regPassword}
+                onChange={setRegPassword}
+                placeholder="Minimum 6 characters"
+                minLength={6}
+              />
             </div>
 
             <div className="rounded-lg bg-indigo-50 p-2.5 text-[11px] text-indigo-700 border border-indigo-100">
               Includes <strong>1 complimentary trial slot</strong> (30-day lifecycle) to test client requirement intelligence immediately.
             </div>
 
+            <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span>
+                I agree to Workezzy&apos;s{' '}
+                <Link to="/terms" className="text-indigo-700 underline font-medium">Terms &amp; Conditions</Link>,{' '}
+                <Link to="/privacy" className="text-indigo-700 underline font-medium">Privacy Policy</Link>, and{' '}
+                <Link to="/refund-policy" className="text-indigo-700 underline font-medium">Refund Policy</Link>.
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !acceptedTerms}
               className="w-full mt-2 rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow hover:bg-indigo-700 transition disabled:opacity-50"
             >
               {loading ? 'Registering Agency...' : 'Complete Agency Registration'}
@@ -370,6 +390,12 @@ export const AgencyLogin: React.FC = () => {
           </p>
         </div>
       </div>
+
+      <ForgotPasswordModal
+        isOpen={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        defaultEmail={email}
+      />
     </div>
   );
 };

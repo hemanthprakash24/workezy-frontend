@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
-import { User, Mail, Lock, Phone, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { User, Mail, Phone, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { PasswordInput } from '../../components/PasswordInput';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 export const CandidateLogin: React.FC = () => {
   const navigate = useNavigate();
@@ -17,8 +19,10 @@ export const CandidateLogin: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [otpCode, setOtpCode] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [otpSent, setOtpSent] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -75,8 +79,7 @@ export const CandidateLogin: React.FC = () => {
       if (res.data.success) {
         setOtpSent(true);
         if (res.data.otpCode) {
-          setOtpCode(res.data.otpCode);
-          setSuccessMsg(`OTP: ${res.data.otpCode}`);
+          setSuccessMsg(`Dev Mode OTP (no SMTP configured): ${res.data.otpCode}`);
         } else {
           setSuccessMsg('OTP code sent to your registered contact.');
         }
@@ -91,6 +94,10 @@ export const CandidateLogin: React.FC = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!acceptedTerms) {
+      setError('Please accept the Privacy Policy and Terms & Conditions to register.');
+      return;
+    }
     setLoading(true);
 
     try {
@@ -203,18 +210,21 @@ export const CandidateLogin: React.FC = () => {
 
             {authMethod === 'password' ? (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-xs focus:border-emerald-500 focus:outline-none"
-                  />
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotModal(true)}
+                    className="text-[11px] font-semibold text-emerald-600 hover:underline cursor-pointer"
+                  >
+                    Forgot Password?
+                  </button>
                 </div>
+                <PasswordInput
+                  value={password}
+                  onChange={setPassword}
+                  placeholder="Enter your password"
+                />
               </div>
             ) : (
               <div>
@@ -288,20 +298,32 @@ export const CandidateLogin: React.FC = () => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-              <input
-                type="password"
-                required
+              <PasswordInput
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="Minimum 6 characters"
                 minLength={6}
-                className="w-full rounded-lg border border-slate-200 py-2 px-3 text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
+            <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              <span>
+                I consent to Workezzy processing my profile and CV in accordance with the{' '}
+                <Link to="/privacy" className="text-emerald-700 underline font-medium">Privacy Policy</Link> and{' '}
+                <Link to="/terms" className="text-emerald-700 underline font-medium">Terms &amp; Conditions</Link>.
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !acceptedTerms}
               className="w-full mt-2 rounded-lg bg-emerald-600 py-2.5 text-xs font-semibold text-white shadow hover:bg-emerald-700 transition disabled:opacity-50"
             >
               {loading ? 'Creating Profile...' : 'Complete Free Registration'}
@@ -315,6 +337,12 @@ export const CandidateLogin: React.FC = () => {
           </p>
         </div>
       </div>
+
+      <ForgotPasswordModal
+        isOpen={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        defaultEmail={email}
+      />
     </div>
   );
 };

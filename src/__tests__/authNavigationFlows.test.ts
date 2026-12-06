@@ -153,4 +153,20 @@ describe('Workessy — Authentication Navigation & Role-Based Access Control Sui
       expect(adminAllowedRoles.includes(superAdminUser.role)).toBe(true);
     });
   });
+
+  describe('5. SEC-07 Legal Policies & Registration Consent Wiring', () => {
+    it('wires /privacy, /terms, and /refund-policy routes and registration consent checkboxes', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+      const candSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/candidate/CandidateLogin.tsx'), 'utf8');
+      const agSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/agency/AgencyLogin.tsx'), 'utf8');
+
+      expect(appSrc).toContain('path="/privacy"');
+      expect(appSrc).toContain('path="/terms"');
+      expect(appSrc).toContain('path="/refund-policy"');
+      expect(candSrc).toContain('acceptedTerms');
+      expect(agSrc).toContain('acceptedTerms');
+    });
+  });
 });
