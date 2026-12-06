@@ -147,7 +147,15 @@ export const FreeJobPosting: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Publish a job posting for candidates to view and apply (including an optional redirect to your company career website). Does not run AI profile/keyword matching search.
+              Publish a free job opening for candidates to view and apply directly (or via your external career link). Need instant AI project-evidence shortlisting?{' '}
+              <button
+                type="button"
+                onClick={() => navigate('/agency/requirements/new')}
+                className="font-semibold text-indigo-600 hover:underline cursor-pointer"
+              >
+                Upgrade to a Requirement Slot anytime
+              </button>
+              .
             </p>
           </div>
         </div>
@@ -420,11 +428,11 @@ export const FreeJobPosting: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+            <div className="sticky bottom-0 z-20 -mx-6 sm:-mx-8 px-6 sm:px-8 py-4 mt-6 border-t border-slate-200 bg-white/95 backdrop-blur rounded-b-2xl flex items-center justify-end gap-3 shadow-[0_-4px_12px_-4px_rgba(15,23,42,0.06)]">
               <button
                 type="button"
                 onClick={() => navigate('/agency')}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -434,7 +442,7 @@ export const FreeJobPosting: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
               >
                 <Megaphone className="h-4 w-4" />
-                {submitting ? 'Publishing...' : 'Publish Free Job Posting'}
+                {submitting ? 'Publishing...' : 'Publish Free Job Opening'}
               </button>
             </div>
           </div>

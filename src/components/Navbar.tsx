@@ -102,10 +102,13 @@ export const Navbar: React.FC = () => {
                 </div>
               )}
 
-              {user.role === 'agency_admin' && (
-                <div className="flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-indigo-800">
+              {(user.role === 'agency_admin' || user.role === 'recruiter') && (
+                <Link
+                  to="/agency"
+                  className="flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-indigo-800 hover:bg-indigo-100 transition"
+                >
                   <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> Agency Recruiter Portal
-                </div>
+                </Link>
               )}
 
               {user.role === 'super_admin' && (
@@ -186,8 +189,14 @@ export const Navbar: React.FC = () => {
                     ? user.fullName.replace(/\b\w/g, (c) => c.toUpperCase())
                     : ''}
                 </span>
-                <span className="rounded bg-slate-200 px-1.5 py-0.5 font-medium uppercase text-slate-600">
-                  {user.role}
+                <span className="rounded bg-slate-200 px-1.5 py-0.5 font-medium text-slate-700">
+                  {user.role === 'agency_admin'
+                    ? 'Agency Admin'
+                    : user.role === 'super_admin'
+                    ? 'Super Admin'
+                    : user.role === 'recruiter'
+                    ? 'Recruiter'
+                    : 'Candidate'}
                 </span>
               </div>
               <button
