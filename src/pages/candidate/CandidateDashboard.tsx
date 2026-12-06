@@ -314,77 +314,123 @@ export const CandidateDashboard: React.FC = () => {
       )}
 
       {/* Top Profile Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">{candidate?.fullName || 'Candidate Profile'}</h1>
-              {candidate?.isProfileConfirmed ? (
-                <Badge variant="success">Confirmed Profile</Badge>
-              ) : (
-                <Badge variant="warning">Needs Candidate Confirmation</Badge>
-              )}
+      {(() => {
+        const hasSkillsOrResume =
+          (skills?.all?.length || 0) > 0 ||
+          projects.length > 0 ||
+          Boolean(candidate?.originalFileName);
+        const formattedName = candidate?.fullName
+          ? candidate.fullName.replace(/\b\w/g, (c: string) => c.toUpperCase())
+          : 'Candidate Profile';
+
+        return (
+          <>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-extrabold text-slate-900">{formattedName}</h1>
+                    {candidate?.isProfileConfirmed ? (
+                      <Badge variant="success">Confirmed Profile</Badge>
+                    ) : (
+                      <Badge variant="warning">Needs Candidate Confirmation</Badge>
+                    )}
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {candidate?.currentTitle || 'Software Engineer'} • {candidate?.totalExperienceYears || 0} years experience • {candidate?.currentCity || 'India'}
+                    {candidate?.preferences?.noticePeriodDays !== undefined && candidate?.preferences?.noticePeriodDays !== null && (
+                      <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
+                    )}
+                  </p>
+                  {Array.isArray(candidate?.education) && candidate.education.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {candidate.education.map((edu: any, idx: number) => (
+                        <span key={idx} className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200">
+                          {edu.degree}{edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ''}{edu.institution ? ` — ${edu.institution}` : ''}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p className="mt-2 text-xs text-slate-500 max-w-2xl">
+                    {candidate?.summary || 'No summary available. Upload your resume to extract your skills and project history.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  {/* Edit Profile Button */}
+                  <button
+                    onClick={() => setIsEditProfileModalOpen(true)}
+                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm"
+                  >
+                    <Edit3 className="h-4 w-4 text-slate-500" /> Edit Profile
+                  </button>
+
+                  {/* Resume Upload Button: Primary CTA when 0 skills / no resume */}
+                  <label
+                    className={`flex items-center gap-2 cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm ${
+                      !hasSkillsOrResume
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Upload className={`h-4 w-4 ${!hasSkillsOrResume ? 'text-white' : 'text-slate-500'}`} />
+                    {uploading ? 'Parsing AI Engine...' : 'Upload New Resume'}
+                    <input type="file" accept=".pdf,.docx,.doc" onChange={handleFileUpload} className="hidden" />
+                  </label>
+
+                  {!candidate?.isProfileConfirmed && (
+                    <button
+                      onClick={handleConfirmProfile}
+                      disabled={!hasSkillsOrResume}
+                      title={!hasSkillsOrResume ? 'Upload a resume or add at least one skill to confirm' : 'Confirm your extracted profile'}
+                      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm ${
+                        hasSkillsOrResume
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
+                          : 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <CheckCircle className="h-4 w-4" /> Confirm Profile
+                    </button>
+                  )}
+
+                  {/* Show Job Assist badge only when already active in top action bar */}
+                  {candidate?.hasActiveJobAssist && (
+                    <button
+                      onClick={() => setIsJobAssistModalOpen(true)}
+                      className="flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm bg-emerald-50 text-emerald-800 border border-emerald-300"
+                    >
+                      <Sparkles className="h-4 w-4" /> Job Assist: Active
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              {candidate?.currentTitle || 'Software Engineer'} • {candidate?.totalExperienceYears || 0} years experience • {candidate?.currentCity || 'India'}
-              {candidate?.preferences?.noticePeriodDays !== undefined && candidate?.preferences?.noticePeriodDays !== null && (
-                <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
-              )}
-            </p>
-            {Array.isArray(candidate?.education) && candidate.education.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {candidate.education.map((edu: any, idx: number) => (
-                  <span key={idx} className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200">
-                    {edu.degree}{edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ''}{edu.institution ? ` — ${edu.institution}` : ''}
-                  </span>
-                ))}
+
+            {/* Subtle Post-Confirmation Job Assist Upgrade Banner */}
+            {candidate?.isProfileConfirmed && !candidate?.hasActiveJobAssist && (
+              <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 to-teal-50/60 px-5 py-3.5">
+                <div className="flex items-start gap-3">
+                  <Sparkles className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">
+                      Optional Upgrade: Activate Workezzy Job Assist
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Your profile is confirmed! Let Workezzy automatically match and apply your authorized profile to eligible openings for 6 months.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsJobAssistModalOpen(true)}
+                  className="shrink-0 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition shadow-sm"
+                >
+                  Activate Job Assist (₹200)
+                </button>
               </div>
             )}
-            <p className="mt-2 text-xs text-slate-500 max-w-2xl">
-              {candidate?.summary || 'No summary available. Upload resume to parse comprehensive profile.'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Edit Profile Button */}
-            <button
-              onClick={() => setIsEditProfileModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm"
-            >
-              <Edit3 className="h-4 w-4 text-slate-500" /> Edit Profile
-            </button>
-
-            {/* Resume Upload Button */}
-            <label className="flex items-center gap-2 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm">
-              <Upload className="h-4 w-4 text-slate-500" />
-              {uploading ? 'Parsing AI Engine...' : 'Upload New Resume'}
-              <input type="file" accept=".pdf,.docx,.doc" onChange={handleFileUpload} className="hidden" />
-            </label>
-
-            {!candidate?.isProfileConfirmed && (
-              <button
-                onClick={handleConfirmProfile}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm"
-              >
-                <CheckCircle className="h-4 w-4" /> Confirm Profile
-              </button>
-            )}
-
-            {/* Job Assist Banner Trigger */}
-            <button
-              onClick={() => setIsJobAssistModalOpen(true)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm ${
-                candidate?.hasActiveJobAssist
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                  : 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700'
-              }`}
-            >
-              <Sparkles className="h-4 w-4" />
-              {candidate?.hasActiveJobAssist ? 'Job Assist: Active' : 'Activate Job Assist (₹200)'}
-            </button>
-          </div>
-        </div>
-      </div>
+          </>
+        );
+      })()}
 
       {/* Tabs */}
       <div className="flex border-b border-slate-200 mb-6 space-x-6">
@@ -435,7 +481,7 @@ export const CandidateDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Workessy evaluates whether each skill was demonstrated in your current project, previous projects, or general knowledge.
+              Workezzy evaluates whether each skill was demonstrated in your current project, previous projects, or general knowledge.
             </p>
             <button
               onClick={() => setIsAddSkillModalOpen(true)}
@@ -461,27 +507,40 @@ export const CandidateDashboard: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {skills?.currentProjectSkills?.map((sk: any) => (
-                <div key={sk._id} className="rounded-xl border border-emerald-100 bg-emerald-50/30 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-900">{sk.skillName}</span>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={sk.evidenceStrength}>{sk.evidenceStrength} evidence</Badge>
-                      <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+            {(skills?.currentProjectSkills?.length || 0) === 0 ? (
+              <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/30 px-4 py-5 text-center text-xs text-slate-500">
+                No skills categorized yet — upload your resume to auto-extract or click{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsAddSkillModalOpen(true)}
+                  className="font-semibold text-emerald-700 hover:underline cursor-pointer"
+                >
+                  + Add Skill
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {skills?.currentProjectSkills?.map((sk: any) => (
+                  <div key={sk._id} className="rounded-xl border border-emerald-100 bg-emerald-50/30 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-slate-900">{sk.skillName}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={sk.evidenceStrength}>{sk.evidenceStrength} evidence</Badge>
+                        <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
+                    <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience} yrs verified experience</p>
+                    {sk.responsibilityEvidence?.length > 0 && (
+                      <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-emerald-100">
+                        <span className="font-semibold text-emerald-700">Responsibility evidence:</span> "{sk.responsibilityEvidence[0]}"
+                      </div>
+                    )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience} yrs verified experience</p>
-                  {sk.responsibilityEvidence?.length > 0 && (
-                    <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-emerald-100">
-                      <span className="font-semibold text-emerald-700">Responsibility evidence:</span> "{sk.responsibilityEvidence[0]}"
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Category 2: Previous Project Skills */}
@@ -500,27 +559,40 @@ export const CandidateDashboard: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {skills?.previousProjectSkills?.map((sk: any) => (
-                <div key={sk._id} className="rounded-xl border border-indigo-100 bg-indigo-50/30 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-900">{sk.skillName}</span>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={sk.evidenceStrength}>{sk.evidenceStrength} evidence</Badge>
-                      <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+            {(skills?.previousProjectSkills?.length || 0) === 0 ? (
+              <div className="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/30 px-4 py-5 text-center text-xs text-slate-500">
+                No skills categorized yet — upload your resume to auto-extract or click{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsAddSkillModalOpen(true)}
+                  className="font-semibold text-indigo-700 hover:underline cursor-pointer"
+                >
+                  + Add Skill
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {skills?.previousProjectSkills?.map((sk: any) => (
+                  <div key={sk._id} className="rounded-xl border border-indigo-100 bg-indigo-50/30 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-slate-900">{sk.skillName}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={sk.evidenceStrength}>{sk.evidenceStrength} evidence</Badge>
+                        <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
+                    <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience} yrs experience</p>
+                    {sk.responsibilityEvidence?.length > 0 && (
+                      <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-indigo-100">
+                        <span className="font-semibold text-indigo-700">Responsibility evidence:</span> "{sk.responsibilityEvidence[0]}"
+                      </div>
+                    )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience} yrs experience</p>
-                  {sk.responsibilityEvidence?.length > 0 && (
-                    <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-indigo-100">
-                      <span className="font-semibold text-indigo-700">Responsibility evidence:</span> "{sk.responsibilityEvidence[0]}"
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Category 3: General or Additional Skills */}
@@ -539,19 +611,32 @@ export const CandidateDashboard: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {skills?.generalSkills?.map((sk: any) => (
-                <span
-                  key={sk._id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700"
+            {(skills?.generalSkills?.length || 0) === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
+                No skills categorized yet — upload your resume to auto-extract or click{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsAddSkillModalOpen(true)}
+                  className="font-semibold text-slate-800 hover:underline cursor-pointer"
                 >
-                  {sk.skillName}
-                  <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500 ml-1">
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
+                  + Add Skill
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {skills?.generalSkills?.map((sk: any) => (
+                  <span
+                    key={sk._id}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700"
+                  >
+                    {sk.skillName}
+                    <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500 ml-1">
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -561,7 +646,7 @@ export const CandidateDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Your verified project deliverables and responsibilities powering Workessy intelligence.
+              Your verified project deliverables and responsibilities powering Workezzy intelligence.
             </p>
             <button
               onClick={() => setIsAddProjectModalOpen(true)}
@@ -639,11 +724,21 @@ export const CandidateDashboard: React.FC = () => {
       {/* Tab 3: Internal Applications */}
       {activeTab === 'applications' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h3 className="text-base font-bold text-slate-900 mb-4">Internal Workessy Applications</h3>
+          <h3 className="text-base font-bold text-slate-900 mb-4">Internal Workezzy Applications</h3>
           {applications.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">
-              No applications submitted yet. Activate Job Assist to have Workessy automatically match and apply your authorized profile to suitable internal openings!
-            </p>
+            <div className="py-6 text-center space-y-3">
+              <p className="text-xs text-slate-500">
+                No applications submitted yet. Activate Job Assist to have Workezzy automatically match and apply your authorized profile to suitable internal openings!
+              </p>
+              {!candidate?.hasActiveJobAssist && (
+                <button
+                  onClick={() => setIsJobAssistModalOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> Activate Job Assist (₹200)
+                </button>
+              )}
+            </div>
           ) : (
             <div className="space-y-4">
               {applications.map((app) => (
@@ -677,7 +772,7 @@ export const CandidateDashboard: React.FC = () => {
             <div>
               <p className="text-sm font-bold text-slate-900">Internal Job Assist Auto-Apply</p>
               <p className="text-xs text-slate-500">
-                Allows Workessy to automatically submit your authorized profile to matching internal vacancies.
+                Allows Workezzy to automatically submit your authorized profile to matching internal vacancies.
               </p>
             </div>
             <button
@@ -1047,7 +1142,7 @@ export const CandidateDashboard: React.FC = () => {
               <span className="text-xs font-semibold text-emerald-700">6 Months Validity (+ 18% GST)</span>
             </div>
             <p className="mt-2 text-xs text-emerald-800 leading-relaxed">
-              Unlimited relevant eligible applications strictly within the Workessy internal job ecosystem. Never applies to external portals.
+              Unlimited relevant eligible applications strictly within the Workezzy internal job ecosystem. Never applies to external portals.
             </p>
           </div>
 

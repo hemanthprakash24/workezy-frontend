@@ -181,7 +181,11 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-2 text-xs">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
-                <span className="font-semibold text-slate-800">{user.fullName}</span>
+                <span className="font-semibold text-slate-800">
+                  {user.fullName
+                    ? user.fullName.replace(/\b\w/g, (c) => c.toUpperCase())
+                    : ''}
+                </span>
                 <span className="rounded bg-slate-200 px-1.5 py-0.5 font-medium uppercase text-slate-600">
                   {user.role}
                 </span>
