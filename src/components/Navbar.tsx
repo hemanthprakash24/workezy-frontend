@@ -72,33 +72,12 @@ export const Navbar: React.FC = () => {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <div className="flex items-center gap-8">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <svg
-              viewBox="0 0 40 40"
-              className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:scale-105"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="workezzy-mark-grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#06b6d4" />
-                  <stop offset="50%" stopColor="#10b981" />
-                  <stop offset="100%" stopColor="#4f46e5" />
-                </linearGradient>
-              </defs>
-              <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#workezzy-mark-grad)" />
-              <path
-                d="M10.5 14L15 26L20 16.5L25 26L29.5 14"
-                stroke="#ffffff"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">
-              Work<span className="bg-gradient-to-r from-cyan-600 to-emerald-600 bg-clip-text text-transparent">ezzy</span>
-            </span>
+          <Link to="/" className="flex items-center group">
+            <img
+              src="/workezzy-logo.png"
+              alt="Workezzy"
+              className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            />
           </Link>
 
           {/* Role-Aware / Route-Aware Navigation Bar */}
