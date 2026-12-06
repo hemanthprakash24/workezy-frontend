@@ -56,19 +56,49 @@ export const Navbar: React.FC = () => {
     navigate('/');
   };
 
+  const scrollToSection = (sectionId: string) => {
+    if (location.pathname !== '/') {
+      navigate(`/#${sectionId}`);
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <div className="flex items-center gap-8">
-          <Link to="/" className="flex items-center group">
-            <div className="flex h-12 w-36 items-center justify-center overflow-hidden rounded-xl bg-[#04091e] px-2 shadow-md shadow-indigo-950/20 ring-1 ring-slate-900/10 transition group-hover:shadow-lg group-hover:ring-cyan-400/50">
-              <img
-                src="/workezzy-logo.jpg"
-                alt="Workezzy"
-                className="h-full w-full scale-125 object-contain"
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <svg
+              viewBox="0 0 40 40"
+              className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:scale-105"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="workezzy-mark-grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#06b6d4" />
+                  <stop offset="50%" stopColor="#10b981" />
+                  <stop offset="100%" stopColor="#4f46e5" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#workezzy-mark-grad)" />
+              <path
+                d="M10.5 14L15 26L20 16.5L25 26L29.5 14"
+                stroke="#ffffff"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-            </div>
+            </svg>
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">
+              Work<span className="bg-gradient-to-r from-cyan-600 to-emerald-600 bg-clip-text text-transparent">ezzy</span>
+            </span>
           </Link>
 
           {/* Role-Aware / Route-Aware Navigation Bar */}
@@ -134,14 +164,32 @@ export const Navbar: React.FC = () => {
               <Shield className="h-3.5 w-3.5 text-purple-600" /> Administrative Security Console
             </div>
           ) : (
-            /* Commercial Public Navigation Links (Home only) */
+            /* Commercial Public Navigation Links */
             <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
               <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700">
                 <Briefcase className="h-4 w-4" /> Browse Jobs
               </Link>
-              <Link to="/" className="transition hover:text-emerald-700">Platform Overview</Link>
-              <a href="/#evidence-intelligence" className="transition hover:text-emerald-700">Evidence Intelligence</a>
-              <a href="/#how-it-works" className="transition hover:text-emerald-700">How It Works</a>
+              <button
+                type="button"
+                onClick={() => scrollToSection('platform-overview')}
+                className="transition hover:text-emerald-700 cursor-pointer"
+              >
+                Platform Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('evidence-intelligence')}
+                className="transition hover:text-emerald-700 cursor-pointer"
+              >
+                Evidence Intelligence
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('how-it-works')}
+                className="transition hover:text-emerald-700 cursor-pointer"
+              >
+                How It Works
+              </button>
             </div>
           )}
         </div>
