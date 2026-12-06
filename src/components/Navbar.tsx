@@ -73,11 +73,13 @@ export const Navbar: React.FC = () => {
         {/* Brand */}
         <div className="flex items-center gap-8">
           <Link to="/" className="flex items-center group">
-            <img
-              src="/workezzy-logo.png"
-              alt="Workezzy"
-              className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-            />
+            <div className="flex h-12 sm:h-14 items-center overflow-hidden rounded-lg">
+              <img
+                src="/workezzy-logo.png"
+                alt="Workezzy"
+                className="h-full w-auto scale-125 object-contain transition-transform duration-200 group-hover:scale-[1.28]"
+              />
+            </div>
           </Link>
 
           {/* Role-Aware / Route-Aware Navigation Bar */}
