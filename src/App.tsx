@@ -94,7 +94,7 @@ export const App: React.FC = () => {
         </main>
         <footer className="border-t border-slate-200 bg-white py-6 px-4 text-center text-xs text-slate-500">
           <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p>© 2026 Workezzy. Project-to-Requirement Intelligence + Recruitment Automation SaaS.</p>
+            <p>© 2026 Workezzy. Verified Project-Evidence Hiring Platform.</p>
             <div className="flex items-center gap-4">
               <Link to="/privacy" className="hover:text-indigo-600 transition">Privacy Policy</Link>
               <Link to="/terms" className="hover:text-indigo-600 transition">Terms &amp; Conditions</Link>
