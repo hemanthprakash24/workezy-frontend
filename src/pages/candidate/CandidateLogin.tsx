@@ -94,6 +94,10 @@ export const CandidateLogin: React.FC = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!phone.trim() || phone.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid contact number (at least 10 digits).');
+      return;
+    }
     if (!acceptedTerms) {
       setError('Please accept the Privacy Policy and Terms & Conditions to register.');
       return;
@@ -286,9 +290,12 @@ export const CandidateLogin: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile Phone</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Contact Number <span className="text-rose-500">*</span>
+              </label>
               <input
                 type="tel"
+                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 9876543210"
