@@ -149,9 +149,18 @@ export const RequirementCreate: React.FC = () => {
 
   // Skills start empty until AI analysis extracts from JD or recruiter adds manually
   const [skills, setSkills] = useState<SkillRow[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<number | null>(null);
 
   useEffect(() => {
     loadClients();
+    agencyApi
+      .getDashboardStats()
+      .then((res: any) => {
+        if (res.data?.success && typeof res.data?.agency?.availableSlots === 'number') {
+          setAvailableSlots(res.data.agency.availableSlots);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const [clientsError, setClientsError] = useState<string | null>(null);
@@ -1653,7 +1662,7 @@ export const RequirementCreate: React.FC = () => {
                 step="any"
                 value={minSalaryLPA === null ? '' : minSalaryLPA}
                 onChange={(e) => setMinSalaryLPA(e.target.value === '' ? null : parseFloat(e.target.value))}
-                placeholder="Optional / Not specified in JD"
+                placeholder="Optional"
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
@@ -1665,12 +1674,12 @@ export const RequirementCreate: React.FC = () => {
                 step="any"
                 value={maxSalaryLPA === null ? '' : maxSalaryLPA}
                 onChange={(e) => setMaxSalaryLPA(e.target.value === '' ? null : parseFloat(e.target.value))}
-                placeholder="Optional / Not specified in JD"
+                placeholder="Optional"
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Notice Period (Naukri-Style):</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Notice Period:</label>
               <select
                 value={noticePeriodMax === null ? '' : String(noticePeriodMax)}
                 onChange={(e) => setNoticePeriodMax(e.target.value === '' ? null : parseInt(e.target.value, 10))}
@@ -1690,7 +1699,7 @@ export const RequirementCreate: React.FC = () => {
           {/* Extended Job Details (Work Mode, Shift, Working Days, Languages, Employment Type, Fresher Eligibility) */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-              6. Additional Job Details
+              Additional Job Details
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
@@ -1738,7 +1747,7 @@ export const RequirementCreate: React.FC = () => {
                   type="text"
                   value={shiftRequirements}
                   onChange={(e) => setShiftRequirements(e.target.value)}
-                  placeholder="e.g. 24/7 Rotational Shifts"
+                  placeholder="e.g. Day / Rotational"
                   className="w-full rounded-xl border border-slate-300 p-2 text-xs"
                 />
               </div>
@@ -1937,7 +1946,7 @@ export const RequirementCreate: React.FC = () => {
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
             <div>
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Education Qualifications (Naukri-Style)
+                Education Qualifications
               </h3>
               <p className="text-[11px] text-slate-500">
                 Select standard qualifications or add custom degrees/specializations. Click a badge to toggle Mandatory vs Preferred.
@@ -2001,14 +2010,14 @@ export const RequirementCreate: React.FC = () => {
                 type="text"
                 value={customEducationInput}
                 onChange={(e) => setCustomEducationInput(e.target.value)}
-                placeholder="Custom degree (e.g. CA, B.Pharm)"
+                placeholder="Custom degree (e.g. CA)"
                 className="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
               />
               <input
                 type="text"
                 value={customEducationField}
                 onChange={(e) => setCustomEducationField(e.target.value)}
-                placeholder="Specialization (e.g. Computer Science, Finance)"
+                placeholder="Specialization (e.g. CS)"
                 className="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
               />
               <button
@@ -2101,7 +2110,7 @@ export const RequirementCreate: React.FC = () => {
                     ★
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
-                    Keywords / Skills
+                    5. Project-Evidence Skills &amp; Competencies
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -2805,28 +2814,51 @@ export const RequirementCreate: React.FC = () => {
           )}
 
           {/* Section 8: Activate Requirement */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={() => navigate('/agency')}
-              className="rounded-xl border border-slate-300 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={
-                submitting ||
-                !title.trim() ||
-                (!jdDocument && !description.trim()) ||
-                analysisStatus !== 'completed' ||
-                (requiresRecruiterReview && !recruiterReviewConfirmed)
-              }
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
-            >
-              <Sparkles className="h-4 w-4" />
-              {submitting ? 'Activating Requirement...' : 'Activate Requirement (1 Slot)'}
-            </button>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center gap-2 text-xs">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold border ${
+                  availableSlots === 0
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-indigo-200 bg-indigo-50 text-indigo-800'
+                }`}
+              >
+                Available Slots: {availableSlots !== null ? availableSlots : '—'}
+              </span>
+              {availableSlots === 0 && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/agency')}
+                  className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
+                >
+                  + Buy Slots
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/agency')}
+                className="rounded-xl border border-slate-300 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  submitting ||
+                  !title.trim() ||
+                  (!jdDocument && !description.trim()) ||
+                  analysisStatus !== 'completed' ||
+                  (requiresRecruiterReview && !recruiterReviewConfirmed)
+                }
+                className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+              >
+                <Sparkles className="h-4 w-4" />
+                {submitting ? 'Activating Requirement...' : 'Activate Requirement (1 Slot)'}
+              </button>
+            </div>
           </div>
           </div>
         </form>
