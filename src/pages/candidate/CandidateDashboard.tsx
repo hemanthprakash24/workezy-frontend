@@ -6,6 +6,7 @@ import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
 import { AuthModal } from '../../components/AuthModal';
+import { CandidateResumeAnalytics } from '../../components/CandidateResumeAnalytics';
 import {
   Upload,
   CheckCircle,
@@ -427,6 +428,18 @@ export const CandidateDashboard: React.FC = () => {
                   Activate Job Assist (₹200)
                 </button>
               </div>
+            )}
+
+            {/* Graphical Resume Intelligence Dashboard (shown once resume/skills exist) */}
+            {hasSkillsOrResume && (
+              <CandidateResumeAnalytics
+                candidate={candidate}
+                skills={skills || {}}
+                projects={projects}
+                onOpenAddSkill={() => setIsAddSkillModalOpen(true)}
+                onOpenEditProfile={() => setIsEditProfileModalOpen(true)}
+                onConfirmProfile={handleConfirmProfile}
+              />
             )}
           </>
         );
