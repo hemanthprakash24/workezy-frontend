@@ -515,7 +515,9 @@ export const CandidateDashboard: React.FC = () => {
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          Project Experience ({projects?.length || 0})
+          {(candidate?.totalExperienceYears || 0) === 0 && projects?.length > 0 && projects.every((p: any) => p.clientOrCompany?.toLowerCase().includes('academic') || p.clientOrCompany?.toLowerCase().includes('lab'))
+            ? `Academic / Lab Projects (${projects?.length || 0})`
+            : `Project Experience (${projects?.length || 0})`}
         </button>
         <button
           onClick={() => setActiveTab('applications')}
@@ -606,15 +608,24 @@ export const CandidateDashboard: React.FC = () => {
             )}
           </div>
 
-          {/* Category 2: Previous Project Skills */}
+          {/* Category 2: Previous Project Skills (or Academic / Hands-On Lab Skills for Freshers) */}
+          {(() => {
+            const isFresherLabOnly =
+              (candidate?.totalExperienceYears || 0) === 0 &&
+              projects?.length > 0 &&
+              projects.every((p: any) => p.clientOrCompany?.toLowerCase().includes('academic') || p.clientOrCompany?.toLowerCase().includes('lab'));
+            return (
           <div className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-indigo-500"></span> Category 2: Previous Project Skills
+                  <span className="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>{' '}
+                  {isFresherLabOnly ? 'Category 2: Academic / Hands-On Lab Skills' : 'Category 2: Previous Project Skills'}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Skills utilized in earlier projects, confirmed through previous work deliverables.
+                  {isFresherLabOnly
+                    ? 'Skills practiced in academic projects, coursework, or hands-on labs (0 yrs work experience).'
+                    : 'Skills utilized in earlier projects, confirmed through previous work deliverables.'}
                 </p>
               </div>
               <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
@@ -646,7 +657,9 @@ export const CandidateDashboard: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience} yrs experience</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {sk.yearsExperience === 0 && isFresherLabOnly ? 'Academic / Lab Project (0 yrs work exp)' : `${sk.yearsExperience} yrs experience`}
+                    </p>
                     {sk.responsibilityEvidence?.length > 0 && (
                       <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-indigo-100">
                         <span className="font-semibold text-indigo-700">Responsibility evidence:</span> "{sk.responsibilityEvidence[0]}"
@@ -657,6 +670,8 @@ export const CandidateDashboard: React.FC = () => {
               </div>
             )}
           </div>
+            );
+          })()}
 
           {/* Category 3: General or Additional Skills */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
