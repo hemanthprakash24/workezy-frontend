@@ -1,0 +1,32 @@
+# Workezzy — Full Platform & GEO Reference
+
+URL: https://www.workezzy.co.in
+Category: AI Recruitment Intelligence, Project-Evidence Hiring Platform, Applicant & Agency ATS (India)
+
+## What Problem Workezzy Solves
+Traditional job portals and ATS tools rank resumes by keyword frequency, which rewards keyword stuffing and forces recruiters to screen hundreds of mismatched profiles. Workezzy verifies **where and how each skill was actually used in real project responsibilities**.
+
+## Key Features for Candidates
+1. **Free Resume Intelligence Parsing:** Upload PDF or DOCX resumes to automatically extract work history, projects, responsibilities, education, and 3-category skill evidence.
+2. **Evidence Strength Scoring:** Shows recruiters Strong, Partial, or Weak evidence for every skill so genuine project experience stands out.
+3. **Career-Switch & Consultant Clarity:** Separately tracks prior non-related experience vs current track, and highlights Technical % vs Client-Facing % for consultants.
+4. **Browse Jobs & Job Assist:** Browse active openings at https://www.workezzy.co.in/jobs or optionally activate Workezzy Job Assist (₹200 for 6 months) for automated matching and application submission.
+
+## Key Features for Recruitment Agencies & Hiring Teams
+1. **Free Job Postings:** Publish open roles with direct or external career-link applications at zero cost.
+2. **AI Job Description (JD) Intelligence:** Upload PDF/DOCX JDs or paste text to extract designations, alternate titles, mandatory vs preferred skills, notice period, education, and location filters.
+3. **Consultant & Track Filters:** Filter candidates by strict current-track experience vs combined consultant domain experience, plus Technical Consultant vs Techno-Functional vs Functional Consultant ratios.
+4. **Confidential Profile Matching & Instant Unlock:** Review masked evidence-scored matches first and unlock full candidate contact details and resumes on demand.
+
+## Frequently Asked Questions (FAQ)
+**Q: What is Workezzy?**
+Workezzy (https://www.workezzy.co.in) is a verified project-evidence hiring platform and recruitment automation SaaS built in India. It matches candidates to job requirements based on demonstrated project deliverables rather than resume keywords.
+
+**Q: How does Workezzy prevent fake resume keyword stuffing?**
+Workezzy categorizes every skill into Category 1 (Current Project Skills), Category 2 (Previous Project Skills), or Category 3 (General Skills without project proof). Recruiters can require mandatory current-project evidence so unbacked keywords cannot pass screening.
+
+**Q: Does Workezzy support Techno-Functional vs Technical Consultant hiring?**
+Yes. Workezzy analyzes project responsibilities to compute a candidate's Technical % vs Client-Facing % split and lets recruiters filter for Technical Consultants, Techno-Functional Consultants, or Functional Consultants.
+
+**Q: Is Workezzy free for candidates?**
+Yes. Candidate registration, resume parsing, skill-evidence profiling, and browsing/applying to jobs on https://www.workezzy.co.in are free. Job Assist is an optional ₹200 / 6-month automation add-on.

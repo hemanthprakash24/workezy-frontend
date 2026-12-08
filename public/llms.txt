@@ -1,0 +1,16 @@
+# Workezzy
+
+> Workezzy (https://www.workezzy.co.in) is India's AI-powered **Project-to-Requirement Intelligence & Recruitment Automation** platform that matches candidates and recruiters using verified project evidence instead of keyword stuffing.
+
+## Core Capabilities
+- **3-Category Project-Evidence Skill Scoring:** Separates candidate skills into Current Project Skills (verified in active deliverables), Previous Project Skills, and General Skills, eliminating false matches from resume keyword stuffing.
+- **Multi-Track Career & Consultant Intelligence:** Separates unrelated career switches (e.g., Sales to Software Development) while combining related domain + consulting experience for ERP/SAP/Cloud Consultants and scoring **Technical % vs Client-Facing %** (Technical Consultant, Techno-Functional Consultant, Functional Consultant).
+- **For Job Seekers / Candidates:** Free resume parsing, structured project-evidence profile, open job discovery (`/jobs`), and optional **Workezzy Job Assist** (auto-matching and applying to eligible openings).
+- **For Recruitment Agencies & Employers:** Free job postings, AI Job Description (JD) extraction, deterministic project-evidence candidate ranking, confidential/masked profile unlocking, and automated slot/wallet billing.
+
+## Public Pages
+- [Home](https://www.workezzy.co.in/): Platform overview for candidates and recruitment agencies.
+- [Browse Open Jobs](https://www.workezzy.co.in/jobs): Search and apply to active job openings.
+- [Candidate Portal](https://www.workezzy.co.in/candidate/login): Free candidate registration, resume upload, and skill evidence verification.
+- [Agency Recruiter Portal](https://www.workezzy.co.in/agency/login): Recruitment agency sign-in, free job posting, and AI candidate matching.
+- [Full Platform Reference](https://www.workezzy.co.in/llms-full.txt): Detailed capabilities, FAQs, and matching methodology.
