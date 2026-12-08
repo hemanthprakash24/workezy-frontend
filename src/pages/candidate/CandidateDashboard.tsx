@@ -40,6 +40,7 @@ export const CandidateDashboard: React.FC = () => {
   // Edit Profile Modal State
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [editFullName, setEditFullName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
   const [editTitle, setEditTitle] = useState('');
   const [editExperience, setEditExperience] = useState(0);
   const [editCity, setEditCity] = useState('');
@@ -79,6 +80,7 @@ export const CandidateDashboard: React.FC = () => {
         const cand = res.data.candidate;
         if (cand) {
           setEditFullName(cand.fullName || '');
+          setEditPhone(cand.phone || '');
           setEditTitle(cand.currentTitle || '');
           setEditExperience(cand.totalExperienceYears || 0);
           setEditCity(cand.currentCity || '');
@@ -114,8 +116,14 @@ export const CandidateDashboard: React.FC = () => {
       setUploading(true);
       const res = await candidateApi.uploadResume(file);
       if (res.data.success) {
-        alert('Resume parsed and structured profile generated!');
-        loadProfile();
+        await loadProfile();
+        const noticeVal = res.data.candidate?.preferences?.noticePeriodDays;
+        if (noticeVal === undefined || noticeVal === null) {
+          alert('Resume parsed! Please select your Notice Period and review your contact details.');
+          setIsEditProfileModalOpen(true);
+        } else {
+          alert('Resume parsed and structured profile generated!');
+        }
       }
     } catch (err: any) {
       alert(`Upload error: ${err.response?.data?.message || err.message}`);
@@ -141,6 +149,7 @@ export const CandidateDashboard: React.FC = () => {
     try {
       const res = await candidateApi.updateProfile({
         fullName: editFullName,
+        phone: editPhone,
         currentTitle: editTitle,
         totalExperienceYears: Number(editExperience),
         currentCity: editCity,
@@ -339,6 +348,9 @@ export const CandidateDashboard: React.FC = () => {
                   </div>
                   <p className="mt-1 text-sm text-slate-600">
                     {candidate?.currentTitle || 'Software Engineer'} • {candidate?.totalExperienceYears || 0} years experience • {candidate?.currentCity || 'India'}
+                    {candidate?.phone && (
+                      <> • <span className="font-medium text-slate-700">{candidate.phone}</span></>
+                    )}
                     {candidate?.preferences?.noticePeriodDays !== undefined && candidate?.preferences?.noticePeriodDays !== null && (
                       <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
                     )}
@@ -824,6 +836,16 @@ export const CandidateDashboard: React.FC = () => {
               onChange={(e) => setEditFullName(e.target.value)}
               className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number:</label>
+            <input
+              type="tel"
+              value={editPhone}
+              onChange={(e) => setEditPhone(e.target.value)}
+              placeholder="e.g. +91 9876543210"
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
             />
           </div>
           <div>
