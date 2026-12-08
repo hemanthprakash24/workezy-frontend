@@ -117,6 +117,10 @@ export const RequirementCreate: React.FC = () => {
   const [newTargetCompany, setNewTargetCompany] = useState('');
   const [targetProjectNames, setTargetProjectNames] = useState<string[]>([]);
   const [newTargetProjectName, setNewTargetProjectName] = useState('');
+  const [experienceCountMode, setExperienceCountMode] = useState<'include_related_consultant' | 'current_track_only' | 'total_experience'>('include_related_consultant');
+  const [consultantProfilePreference, setConsultantProfilePreference] = useState<'any' | 'technical_consultant' | 'techno_functional_consultant' | 'functional_consultant'>('any');
+  const [minTechnicalPercent, setMinTechnicalPercent] = useState<string>('');
+  const [minClientFacingPercent, setMinClientFacingPercent] = useState<string>('');
   const [customEducationInput, setCustomEducationInput] = useState('');
   const [customEducationField, setCustomEducationField] = useState('');
   const [recruiterModified, setRecruiterModified] = useState(false);
@@ -1025,6 +1029,10 @@ export const RequirementCreate: React.FC = () => {
         diversityPreference,
         targetCompanies,
         targetProjectNames,
+        experienceCountMode,
+        consultantProfilePreference,
+        minTechnicalPercent: minTechnicalPercent === '' ? undefined : Number(minTechnicalPercent),
+        minClientFacingPercent: minClientFacingPercent === '' ? undefined : Number(minClientFacingPercent),
         educationRequirements: educationList,
         certificationRequirements: certificationList,
         extractionConfidence: {
@@ -1936,6 +1944,73 @@ export const RequirementCreate: React.FC = () => {
                 >
                   + Add
                 </button>
+              </div>
+            </div>
+
+            {/* Career-Track Experience & Consultant Split Filter */}
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Career-Track & Consultant Profile Filter
+                </h4>
+                <p className="text-[11px] text-slate-500">
+                  Control how career switches and Techno-Functional vs Technical Consultants are scored.
+                </p>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  Multi-Track Experience Counting
+                </label>
+                <select
+                  value={experienceCountMode}
+                  onChange={(e) => setExperienceCountMode(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
+                >
+                  <option value="include_related_consultant">Separate Non-Related Tracks (Combine Related Consultant Domain)</option>
+                  <option value="current_track_only">Strict Current-Track Experience Only</option>
+                  <option value="total_experience">Count All Career Years Combined</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  Consultant Orientation Preference
+                </label>
+                <select
+                  value={consultantProfilePreference}
+                  onChange={(e) => setConsultantProfilePreference(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
+                >
+                  <option value="any">Any Profile</option>
+                  <option value="technical_consultant">Technical Consultant (≥70% Technical)</option>
+                  <option value="techno_functional_consultant">Techno-Functional Consultant (35–69% Tech & Client-Facing)</option>
+                  <option value="functional_consultant">Functional / Client-Facing Consultant (≥65% Client-Facing)</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Min Technical %</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={minTechnicalPercent}
+                    onChange={(e) => setMinTechnicalPercent(e.target.value)}
+                    placeholder="e.g. 60"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Min Client-Facing %</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={minClientFacingPercent}
+                    onChange={(e) => setMinClientFacingPercent(e.target.value)}
+                    placeholder="e.g. 30"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
               </div>
             </div>
           </div>

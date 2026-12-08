@@ -721,8 +721,23 @@ export const RequirementDetail: React.FC = () => {
                           )}
                         </div>
                         <p className="text-xs text-slate-500 mt-1">
-                          {m.currentTitle} • {m.totalExperienceYears} yrs experience • {m.currentCity}
+                          {m.currentTitle} • {m.relevantExperienceYears !== undefined ? `${m.relevantExperienceYears} yrs relevant` : `${m.totalExperienceYears} yrs experience`}{m.relevantExperienceYears !== undefined && m.totalExperienceYears !== undefined && m.relevantExperienceYears !== m.totalExperienceYears ? ` (${m.totalExperienceYears} yrs total)` : ''} • {m.currentCity}
                         </p>
+                        {(typeof m.technicalPercent === 'number' || (Array.isArray(m.experienceByTrack) && m.experienceByTrack.length > 0)) && (
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {typeof m.technicalPercent === 'number' && typeof m.clientFacingPercent === 'number' && (
+                              <span className="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
+                                {m.technicalPercent}% Technical / {m.clientFacingPercent}% Client-Facing
+                                {m.consultantRoleType && m.consultantRoleType !== 'standard' ? ` • ${m.consultantRoleType.replace(/_/g, ' ')}` : ''}
+                              </span>
+                            )}
+                            {Array.isArray(m.experienceByTrack) && m.experienceByTrack.length > 1 && m.experienceByTrack.map((t: any, tidx: number) => (
+                              <span key={tidx} className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium border ${t.isCurrentTrack ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                                {t.track}: {t.years} yrs
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         {m.isRevealed && (
                           <p className="text-xs text-emerald-800 font-semibold mt-1">
                             Email: {m.email} • Phone: {m.phone}

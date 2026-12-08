@@ -364,6 +364,20 @@ export const CandidateDashboard: React.FC = () => {
                       ))}
                     </div>
                   )}
+                  {((Array.isArray(candidate?.experienceByTrack) && candidate.experienceByTrack.length > 1) || (typeof candidate?.technicalPercent === 'number' && candidate?.consultantRoleType && candidate.consultantRoleType !== 'standard')) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {Array.isArray(candidate?.experienceByTrack) && candidate.experienceByTrack.length > 1 && candidate.experienceByTrack.map((t: any, idx: number) => (
+                        <span key={idx} className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-[11px] font-semibold border ${t.isCurrentTrack ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+                          {t.track}: {t.years} yrs{t.isCurrentTrack ? ' (Current Track)' : ' (Prior Track)'}
+                        </span>
+                      ))}
+                      {typeof candidate?.technicalPercent === 'number' && typeof candidate?.clientFacingPercent === 'number' && (
+                        <span className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
+                          {candidate.technicalPercent}% Technical • {candidate.clientFacingPercent}% Client-Facing
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <p className="mt-2 text-xs text-slate-500 max-w-2xl">
                     {candidate?.summary || 'No summary available. Upload your resume to extract your skills and project history.'}
                   </p>
