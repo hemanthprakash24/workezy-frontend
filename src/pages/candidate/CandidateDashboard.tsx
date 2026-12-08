@@ -42,6 +42,8 @@ export const CandidateDashboard: React.FC = () => {
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [editFullName, setEditFullName] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [editLinkedinUrl, setEditLinkedinUrl] = useState('');
+  const [editGithubUrl, setEditGithubUrl] = useState('');
   const [editTitle, setEditTitle] = useState('');
   const [editExperience, setEditExperience] = useState(0);
   const [editCity, setEditCity] = useState('');
@@ -82,6 +84,8 @@ export const CandidateDashboard: React.FC = () => {
         if (cand) {
           setEditFullName(cand.fullName || '');
           setEditPhone(cand.phone || '');
+          setEditLinkedinUrl(cand.linkedinUrl || '');
+          setEditGithubUrl(cand.githubUrl || '');
           setEditTitle(cand.currentTitle || '');
           setEditExperience(cand.totalExperienceYears || 0);
           setEditCity(cand.currentCity || '');
@@ -151,6 +155,8 @@ export const CandidateDashboard: React.FC = () => {
       const res = await candidateApi.updateProfile({
         fullName: editFullName,
         phone: editPhone,
+        linkedinUrl: editLinkedinUrl,
+        githubUrl: editGithubUrl,
         currentTitle: editTitle,
         totalExperienceYears: Number(editExperience),
         currentCity: editCity,
@@ -361,6 +367,30 @@ export const CandidateDashboard: React.FC = () => {
                       <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
                     )}
                   </p>
+                  {(candidate?.linkedinUrl || candidate?.githubUrl) && (
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {candidate?.linkedinUrl && (
+                        <a
+                          href={candidate.linkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md bg-sky-50 border border-sky-200 px-2 py-0.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                        >
+                          LinkedIn ↗
+                        </a>
+                      )}
+                      {candidate?.githubUrl && (
+                        <a
+                          href={candidate.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-200"
+                        >
+                          GitHub ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
                   {Array.isArray(candidate?.education) && candidate.education.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {candidate.education.map((edu: any, idx: number) => (
@@ -890,6 +920,28 @@ export const CandidateDashboard: React.FC = () => {
               placeholder="e.g. +91 9876543210"
               className="w-full rounded-xl border border-slate-300 p-2 text-sm"
             />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">LinkedIn URL:</label>
+              <input
+                type="url"
+                value={editLinkedinUrl}
+                onChange={(e) => setEditLinkedinUrl(e.target.value)}
+                placeholder="https://linkedin.com/in/..."
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">GitHub URL:</label>
+              <input
+                type="url"
+                value={editGithubUrl}
+                onChange={(e) => setEditGithubUrl(e.target.value)}
+                placeholder="https://github.com/..."
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Current Title:</label>
