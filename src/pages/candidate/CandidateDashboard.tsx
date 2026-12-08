@@ -748,7 +748,43 @@ export const CandidateDashboard: React.FC = () => {
             </button>
           </div>
 
-          {projects?.map((proj: any) => (
+          {(() => {
+            // Group projects by Company so worked companies show one by one separately, with their projects listed clearly inside
+            const companyGroups: Array<{ companyName: string; items: any[] }> = [];
+            const normalizeComp = (name: string) =>
+              (name || 'Independent / Project')
+                .replace(/\b(private\s+limited|pvt\.?\s*ltd\.?|limited|ltd\.?|inc\.?|llc)\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+
+            for (const proj of projects || []) {
+              const rawComp = proj.clientOrCompany || 'Enterprise Client';
+              const norm = normalizeComp(rawComp);
+              const existing = companyGroups.find((g) => normalizeComp(g.companyName) === norm);
+              if (existing) {
+                existing.items.push(proj);
+                if (rawComp.length > existing.companyName.length) {
+                  existing.companyName = rawComp;
+                }
+              } else {
+                companyGroups.push({ companyName: rawComp, items: [proj] });
+              }
+            }
+
+            return companyGroups.map((group, gIdx) => (
+              <div key={gIdx} className="space-y-3">
+                <div className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-white">
+                  <div className="flex items-center gap-2">
+                    <Briefcase className="h-4 w-4 text-emerald-400" />
+                    <span className="text-sm font-bold">{group.companyName}</span>
+                  </div>
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
+                    {group.items.length} Project{group.items.length > 1 ? 's' : ''}
+                  </span>
+                </div>
+
+                {group.items.map((proj: any) => (
             <div key={proj._id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
@@ -815,7 +851,10 @@ export const CandidateDashboard: React.FC = () => {
                 ))}
               </div>
             </div>
-          ))}
+                ))}
+              </div>
+            ));
+          })()}
         </div>
       )}
 
