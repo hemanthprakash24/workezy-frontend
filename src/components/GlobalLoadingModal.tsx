@@ -92,6 +92,17 @@ export const GlobalLoadingModal: React.FC<GlobalLoadingModalProps> = ({
       `}</style>
 
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl border border-slate-100 text-center">
+        {/* Workezzy Brand Logo */}
+        <div className="mb-5 flex justify-center">
+          <div className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-3.5 py-1.5 shadow-sm">
+            <img
+              src="/workezzy-logo.png"
+              alt="Workezzy"
+              className="h-7 w-auto object-contain"
+            />
+          </div>
+        </div>
+
         {/* Floating Dark-Navy Mini-Document with Laser Scanner */}
         <div className="mx-auto mb-6 flex justify-center">
           <div
