@@ -3,6 +3,7 @@ import { adminApi } from '../../api/adminApi';
 import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { AuthModal } from '../../components/AuthModal';
+import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
   ShieldCheck,
   TrendingUp,
@@ -299,12 +300,11 @@ export const AdminDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-purple-600 border-r-transparent"></div>
-          <p className="mt-3 text-sm font-medium text-slate-600">Loading Central Admin Operations...</p>
-        </div>
-      </div>
+      <GlobalLoadingModal
+        isOpen={true}
+        title="Loading Control Console..."
+        context="default"
+      />
     );
   }
 

@@ -5,6 +5,7 @@ import { VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
+import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
   ArrowLeft,
   Sparkles,
@@ -228,12 +229,11 @@ export const RequirementDetail: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-r-transparent"></div>
-          <p className="mt-3 text-sm font-medium text-slate-600">Loading Requirement Intelligence...</p>
-        </div>
-      </div>
+      <GlobalLoadingModal
+        isOpen={true}
+        title="Loading Requirement Matches..."
+        context="jobs"
+      />
     );
   }
 
@@ -244,6 +244,11 @@ export const RequirementDetail: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <GlobalLoadingModal
+        isOpen={matchingRunning}
+        title="Matching Project Evidence..."
+        context="jobs"
+      />
       <button
         onClick={() => navigate('/agency')}
         className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-6"

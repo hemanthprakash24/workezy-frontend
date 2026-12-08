@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
 import { AuthModal } from '../../components/AuthModal';
+import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
   Briefcase,
   Layers,
@@ -219,12 +220,11 @@ export const AgencyDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-r-transparent"></div>
-          <p className="mt-3 text-sm font-medium text-slate-600">Loading Agency Recruitment Workspace...</p>
-        </div>
-      </div>
+      <GlobalLoadingModal
+        isOpen={true}
+        title="Loading Agency Workspace..."
+        context="jobs"
+      />
     );
   }
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
 import { LocationCombobox } from '../../components/LocationCombobox';
+import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
   Sparkles,
   ArrowLeft,
@@ -1102,6 +1103,11 @@ export const RequirementCreate: React.FC = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <GlobalLoadingModal
+            isOpen={analyzing || fileUploading}
+            title={fileUploading ? 'Extracting Job Description...' : 'Analyzing Job Description...'}
+            context="jobs"
+          />
           {/* LEFT COLUMN: Core Designation, JD Upload, AI Analysis */}
           <div className="xl:col-span-7 space-y-5">
           {/* ============================================================== */}

@@ -7,6 +7,7 @@ import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
 import { AuthModal } from '../../components/AuthModal';
 import { CandidateResumeAnalytics } from '../../components/CandidateResumeAnalytics';
+import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
   Upload,
   CheckCircle,
@@ -292,12 +293,11 @@ export const CandidateDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-r-transparent"></div>
-          <p className="mt-3 text-sm font-medium text-slate-600">Loading Candidate Intelligence Profile...</p>
-        </div>
-      </div>
+      <GlobalLoadingModal
+        isOpen={true}
+        title="Loading Your Profile..."
+        context="profile"
+      />
     );
   }
 
@@ -323,29 +323,11 @@ export const CandidateDashboard: React.FC = () => {
         </div>
       )}
 
-      {uploading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="flex flex-col items-center rounded-3xl bg-white px-10 py-8 shadow-2xl border border-slate-100 max-w-sm text-center">
-            <div className="relative flex items-center justify-center h-24 w-24 mb-5">
-              <div className="absolute inset-0 rounded-full border-4 border-emerald-100" />
-              <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-emerald-600 border-r-indigo-600 animate-spin" />
-              <div className="h-16 w-16 rounded-2xl bg-slate-900 flex items-center justify-center p-2 shadow-md animate-pulse">
-                <img
-                  src="/workezzy-logo.png"
-                  alt="Workezzy"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            </div>
-            <h3 className="text-base font-extrabold text-slate-900">
-              Analyzing Your Resume...
-            </h3>
-            <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
-              Workezzy is extracting your project history, responsibilities, and 3-category skill evidence.
-            </p>
-          </div>
-        </div>
-      )}
+      <GlobalLoadingModal
+        isOpen={uploading}
+        title="Analyzing Your Resume..."
+        context="resume"
+      />
 
       {/* Top Profile Header */}
       {(() => {
