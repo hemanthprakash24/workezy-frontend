@@ -52,15 +52,18 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
     );
 
   // Compute deterministic 0-100 Profile Evidence Score from real parsed fields
-  const currentSkillPts = currentSkills.length > 0 ? Math.min(30, currentSkills.length * 8) : 0;
-  const previousSkillPts = previousSkills.length > 0 ? Math.min(20, previousSkills.length * 5) : 0;
+  // For freshers with completed Academic/Lab projects, treat those labs as Internship/Lab project credit.
+  const effectiveActiveSkillsCount = isFresherLabOnly ? previousSkills.length : currentSkills.length;
+  const activeOrLabPts = effectiveActiveSkillsCount > 0 ? Math.min(25, effectiveActiveSkillsCount * 6) : 0;
+  const coverageRatio = totalSkills > 0 ? verifiedSkillsCount / totalSkills : 0;
+  const coveragePts = Math.round(coverageRatio * 30); // up to 30 pts for backing General Skills with Project/Lab proof
   const projectPts = projects.length > 0 ? Math.min(15, projects.length * 5) : 0;
-  const summaryPts = candidate?.summary && candidate.summary.trim().length > 20 ? 8 : 0;
-  const educationPts = Array.isArray(candidate?.education) && candidate.education.length > 0 ? 6 : 0;
-  const confirmPts = candidate?.isProfileConfirmed ? 6 : 0;
+  const summaryPts = candidate?.summary && candidate.summary.trim().length > 20 ? 10 : 0;
+  const educationPts = Array.isArray(candidate?.education) && candidate.education.length > 0 ? 10 : 0;
+  const confirmPts = candidate?.isProfileConfirmed ? 10 : 0;
   const finalScore = Math.min(
     100,
-    Math.max(0, 15 + currentSkillPts + previousSkillPts + projectPts + summaryPts + educationPts + confirmPts)
+    Math.max(0, activeOrLabPts + coveragePts + projectPts + summaryPts + educationPts + confirmPts)
   );
   const laggingPercent = Math.max(0, 100 - finalScore);
 
@@ -77,31 +80,31 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
 
   // Missing info checks with exact point-gap explanations
   const missingItems: Array<{ label: string; gapPts?: number; detail: string; action: () => void; cta: string }> = [];
-  if (currentSkillPts < 30) {
-    const gap = 30 - currentSkillPts;
-    missingItems.push({
-      label: isFresherLabOnly ? 'Add Internship / Live Project' : 'Add Current Project Skills',
-      gapPts: gap,
-      detail: isFresherLabOnly
-        ? `No active work or internship project listed yet (accounts for -${gap}% of your score).`
-        : `Recruiters filter heavily on active current-project execution (-${gap}% gap).`,
-      action: onOpenAddSkill,
-      cta: '+ Add Skill',
-    });
-  }
-  if (generalSkills.length > 0) {
+  if (generalSkills.length > 0 && coveragePts < 30) {
+    const coverageGap = 30 - coveragePts;
     missingItems.push({
       label: `Back ${generalSkills.length} General Skill${generalSkills.length > 1 ? 's' : ''} with Project Proof`,
-      detail: `${generalSkills.slice(0, 2).map((s) => s.skillName).join(', ')} are listed without project/lab proof (Weak Evidence).`,
+      gapPts: coverageGap,
+      detail: `${generalSkills.slice(0, 3).map((s) => s.skillName).join(', ')} lack project/lab proof (${unverifiedPct}% of skills unverified).`,
       action: onOpenAddSkill,
       cta: 'Add Evidence',
+    });
+  }
+  if (!isFresherLabOnly && currentSkills.length === 0) {
+    const activeGap = 25 - activeOrLabPts;
+    missingItems.push({
+      label: 'Add Current Project Skills',
+      gapPts: activeGap,
+      detail: `Recruiters filter heavily on active current-project execution (-${activeGap}% gap).`,
+      action: onOpenAddSkill,
+      cta: '+ Add Skill',
     });
   }
   if (summaryPts === 0) {
     missingItems.push({
       label: 'Complete Profile Summary & Notice Period',
-      gapPts: 8,
-      detail: 'Helps recruiters verify availability and role alignment (-8% gap).',
+      gapPts: 10,
+      detail: 'Helps recruiters verify availability and role alignment (-10% gap).',
       action: onOpenEditProfile,
       cta: 'Edit Profile',
     });
@@ -109,8 +112,8 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
   if (confirmPts === 0) {
     missingItems.push({
       label: 'Confirm Your Parsed Profile',
-      gapPts: 6,
-      detail: 'Mark your extracted skills and projects as verified (-6% gap).',
+      gapPts: 10,
+      detail: 'Mark your extracted skills and projects as verified (-10% gap).',
       action: onConfirmProfile,
       cta: 'Confirm',
     });
@@ -142,7 +145,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               Partial: {partialCount}
             </span>
             <span className="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 font-semibold text-slate-700">
-              {isFresherLabOnly ? 'Academic Labs' : 'Projects'}: {projects.length}
+              {isFresherLabOnly ? 'Internship / Labs' : 'Projects'}: {projects.length}
             </span>
           </div>
         </div>
@@ -196,7 +199,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               <span className="font-bold">{currentSkills.length} skills</span>
             </div>
             <div className="flex justify-between gap-3">
-              <span className="text-white/80">{isFresherLabOnly ? 'Academic / Labs' : 'Past Projects'}</span>
+              <span className="text-white/80">{isFresherLabOnly ? 'Internship / Labs' : 'Past Projects'}</span>
               <span className="font-bold">{previousSkills.length} skills</span>
             </div>
             <div className="flex justify-between gap-3">
@@ -328,7 +331,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                   {previousSkills.length}
                 </span>
                 <span className="font-semibold text-slate-800">
-                  {isFresherLabOnly ? 'Academic / Lab Practiced' : 'Previous Project Verified'}
+                  {isFresherLabOnly ? 'Internship / Lab Project Verified' : 'Previous Project Verified'}
                 </span>
               </div>
               <Award className="h-4 w-4 text-indigo-600" />

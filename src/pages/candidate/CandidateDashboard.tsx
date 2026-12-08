@@ -498,7 +498,7 @@ export const CandidateDashboard: React.FC = () => {
           }`}
         >
           {(candidate?.totalExperienceYears || 0) === 0 && projects?.length > 0 && projects.every((p: any) => p.clientOrCompany?.toLowerCase().includes('academic') || p.clientOrCompany?.toLowerCase().includes('lab'))
-            ? `Academic / Lab Projects (${projects?.length || 0})`
+            ? `Internship / Lab Projects (${projects?.length || 0})`
             : `Project Experience (${projects?.length || 0})`}
         </button>
         <button
@@ -725,7 +725,7 @@ export const CandidateDashboard: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <h4 className="text-base font-bold text-slate-900">{proj.projectName}</h4>
                     {proj.clientOrCompany?.toLowerCase().includes('academic') || proj.clientOrCompany?.toLowerCase().includes('lab') ? (
-                      <Badge variant="info">Academic / Hands-On Lab</Badge>
+                      <Badge variant="info">Internship / Lab Project</Badge>
                     ) : proj.isCurrent ? (
                       <Badge variant="success">Current Project</Badge>
                     ) : (
