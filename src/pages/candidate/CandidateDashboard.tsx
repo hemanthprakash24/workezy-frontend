@@ -633,7 +633,9 @@ export const CandidateDashboard: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-slate-900">{sk.skillName}</span>
                       <div className="flex items-center gap-2">
-                        <Badge variant={sk.evidenceStrength}>{sk.evidenceStrength} evidence</Badge>
+                        <Badge variant={isFresherLabOnly ? 'info' : sk.evidenceStrength}>
+                          {isFresherLabOnly ? 'lab / coursework' : `${sk.evidenceStrength} evidence`}
+                        </Badge>
                         <button onClick={() => handleDeleteSkill(sk._id)} className="text-slate-400 hover:text-rose-500">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -746,12 +748,16 @@ export const CandidateDashboard: React.FC = () => {
                         </span>
                       </>
                     )}
-                    <span>•</span>
-                    <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
-                      {proj.durationMonths >= 12
-                        ? `${proj.durationMonths} months (${Math.floor(proj.durationMonths / 12)} yr${Math.floor(proj.durationMonths / 12) > 1 ? 's' : ''}${proj.durationMonths % 12 > 0 ? ` ${proj.durationMonths % 12} mos` : ''})`
-                        : `${proj.durationMonths} month${proj.durationMonths > 1 ? 's' : ''}`}
-                    </span>
+                    {proj.durationMonths > 0 && (
+                      <>
+                        <span>•</span>
+                        <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
+                          {proj.durationMonths >= 12
+                            ? `${proj.durationMonths} months (${Math.floor(proj.durationMonths / 12)} yr${Math.floor(proj.durationMonths / 12) > 1 ? 's' : ''}${proj.durationMonths % 12 > 0 ? ` ${proj.durationMonths % 12} mos` : ''})`
+                            : `${proj.durationMonths} month${proj.durationMonths > 1 ? 's' : ''}`}
+                        </span>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
