@@ -725,7 +725,9 @@ export const CandidateDashboard: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="text-base font-bold text-slate-900">{proj.projectName}</h4>
-                    {proj.isCurrent ? (
+                    {proj.clientOrCompany?.toLowerCase().includes('academic') || proj.clientOrCompany?.toLowerCase().includes('lab') ? (
+                      <Badge variant="info">Academic / Hands-On Lab</Badge>
+                    ) : proj.isCurrent ? (
                       <Badge variant="success">Current Project</Badge>
                     ) : (
                       <Badge variant="neutral">Previous Project</Badge>
