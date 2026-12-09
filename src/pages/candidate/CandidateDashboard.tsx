@@ -301,7 +301,7 @@ export const CandidateDashboard: React.FC = () => {
     return (
       <GlobalLoadingModal
         isOpen={true}
-        title="Loading Your Profile..."
+        title="Unlocking Your Achievements..."
         context="profile"
       />
     );
@@ -331,7 +331,7 @@ export const CandidateDashboard: React.FC = () => {
 
       <GlobalLoadingModal
         isOpen={uploading}
-        title="Analyzing Your Resume..."
+        title="Unlocking Your Achievements..."
         context="resume"
       />
 
