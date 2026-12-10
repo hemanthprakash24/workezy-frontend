@@ -57,6 +57,7 @@ export const CandidateDashboard: React.FC = () => {
   const [editNoticePeriod, setEditNoticePeriod] = useState<string>('30');
   const [editCurrentCtc, setEditCurrentCtc] = useState<string>('');
   const [editExpectedCtc, setEditExpectedCtc] = useState<string>('');
+  const [editTargetLocations, setEditTargetLocations] = useState<string>('');
   const [editEducation, setEditEducation] = useState<Array<{ degree: string; institution: string; fieldOfStudy?: string; graduationYear?: number }>>([]);
   const [newEduDegree, setNewEduDegree] = useState('');
   const [newEduInstitution, setNewEduInstitution] = useState('');
@@ -112,6 +113,11 @@ export const CandidateDashboard: React.FC = () => {
           setEditExpectedCtc(
             cand.preferences?.expectedSalaryLPA !== undefined && cand.preferences?.expectedSalaryLPA !== null
               ? String(cand.preferences.expectedSalaryLPA)
+              : ''
+          );
+          setEditTargetLocations(
+            Array.isArray(cand.preferences?.targetLocations)
+              ? cand.preferences.targetLocations.join(', ')
               : ''
           );
           setEditEducation(Array.isArray(cand.education) ? cand.education : []);
@@ -184,6 +190,10 @@ export const CandidateDashboard: React.FC = () => {
         noticePeriodDays: editNoticePeriod === '' ? undefined : Number(editNoticePeriod),
         currentSalaryLPA: editCurrentCtc === '' ? undefined : Number(editCurrentCtc),
         expectedSalaryLPA: editExpectedCtc === '' ? undefined : Number(editExpectedCtc),
+        targetLocations: editTargetLocations
+          .split(',')
+          .map((l) => l.trim())
+          .filter(Boolean),
         education: editEducation,
       });
       if (res.data.success) {
@@ -430,6 +440,12 @@ export const CandidateDashboard: React.FC = () => {
                       <MapPin className="h-3.5 w-3.5 text-slate-400" />
                       {candidate?.currentCity || 'India'}
                     </span>
+                    {Array.isArray(candidate?.preferences?.targetLocations) &&
+                      candidate.preferences.targetLocations.length > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 text-xs font-semibold text-cyan-800">
+                          Preferred: {candidate.preferences.targetLocations.join(', ')}
+                        </span>
+                      )}
                     {candidate?.preferences?.noticePeriodDays !== undefined &&
                       candidate?.preferences?.noticePeriodDays !== null && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
@@ -1206,6 +1222,18 @@ export const CandidateDashboard: React.FC = () => {
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Preferred Work / Relocation Locations (comma-separated):
+            </label>
+            <input
+              type="text"
+              value={editTargetLocations}
+              onChange={(e) => setEditTargetLocations(e.target.value)}
+              placeholder="e.g. Bengaluru, Chennai, Hyderabad"
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+            />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Notice Period:</label>

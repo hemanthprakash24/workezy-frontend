@@ -104,6 +104,8 @@ export const RequirementCreate: React.FC = () => {
   const [conflictWarnings, setConflictWarnings] = useState<Array<{ code: string; severity: string; message: string; resolved?: boolean }>>([]);
   const [location, setLocation] = useState('');
   const [openToRemote, setOpenToRemote] = useState(false);
+  const [sourceCurrentLocation, setSourceCurrentLocation] = useState('');
+  const [preferredRelocationLocation, setPreferredRelocationLocation] = useState('');
   const [workMode, setWorkMode] = useState<'onsite' | 'remote' | 'hybrid' | 'unspecified'>('unspecified');
   const [minSalaryLPA, setMinSalaryLPA] = useState<number | null>(null);
   const [maxSalaryLPA, setMaxSalaryLPA] = useState<number | null>(null);
@@ -1003,6 +1005,8 @@ export const RequirementCreate: React.FC = () => {
         isExperienceUnspecified,
         location: location.trim(),
         openToRemote,
+        sourceCurrentLocation: sourceCurrentLocation.trim() || undefined,
+        preferredRelocationLocation: preferredRelocationLocation.trim() || undefined,
         workMode,
         shiftRequirements: shiftRequirements.trim() || undefined,
         workingDays: workingDays.trim() || undefined,
@@ -1644,6 +1648,39 @@ export const RequirementCreate: React.FC = () => {
                   if (val.toLowerCase() === 'remote') setOpenToRemote(true);
                 }}
               />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3 space-y-2.5">
+            <div>
+              <span className="block text-xs font-bold text-slate-800">
+                Candidate Location &amp; Relocation Filter (Optional)
+              </span>
+              <span className="text-[11px] text-slate-500">
+                e.g. Source candidates currently in Coimbatore who prefer relocating to Bengaluru.
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Candidate Current Location:
+                </label>
+                <LocationCombobox
+                  value={sourceCurrentLocation}
+                  onChange={setSourceCurrentLocation}
+                  placeholder="Any (e.g. Coimbatore)"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Preferred Relocation Location:
+                </label>
+                <LocationCombobox
+                  value={preferredRelocationLocation}
+                  onChange={setPreferredRelocationLocation}
+                  placeholder="Any (e.g. Bengaluru)"
+                />
+              </div>
             </div>
           </div>
 
