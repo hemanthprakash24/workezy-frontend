@@ -386,7 +386,12 @@ export const CandidateDashboard: React.FC = () => {
         const roleSpecializationLabel = (() => {
           if (candidate?.roleSpecialization) return candidate.roleSpecialization;
           const titleStr = String(candidate?.currentTitle || '');
-          const combined = `${titleStr} ${summaryText} ${(skills || [])
+          const skillsList = Array.isArray(skills?.all)
+            ? skills.all
+            : Array.isArray(skills)
+            ? skills
+            : [];
+          const combined = `${titleStr} ${summaryText} ${skillsList
             .map((s: any) => s.skillName)
             .join(' ')}`;
           if (/\b(sdet|test\s+automation\s+engineer)\b/i.test(combined)) return 'SDET';
