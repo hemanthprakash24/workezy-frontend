@@ -373,15 +373,44 @@ export const CandidateDashboard: React.FC = () => {
           candidate?.summary ||
           'No summary available. Upload your resume to extract your skills and project history.';
         const isLongSummary = summaryText.length > 220;
+        const roleSpecializationLabel = (() => {
+          if (candidate?.roleSpecialization) return candidate.roleSpecialization;
+          const titleStr = String(candidate?.currentTitle || '');
+          const combined = `${titleStr} ${summaryText} ${(skills || [])
+            .map((s: any) => s.skillName)
+            .join(' ')}`;
+          if (/\b(sdet|test\s+automation\s+engineer)\b/i.test(combined)) return 'SDET';
+          if (/\b(qa|quality\s+assurance|manual\s+testing|software\s+tester|test\s+engineer)\b/i.test(titleStr))
+            return 'Testing / QA';
+          if (/\b(devops|sre|site\s+reliability|cloud\s+engineer|platform\s+engineer)\b/i.test(titleStr))
+            return 'DevOps / Cloud';
+          if (
+            /\b(developer|software\s+engineer|full[\s\-]*stack|backend|frontend|python|java|react|node)\b/i.test(
+              combined
+            )
+          ) {
+            const hasCoreCs =
+              /\b(oops?|object[\s\-]oriented|data\s+structures?|algorithms?|dsa|linked\s+list|binary\s+tree|graph\s+theory|hash\s*map|dynamic\s+programming|recursion|multithreading|concurrency|system\s+design|design\s+patterns?)\b/i.test(
+                combined
+              );
+            return hasCoreCs ? 'Development • Core Developer' : 'Development';
+          }
+          return '';
+        })();
 
         return (
           <>
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-6">
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
                 <div className="flex-1 min-w-0">
-                  {/* Name & Confirmation Status */}
-                  <div className="flex flex-wrap items-center gap-3">
+                  {/* Name, Role Classification & Confirmation Status */}
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{formattedName}</h1>
+                    {roleSpecializationLabel && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                        {roleSpecializationLabel}
+                      </span>
+                    )}
                     {candidate?.isProfileConfirmed ? (
                       <Badge variant="success">Confirmed Profile</Badge>
                     ) : (
@@ -903,25 +932,26 @@ export const CandidateDashboard: React.FC = () => {
 
                 {group.items.map((proj: any) => (
             <div key={proj._id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
+              {/* 1. Company Worked & Duration FIRST */}
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-base font-bold text-slate-900">{proj.projectName}</h4>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-base font-bold text-slate-900">
+                      {proj.clientOrCompany || 'Enterprise Client'}
+                    </h4>
                     {proj.clientOrCompany?.toLowerCase().includes('academic') || proj.clientOrCompany?.toLowerCase().includes('lab') ? (
                       <Badge variant="info">Internship / Lab Project</Badge>
                     ) : proj.isCurrent ? (
-                      <Badge variant="success">Current Project</Badge>
+                      <Badge variant="success">Current Role</Badge>
                     ) : (
-                      <Badge variant="neutral">Previous Project</Badge>
+                      <Badge variant="neutral">Previous Role</Badge>
                     )}
                   </div>
                   <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-semibold text-slate-800">{proj.role}</span>
-                    <span>•</span>
-                    <span>{proj.clientOrCompany || 'Enterprise Client'}</span>
+                    {proj.role && <span className="font-semibold text-slate-800">{proj.role}</span>}
                     {proj.startDate && (
                       <>
-                        <span>•</span>
+                        {proj.role && <span>•</span>}
                         <span className="font-medium text-slate-700">
                           {new Date(proj.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
                           {' – '}
@@ -945,27 +975,36 @@ export const CandidateDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <p className="mt-3 text-xs text-slate-600">{proj.description}</p>
+              {/* 2. Responsibilities SECOND */}
+              {Array.isArray(proj.responsibilities) && proj.responsibilities.length > 0 && (
+                <div className="mt-4">
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Responsibilities:</h5>
+                  <ul className="space-y-1.5 text-xs text-slate-700">
+                    {proj.responsibilities.map((r: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-emerald-500 mt-0.5">•</span> {r}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-              {/* Responsibilities */}
-              <div className="mt-4">
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Responsibilities:</h5>
-                <ul className="space-y-1.5 text-xs text-slate-700">
-                  {proj.responsibilities?.map((r: string, idx: number) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <span className="text-emerald-500 mt-0.5">•</span> {r}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Tech Stack */}
-              <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
-                {proj.technologiesUsed?.map((t: string, idx: number) => (
-                  <span key={idx} className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                    {t}
-                  </span>
-                ))}
+              {/* 3. Project & Tech Stack THIRD */}
+              <div className="mt-4 pt-3 border-t border-slate-100">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Project:</h5>
+                <p className="text-xs font-bold text-slate-900">{proj.projectName}</p>
+                {proj.description && (
+                  <p className="mt-1 text-xs text-slate-600">{proj.description}</p>
+                )}
+                {Array.isArray(proj.technologiesUsed) && proj.technologiesUsed.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {proj.technologiesUsed.map((t: string, idx: number) => (
+                      <span key={idx} className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
                 ))}
