@@ -46,4 +46,10 @@ export const agencyApi = {
     api.patch(`/requirements/${id}/applications/${appId}/status`, { status, notes }),
   closeRequirement: (id: string, reason?: string) =>
     api.post(`/requirements/${id}/close`, { reason }),
+  getNotificationPreferences: () =>
+    api.get('/agency/notification-preferences'),
+  updateNotificationPreferences: (
+    applicationEmails: 'immediate' | 'daily_summary' | 'disabled'
+  ) =>
+    api.patch('/agency/notification-preferences', { applicationEmails }),
 };

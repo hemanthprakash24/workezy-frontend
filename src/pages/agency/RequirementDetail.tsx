@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
 import { VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
@@ -29,6 +29,7 @@ import {
 export const RequirementDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [detail, setDetail] = useState<any>(null);
   const [matches, setMatches] = useState<any[]>([]);
@@ -45,7 +46,17 @@ export const RequirementDetail: React.FC = () => {
 
   // Application Pipeline & Recruiter Status Management
   const [applications, setApplications] = useState<any[]>([]);
-  const [activeSection, setActiveSection] = useState<'matches' | 'applications'>('matches');
+  const [appSummary, setAppSummary] = useState<{
+    total: number;
+    new: number;
+    reviewed: number;
+    shortlisted: number;
+    rejected: number;
+  } | null>(null);
+  const [profileModalApp, setProfileModalApp] = useState<any | null>(null);
+  const [activeSection, setActiveSection] = useState<'matches' | 'applications'>(
+    searchParams.get('tab') === 'applications' ? 'applications' : 'matches'
+  );
   const [noticeFilter, setNoticeFilter] = useState<string>('');
   const [educationFilter, setEducationFilter] = useState<string>('');
   const [diversityFilter, setDiversityFilter] = useState<'all' | 'women'>('all');
@@ -66,7 +77,10 @@ export const RequirementDetail: React.FC = () => {
 
       if (detRes.data.success) setDetail(detRes.data);
       if (matRes.data.success) setMatches(matRes.data.matches);
-      if (appRes.data.success) setApplications(appRes.data.applications);
+      if (appRes.data.success) {
+        setApplications(appRes.data.applications || []);
+        setAppSummary(appRes.data.summary || null);
+      }
     } catch (err) {
       console.error('Failed to load requirement details:', err);
     } finally {
@@ -74,9 +88,9 @@ export const RequirementDetail: React.FC = () => {
     }
   };
 
-  const handleUpdateStatus = async (appId: string) => {
+  const handleUpdateStatus = async (appId: string, overrideStatus?: string) => {
     if (!id) return;
-    const newStatus = appStatusMap[appId];
+    const newStatus = overrideStatus || appStatusMap[appId];
     if (!newStatus) {
       alert('Please select a target status.');
       return;
@@ -87,9 +101,12 @@ export const RequirementDetail: React.FC = () => {
       setUpdatingAppId(appId);
       const res = await agencyApi.updateApplicationStatus(id, appId, newStatus, notes);
       if (res.data.success) {
-        alert(res.data.message || 'Status successfully updated.');
         const appRes = await agencyApi.getRequirementApplications(id);
-        if (appRes.data.success) setApplications(appRes.data.applications);
+        if (appRes.data.success) {
+          setApplications(appRes.data.applications || []);
+          setAppSummary(appRes.data.summary || null);
+        }
+        setAppStatusMap((prev) => ({ ...prev, [appId]: newStatus }));
         setAppNotesMap((prev) => ({ ...prev, [appId]: '' }));
       }
     } catch (err: any) {
@@ -98,6 +115,12 @@ export const RequirementDetail: React.FC = () => {
       setUpdatingAppId(null);
     }
   };
+
+  useEffect(() => {
+    if (searchParams.get('tab') === 'applications') {
+      setActiveSection('applications');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     loadData();
@@ -426,13 +449,45 @@ export const RequirementDetail: React.FC = () => {
       {activeSection === 'applications' ? (
         /* Applications Pipeline & Recruiter Status Workflow */
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
-                Candidate Applications ({applications.length})
+                {detail?.requirement?.title || 'Job Opening'} — Applicant Management ({appSummary?.total ?? applications.length})
               </h2>
               <p className="text-xs text-slate-500">
-                Direct applications and auto-applied candidates via Job Assist with recruiter status management
+                Direct applications and auto-applied candidates with privacy-protected profile/CV access and pipeline actions
+              </p>
+            </div>
+          </div>
+
+          {/* Summary KPI Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold text-slate-500">Total</p>
+              <p className="text-lg font-extrabold text-slate-900">{appSummary?.total ?? applications.length}</p>
+            </div>
+            <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold text-indigo-700">New</p>
+              <p className="text-lg font-extrabold text-indigo-900">
+                {appSummary?.new ?? applications.filter((a) => a.status === 'applied').length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-100 bg-amber-50/60 px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold text-amber-700">Reviewed</p>
+              <p className="text-lg font-extrabold text-amber-900">
+                {appSummary?.reviewed ?? applications.filter((a) => a.status === 'under_review').length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold text-blue-700">Shortlisted</p>
+              <p className="text-lg font-extrabold text-blue-900">
+                {appSummary?.shortlisted ?? applications.filter((a) => a.status === 'shortlisted').length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-rose-100 bg-rose-50/60 px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold text-rose-700">Rejected</p>
+              <p className="text-lg font-extrabold text-rose-900">
+                {appSummary?.rejected ?? applications.filter((a) => a.status === 'rejected').length}
               </p>
             </div>
           </div>
@@ -478,9 +533,11 @@ export const RequirementDetail: React.FC = () => {
                           <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${statusColor}`}>
                             {app.status.toUpperCase().replace('_', ' ')}
                           </span>
-                          <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
-                            Match: {app.matchScore}%
-                          </span>
+                          {typeof app.matchScore === 'number' && app.matchScore > 0 && (
+                            <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                              Match: {app.matchScore}%
+                            </span>
+                          )}
                           {app.source === 'job_assist_auto' ? (
                             <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-purple-50 text-purple-700 border border-purple-100">
                               Job Assist
@@ -498,7 +555,7 @@ export const RequirementDetail: React.FC = () => {
                           {candidate?.currentCity || 'India'}
                         </p>
 
-                        {candidate?.email && (
+                        {candidate?.isRevealed && candidate?.email ? (
                           <p className="text-xs text-slate-500">
                             Contact: <span className="font-mono text-slate-700">{candidate.email}</span>
                             {candidate.phone && (
@@ -508,7 +565,51 @@ export const RequirementDetail: React.FC = () => {
                               </span>
                             )}
                           </p>
+                        ) : (
+                          <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                            <Lock className="h-3 w-3" /> Contact & CV protected until profile reveal
+                          </p>
                         )}
+
+                        {Array.isArray(candidate?.skills) && candidate.skills.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {candidate.skills.slice(0, 8).map((skill: string) => (
+                              <span
+                                key={skill}
+                                className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-slate-100 text-slate-700 border border-slate-200"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setProfileModalApp(app)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition"
+                          >
+                            <Eye className="h-3.5 w-3.5 text-indigo-600" /> View Profile
+                          </button>
+                          {candidate?.canAccessCv && candidate?.originalResumeUrl ? (
+                            <a
+                              href={candidate.originalResumeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                            >
+                              <FileText className="h-3.5 w-3.5" /> View CV
+                            </a>
+                          ) : (
+                            <span
+                              title="Reveal candidate profile to unlock full CV access"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-400 cursor-not-allowed"
+                            >
+                              <Lock className="h-3 w-3" /> CV Locked
+                            </span>
+                          )}
+                        </div>
 
                         <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-100 text-xs text-slate-600 mt-2">
                           <span className="font-semibold text-slate-700">Fit Explanation:</span>{' '}
@@ -534,6 +635,33 @@ export const RequirementDetail: React.FC = () => {
                             </div>
                           ) : (
                             <div className="space-y-2">
+                              <div className="grid grid-cols-3 gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={updatingAppId === app._id || app.status === 'under_review'}
+                                  onClick={() => handleUpdateStatus(app._id, 'under_review')}
+                                  className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[10px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-40 transition"
+                                >
+                                  Mark Reviewed
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={updatingAppId === app._id || app.status === 'shortlisted'}
+                                  onClick={() => handleUpdateStatus(app._id, 'shortlisted')}
+                                  className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-[10px] font-bold text-blue-800 hover:bg-blue-100 disabled:opacity-40 transition"
+                                >
+                                  Shortlist
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={updatingAppId === app._id || app.status === 'rejected'}
+                                  onClick={() => handleUpdateStatus(app._id, 'rejected')}
+                                  className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[10px] font-bold text-rose-800 hover:bg-rose-100 disabled:opacity-40 transition"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+
                               <select
                                 value={appStatusMap[app._id] || app.status}
                                 onChange={(e) =>
@@ -977,6 +1105,92 @@ export const RequirementDetail: React.FC = () => {
             {revealing ? 'Revealing...' : 'Confirm & Reveal Selected Profiles'}
           </button>
         </div>
+      </Modal>
+
+      {/* Applicant Profile Modal */}
+      <Modal
+        isOpen={Boolean(profileModalApp)}
+        onClose={() => setProfileModalApp(null)}
+        title={profileModalApp?.candidateId?.fullName || 'Candidate Profile'}
+        subtitle={
+          profileModalApp?.candidateId?.currentTitle
+            ? `${profileModalApp.candidateId.currentTitle}${profileModalApp.candidateId.totalExperienceYears ? ` • ${profileModalApp.candidateId.totalExperienceYears} yrs` : ''}`
+            : 'Applicant Summary'
+        }
+      >
+        {profileModalApp && (
+          <div className="space-y-4 text-xs text-slate-700">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200">
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Location</p>
+                <p className="font-bold text-slate-900">{profileModalApp.candidateId?.currentCity || 'India'}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Application Status</p>
+                <p className="font-bold text-slate-900 uppercase">{String(profileModalApp.status || '').replace('_', ' ')}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Email</p>
+                <p className="font-mono text-slate-800">
+                  {profileModalApp.candidateId?.isRevealed && profileModalApp.candidateId?.email
+                    ? profileModalApp.candidateId.email
+                    : 'Masked (Reveal Required)'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Phone</p>
+                <p className="font-mono text-slate-800">
+                  {profileModalApp.candidateId?.isRevealed && profileModalApp.candidateId?.phone
+                    ? profileModalApp.candidateId.phone
+                    : 'Masked (Reveal Required)'}
+                </p>
+              </div>
+            </div>
+
+            {profileModalApp.candidateId?.summary && (
+              <div>
+                <p className="text-[11px] font-bold text-slate-600 mb-1">Profile Summary</p>
+                <p className="text-slate-700 leading-relaxed">{profileModalApp.candidateId.summary}</p>
+              </div>
+            )}
+
+            {Array.isArray(profileModalApp.candidateId?.skills) && profileModalApp.candidateId.skills.length > 0 && (
+              <div>
+                <p className="text-[11px] font-bold text-slate-600 mb-1.5">Verified & Listed Skills</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {profileModalApp.candidateId.skills.map((skill: string) => (
+                    <span
+                      key={skill}
+                      className="px-2 py-0.5 text-[11px] font-medium rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              {profileModalApp.candidateId?.canAccessCv && profileModalApp.candidateId?.originalResumeUrl && (
+                <a
+                  href={profileModalApp.candidateId.originalResumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                >
+                  <FileText className="h-3.5 w-3.5" /> Open Candidate CV
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setProfileModalApp(null)}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

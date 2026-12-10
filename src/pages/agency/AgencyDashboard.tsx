@@ -35,6 +35,8 @@ export const AgencyDashboard: React.FC = () => {
   const [walletData, setWalletData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'requirements' | 'clients' | 'slots' | 'wallet'>('requirements');
+  const [emailPref, setEmailPref] = useState<'immediate' | 'daily_summary' | 'disabled'>('immediate');
+  const [savingEmailPref, setSavingEmailPref] = useState(false);
 
   // Modals
   const [isSlotModalOpen, setIsSlotModalOpen] = useState(false);
@@ -59,12 +61,13 @@ export const AgencyDashboard: React.FC = () => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [statsRes, reqsRes, slotsRes, clientsRes, walletRes] = await Promise.all([
+      const [statsRes, reqsRes, slotsRes, clientsRes, walletRes, prefRes] = await Promise.all([
         agencyApi.getDashboardStats(),
         agencyApi.getRequirements(),
         agencyApi.getSlots(),
         agencyApi.getClients(),
         agencyApi.getWallet(),
+        agencyApi.getNotificationPreferences().catch(() => null),
       ]);
 
       if (statsRes.data.success) setData(statsRes.data);
@@ -72,10 +75,36 @@ export const AgencyDashboard: React.FC = () => {
       if (slotsRes.data.success) setSlots(slotsRes.data.slots);
       if (clientsRes.data.success) setClients(clientsRes.data.clients);
       if (walletRes.data.success) setWalletData(walletRes.data);
+      if (prefRes?.data?.success) {
+        const pref =
+          prefRes.data.notificationPreferences?.applicationEmails ||
+          prefRes.data.applicationEmails;
+        if (pref) setEmailPref(pref);
+      }
     } catch (err) {
       console.error('Agency dashboard load error:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEmailPrefChange = async (
+    nextPref: 'immediate' | 'daily_summary' | 'disabled'
+  ) => {
+    setSavingEmailPref(true);
+    try {
+      const res = await agencyApi.updateNotificationPreferences(nextPref);
+      if (res.data?.success) {
+        setEmailPref(
+          res.data.notificationPreferences?.applicationEmails ||
+            res.data.applicationEmails ||
+            nextPref
+        );
+      }
+    } catch (err) {
+      console.error('Failed to update notification preferences:', err);
+    } finally {
+      setSavingEmailPref(false);
     }
   };
 
@@ -263,6 +292,24 @@ export const AgencyDashboard: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+              <span>Email Alerts:</span>
+              <select
+                aria-label="Application email notification preference"
+                value={emailPref}
+                disabled={savingEmailPref}
+                onChange={(e) =>
+                  handleEmailPrefChange(
+                    e.target.value as 'immediate' | 'daily_summary' | 'disabled'
+                  )
+                }
+                className="bg-transparent font-bold text-indigo-700 focus:outline-none cursor-pointer"
+              >
+                <option value="immediate">Immediate</option>
+                <option value="daily_summary">Daily Summary</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </label>
             <button
               onClick={() => setIsSlotModalOpen(true)}
               className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition shadow-sm"
