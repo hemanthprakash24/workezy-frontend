@@ -41,6 +41,7 @@ export const CandidateDashboard: React.FC = () => {
   // Edit Profile Modal State
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [editFullName, setEditFullName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editLinkedinUrl, setEditLinkedinUrl] = useState('');
   const [editGithubUrl, setEditGithubUrl] = useState('');
@@ -83,6 +84,7 @@ export const CandidateDashboard: React.FC = () => {
         const cand = res.data.candidate;
         if (cand) {
           setEditFullName(cand.fullName || '');
+          setEditEmail(cand.email || '');
           setEditPhone(cand.phone || '');
           setEditLinkedinUrl(cand.linkedinUrl || '');
           setEditGithubUrl(cand.githubUrl || '');
@@ -154,6 +156,7 @@ export const CandidateDashboard: React.FC = () => {
     try {
       const res = await candidateApi.updateProfile({
         fullName: editFullName,
+        email: editEmail,
         phone: editPhone,
         linkedinUrl: editLinkedinUrl,
         githubUrl: editGithubUrl,
@@ -362,6 +365,9 @@ export const CandidateDashboard: React.FC = () => {
                     {candidate?.currentTitle || 'Software Engineer'} • {candidate?.totalExperienceYears || 0} years experience • {candidate?.currentCity || 'India'}
                     {candidate?.phone && (
                       <> • <span className="font-medium text-slate-700">{candidate.phone}</span></>
+                    )}
+                    {candidate?.email && (
+                      <> • <span className="font-medium text-slate-700">{candidate.email}</span></>
                     )}
                     {candidate?.preferences?.noticePeriodDays !== undefined && candidate?.preferences?.noticePeriodDays !== null && (
                       <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
@@ -948,6 +954,16 @@ export const CandidateDashboard: React.FC = () => {
               onChange={(e) => setEditFullName(e.target.value)}
               className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Email ID:</label>
+            <input
+              type="email"
+              value={editEmail}
+              onChange={(e) => setEditEmail(e.target.value)}
+              placeholder="e.g. name@example.com"
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
             />
           </div>
           <div>
