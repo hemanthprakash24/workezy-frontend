@@ -23,7 +23,11 @@ import {
   Plus,
   Trash2,
   Edit3,
-  ExternalLink
+  ExternalLink,
+  Mail,
+  Phone,
+  MapPin,
+  GraduationCap
 } from 'lucide-react';
 
 export const CandidateDashboard: React.FC = () => {
@@ -37,6 +41,7 @@ export const CandidateDashboard: React.FC = () => {
   const [jobAssistFeedback, setJobAssistFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string; retryPayload?: VerifyPaymentParams } | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [applications, setApplications] = useState<any[]>([]);
+  const [showFullSummary, setShowFullSummary] = useState(false);
 
   // Edit Profile Modal State
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
@@ -347,40 +352,74 @@ export const CandidateDashboard: React.FC = () => {
         const formattedName = candidate?.fullName
           ? candidate.fullName.replace(/\b\w/g, (c: string) => c.toUpperCase())
           : 'Candidate Profile';
+        const displayEmail = candidate?.email
+          ? String(candidate.email).replace(/^mailto:?/i, '').trim()
+          : '';
+        const summaryText =
+          candidate?.summary ||
+          'No summary available. Upload your resume to extract your skills and project history.';
+        const isLongSummary = summaryText.length > 220;
 
         return (
           <>
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-extrabold text-slate-900">{formattedName}</h1>
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+                <div className="flex-1 min-w-0">
+                  {/* Name & Confirmation Status */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{formattedName}</h1>
                     {candidate?.isProfileConfirmed ? (
                       <Badge variant="success">Confirmed Profile</Badge>
                     ) : (
                       <Badge variant="warning">Needs Candidate Confirmation</Badge>
                     )}
                   </div>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {candidate?.currentTitle || 'Software Engineer'} • {candidate?.totalExperienceYears || 0} years experience • {candidate?.currentCity || 'India'}
-                    {candidate?.phone && (
-                      <> • <span className="font-medium text-slate-700">{candidate.phone}</span></>
-                    )}
-                    {candidate?.email && (
-                      <> • <span className="font-medium text-slate-700">{candidate.email}</span></>
-                    )}
-                    {candidate?.preferences?.noticePeriodDays !== undefined && candidate?.preferences?.noticePeriodDays !== null && (
-                      <> • <span className="font-semibold text-indigo-700">Notice: {candidate.preferences.noticePeriodDays === 0 ? 'Immediate' : `${candidate.preferences.noticePeriodDays} days`}</span></>
-                    )}
-                  </p>
-                  {(candidate?.linkedinUrl || candidate?.githubUrl) && (
-                    <div className="mt-1.5 flex flex-wrap gap-2">
+
+                  {/* Role, Experience, City & Notice Period */}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-slate-600">
+                    <span className="font-semibold text-slate-800">
+                      {candidate?.currentTitle || 'Software Engineer'}
+                    </span>
+                    <span className="text-slate-300">•</span>
+                    <span>{candidate?.totalExperienceYears || 0} yrs experience</span>
+                    <span className="text-slate-300">•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                      {candidate?.currentCity || 'India'}
+                    </span>
+                    {candidate?.preferences?.noticePeriodDays !== undefined &&
+                      candidate?.preferences?.noticePeriodDays !== null && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                          <Clock className="h-3 w-3" />
+                          Notice:{' '}
+                          {candidate.preferences.noticePeriodDays === 0
+                            ? 'Immediate'
+                            : `${candidate.preferences.noticePeriodDays} days`}
+                        </span>
+                      )}
+                  </div>
+
+                  {/* Contact & Social Links Row */}
+                  {(candidate?.phone || displayEmail || candidate?.linkedinUrl || candidate?.githubUrl) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {candidate?.phone && (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700">
+                          <Phone className="h-3.5 w-3.5 text-slate-400" />
+                          {candidate.phone}
+                        </span>
+                      )}
+                      {displayEmail && (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700">
+                          <Mail className="h-3.5 w-3.5 text-slate-400" />
+                          {displayEmail}
+                        </span>
+                      )}
                       {candidate?.linkedinUrl && (
                         <a
                           href={candidate.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md bg-sky-50 border border-sky-200 px-2 py-0.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                          className="inline-flex items-center gap-1 rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition"
                         >
                           LinkedIn ↗
                         </a>
@@ -390,69 +429,69 @@ export const CandidateDashboard: React.FC = () => {
                           href={candidate.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-200"
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200 transition"
                         >
                           GitHub ↗
                         </a>
                       )}
                     </div>
                   )}
-                  {Array.isArray(candidate?.education) && candidate.education.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {candidate.education.map((edu: any, idx: number) => (
-                        <span key={idx} className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200">
-                          {edu.degree}{edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ''}{edu.institution ? ` — ${edu.institution}` : ''}
-                        </span>
-                      ))}
+
+                  {/* Education & Career Track Pills */}
+                  {((Array.isArray(candidate?.education) && candidate.education.length > 0) ||
+                    (Array.isArray(candidate?.experienceByTrack) && candidate.experienceByTrack.length > 1) ||
+                    (typeof candidate?.technicalPercent === 'number' &&
+                      candidate?.consultantRoleType &&
+                      candidate.consultantRoleType !== 'standard')) && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      {Array.isArray(candidate?.education) &&
+                        candidate.education.map((edu: any, idx: number) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 border border-slate-200"
+                          >
+                            <GraduationCap className="h-3.5 w-3.5 text-slate-400" />
+                            {edu.degree}
+                            {edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ''}
+                            {edu.institution ? ` — ${edu.institution}` : ''}
+                          </span>
+                        ))}
+                      {Array.isArray(candidate?.experienceByTrack) &&
+                        candidate.experienceByTrack.length > 1 &&
+                        candidate.experienceByTrack.map((t: any, idx: number) => (
+                          <span
+                            key={idx}
+                            className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-semibold border ${
+                              t.isCurrentTrack
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                            }`}
+                          >
+                            {t.track}: {t.years} yrs{t.isCurrentTrack ? ' (Current Track)' : ' (Prior Track)'}
+                          </span>
+                        ))}
+                      {typeof candidate?.technicalPercent === 'number' &&
+                        typeof candidate?.clientFacingPercent === 'number' && (
+                          <span className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
+                            {candidate.technicalPercent}% Technical • {candidate.clientFacingPercent}% Client-Facing
+                          </span>
+                        )}
                     </div>
                   )}
-                  {((Array.isArray(candidate?.experienceByTrack) && candidate.experienceByTrack.length > 1) || (typeof candidate?.technicalPercent === 'number' && candidate?.consultantRoleType && candidate.consultantRoleType !== 'standard')) && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {Array.isArray(candidate?.experienceByTrack) && candidate.experienceByTrack.length > 1 && candidate.experienceByTrack.map((t: any, idx: number) => (
-                        <span key={idx} className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-[11px] font-semibold border ${t.isCurrentTrack ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                          {t.track}: {t.years} yrs{t.isCurrentTrack ? ' (Current Track)' : ' (Prior Track)'}
-                        </span>
-                      ))}
-                      {typeof candidate?.technicalPercent === 'number' && typeof candidate?.clientFacingPercent === 'number' && (
-                        <span className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
-                          {candidate.technicalPercent}% Technical • {candidate.clientFacingPercent}% Client-Facing
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <p className="mt-2 text-xs text-slate-500 max-w-2xl">
-                    {candidate?.summary || 'No summary available. Upload your resume to extract your skills and project history.'}
-                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  {/* Edit Profile Button */}
-                  <button
-                    onClick={() => setIsEditProfileModalOpen(true)}
-                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm"
-                  >
-                    <Edit3 className="h-4 w-4 text-slate-500" /> Edit Profile
-                  </button>
-
-                  {/* Resume Upload Button: Primary CTA when 0 skills / no resume */}
-                  <label
-                    className={`flex items-center gap-2 cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm ${
-                      !hasSkillsOrResume
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Upload className={`h-4 w-4 ${!hasSkillsOrResume ? 'text-white' : 'text-slate-500'}`} />
-                    {uploading ? 'Parsing AI Engine...' : 'Upload New Resume'}
-                    <input type="file" accept=".pdf,.docx,.doc" onChange={handleFileUpload} className="hidden" />
-                  </label>
-
+                {/* Right Action Column */}
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
                   {!candidate?.isProfileConfirmed && (
                     <button
                       onClick={handleConfirmProfile}
                       disabled={!hasSkillsOrResume}
-                      title={!hasSkillsOrResume ? 'Upload a resume or add at least one skill to confirm' : 'Confirm your extracted profile'}
-                      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm ${
+                      title={
+                        !hasSkillsOrResume
+                          ? 'Upload a resume or add at least one skill to confirm'
+                          : 'Confirm your extracted profile'
+                      }
+                      className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shadow-sm lg:w-52 ${
                         hasSkillsOrResume
                           ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
                           : 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
@@ -462,16 +501,56 @@ export const CandidateDashboard: React.FC = () => {
                     </button>
                   )}
 
-                  {/* Show Job Assist badge only when already active in top action bar */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => setIsEditProfileModalOpen(true)}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm"
+                    >
+                      <Edit3 className="h-3.5 w-3.5 text-slate-500" /> Edit Profile
+                    </button>
+
+                    <label
+                      className={`flex items-center justify-center gap-1.5 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition shadow-sm ${
+                        !hasSkillsOrResume
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                          : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <Upload className={`h-3.5 w-3.5 ${!hasSkillsOrResume ? 'text-white' : 'text-slate-500'}`} />
+                      {uploading ? 'Parsing...' : 'Upload New Resume'}
+                      <input type="file" accept=".pdf,.docx,.doc" onChange={handleFileUpload} className="hidden" />
+                    </label>
+                  </div>
+
                   {candidate?.hasActiveJobAssist && (
                     <button
                       onClick={() => setIsJobAssistModalOpen(true)}
-                      className="flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition shadow-sm bg-emerald-50 text-emerald-800 border border-emerald-300"
+                      className="flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition shadow-sm bg-emerald-50 text-emerald-800 border border-emerald-300 lg:w-52"
                     >
-                      <Sparkles className="h-4 w-4" /> Job Assist: Active
+                      <Sparkles className="h-3.5 w-3.5" /> Job Assist: Active
                     </button>
                   )}
                 </div>
+              </div>
+
+              {/* Clean Separated Summary Strip */}
+              <div className="mt-5 pt-4 border-t border-slate-100">
+                <p
+                  className={`text-xs leading-relaxed text-slate-600 ${
+                    !showFullSummary && isLongSummary ? 'line-clamp-2' : ''
+                  }`}
+                >
+                  {summaryText}
+                </p>
+                {isLongSummary && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullSummary((prev) => !prev)}
+                    className="mt-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
+                  >
+                    {showFullSummary ? 'Show less' : 'Read full summary'}
+                  </button>
+                )}
               </div>
             </div>
 
