@@ -470,7 +470,9 @@ export const CandidateDashboard: React.FC = () => {
                             {t.track}: {t.years} yrs{t.isCurrentTrack ? ' (Current Track)' : ' (Prior Track)'}
                           </span>
                         ))}
-                      {typeof candidate?.technicalPercent === 'number' &&
+                      {candidate?.consultantRoleType &&
+                        candidate.consultantRoleType !== 'standard' &&
+                        typeof candidate?.technicalPercent === 'number' &&
                         typeof candidate?.clientFacingPercent === 'number' && (
                           <span className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
                             {candidate.technicalPercent}% Technical • {candidate.clientFacingPercent}% Client-Facing
