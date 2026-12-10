@@ -44,6 +44,12 @@ export const agencyApi = {
     api.get(`/requirements/${id}/applications`),
   updateApplicationStatus: (id: string, appId: string, status: string, notes?: string) =>
     api.patch(`/requirements/${id}/applications/${appId}/status`, { status, notes }),
+  updateMatchRecruiterStatus: (
+    id: string,
+    candidateId: string,
+    recruiterStatus: 'none' | 'shortlisted' | 'offered' | 'rejected'
+  ) =>
+    api.patch(`/requirements/${id}/matches/${candidateId}/status`, { recruiterStatus }),
   closeRequirement: (id: string, reason?: string) =>
     api.post(`/requirements/${id}/close`, { reason }),
   getNotificationPreferences: () =>

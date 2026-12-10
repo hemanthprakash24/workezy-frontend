@@ -672,14 +672,14 @@ export const RequirementDetail: React.FC = () => {
                             </div>
                           ) : (
                             <div className="space-y-2">
-                              <div className="grid grid-cols-3 gap-1.5">
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                 <button
                                   type="button"
                                   disabled={updatingAppId === app._id || app.status === 'under_review'}
                                   onClick={() => handleUpdateStatus(app._id, 'under_review')}
                                   className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[10px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-40 transition"
                                 >
-                                  Mark Reviewed
+                                  Reviewed
                                 </button>
                                 <button
                                   type="button"
@@ -688,6 +688,14 @@ export const RequirementDetail: React.FC = () => {
                                   className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-[10px] font-bold text-blue-800 hover:bg-blue-100 disabled:opacity-40 transition"
                                 >
                                   Shortlist
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={updatingAppId === app._id || app.status === 'offered'}
+                                  onClick={() => handleUpdateStatus(app._id, 'offered')}
+                                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-40 transition"
+                                >
+                                  Offered
                                 </button>
                                 <button
                                   type="button"
@@ -709,6 +717,7 @@ export const RequirementDetail: React.FC = () => {
                                 <option value="under_review">Under Review</option>
                                 <option value="shortlisted">Shortlist Candidate</option>
                                 <option value="interview">Advance to Interview</option>
+                                <option value="offered">Mark as Offered</option>
                                 <option value="hired">Mark as Hired</option>
                                 <option value="rejected">Reject Application</option>
                               </select>
@@ -984,6 +993,64 @@ export const RequirementDetail: React.FC = () => {
                           {m.appliedViaJobAssist && (
                             <Badge variant="info">Applied via Job Assist (Free Reveal)</Badge>
                           )}
+                          {m.lastActiveAt && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-200 px-2 py-0.5 text-[10px] font-bold text-cyan-800">
+                              {(() => {
+                                const days = Math.floor((Date.now() - new Date(m.lastActiveAt).getTime()) / (1000 * 60 * 60 * 24));
+                                if (days <= 0) return 'Active today';
+                                if (days === 1) return 'Active 1d ago';
+                                return `Active ${days}d ago`;
+                              })()}
+                            </span>
+                          )}
+                          {m.recruiterStatus === 'shortlisted' && (
+                            <Badge variant="info">Shortlisted</Badge>
+                          )}
+                          {m.recruiterStatus === 'offered' && (
+                            <Badge variant="success">Offered</Badge>
+                          )}
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!id || !m.candidateId) return;
+                              const next = m.recruiterStatus === 'shortlisted' ? 'none' : 'shortlisted';
+                              await agencyApi.updateMatchRecruiterStatus(id, m.candidateId, next);
+                              setMatches((prev) =>
+                                prev.map((item) =>
+                                  item.candidateId === m.candidateId ? { ...item, recruiterStatus: next } : item
+                                )
+                              );
+                            }}
+                            className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition cursor-pointer ${
+                              m.recruiterStatus === 'shortlisted'
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+                            }`}
+                          >
+                            {m.recruiterStatus === 'shortlisted' ? 'Shortlisted ✓' : 'Shortlist'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!id || !m.candidateId) return;
+                              const next = m.recruiterStatus === 'offered' ? 'none' : 'offered';
+                              await agencyApi.updateMatchRecruiterStatus(id, m.candidateId, next);
+                              setMatches((prev) =>
+                                prev.map((item) =>
+                                  item.candidateId === m.candidateId ? { ...item, recruiterStatus: next } : item
+                                )
+                              );
+                            }}
+                            className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition cursor-pointer ${
+                              m.recruiterStatus === 'offered'
+                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                            }`}
+                          >
+                            {m.recruiterStatus === 'offered' ? 'Offered ✓' : 'Mark Offered'}
+                          </button>
                         </div>
                         <p className="text-xs text-slate-500 mt-1">
                           {m.currentTitle} • {m.relevantExperienceYears !== undefined ? `${m.relevantExperienceYears} yrs relevant` : `${m.totalExperienceYears} yrs experience`}{m.relevantExperienceYears !== undefined && m.totalExperienceYears !== undefined && m.relevantExperienceYears !== m.totalExperienceYears ? ` (${m.totalExperienceYears} yrs total)` : ''} • {m.currentCity}

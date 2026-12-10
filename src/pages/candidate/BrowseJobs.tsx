@@ -67,6 +67,7 @@ export const BrowseJobs: React.FC = () => {
   const [isRemoteOnly, setIsRemoteOnly] = useState(false);
   const [employmentType, setEmploymentType] = useState('all');
   const [experience, setExperience] = useState<string>('all');
+  const [freshness, setFreshness] = useState<'all' | '24h' | '3d' | '7d' | '30d'>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'salary' | 'experience' | 'openings' | 'relevant'>('recent');
   const [page, setPage] = useState(1);
   const [candidateProfile, setCandidateProfile] = useState<{
@@ -176,6 +177,7 @@ export const BrowseJobs: React.FC = () => {
         employmentType: employmentType !== 'all' ? employmentType : undefined,
         minExp: minExpParam,
         maxExp: maxExpParam,
+        freshness: freshness !== 'all' ? freshness : undefined,
         sortBy: sortBy === 'relevant' ? 'recent' : sortBy,
         page: sortBy === 'relevant' ? 1 : page,
         limit: sortBy === 'relevant' ? 50 : 12,
@@ -202,7 +204,7 @@ export const BrowseJobs: React.FC = () => {
 
   useEffect(() => {
     fetchJobs();
-  }, [selectedLocation, isRemoteOnly, employmentType, experience, sortBy, page]);
+  }, [selectedLocation, isRemoteOnly, employmentType, experience, freshness, sortBy, page]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,6 +218,7 @@ export const BrowseJobs: React.FC = () => {
     setIsRemoteOnly(false);
     setEmploymentType('all');
     setExperience('all');
+    setFreshness('all');
     setSortBy('recent');
     setPage(1);
   };
@@ -379,7 +382,7 @@ export const BrowseJobs: React.FC = () => {
                     {et.label}
                   </button>
                 ))}
-                {(searchTerm || selectedLocation || isRemoteOnly || employmentType !== 'all' || experience !== 'all') && (
+                {(searchTerm || selectedLocation || isRemoteOnly || employmentType !== 'all' || experience !== 'all' || freshness !== 'all') && (
                   <button
                     type="button"
                     onClick={resetFilters}
@@ -390,8 +393,27 @@ export const BrowseJobs: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-slate-300">Sort:</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-300">Freshness:</span>
+                  <select
+                    aria-label="Job freshness filter"
+                    value={freshness}
+                    onChange={(e) => {
+                      setFreshness(e.target.value as any);
+                      setPage(1);
+                    }}
+                    className="rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"
+                  >
+                    <option value="all">Any Time</option>
+                    <option value="24h">Last 24 Hours</option>
+                    <option value="3d">Last 3 Days</option>
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d">Last 30 Days</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-300">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => {
@@ -406,6 +428,7 @@ export const BrowseJobs: React.FC = () => {
                   <option value="experience">Experience</option>
                   <option value="openings">Most Openings</option>
                 </select>
+                </div>
               </div>
             </div>
           </div>
@@ -571,8 +594,21 @@ export const BrowseJobs: React.FC = () => {
                     )}
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">
-                        Posted {new Date(job.postedAt).toLocaleDateString()}
+                      <span className="text-[11px] font-medium text-slate-500">
+                        {(() => {
+                          const diffMs = Math.max(0, Date.now() - new Date(job.postedAt).getTime());
+                          const mins = Math.floor(diffMs / 60000);
+                          if (mins < 60) return mins <= 1 ? 'Just now' : `${mins} mins ago`;
+                          const hrs = Math.floor(mins / 60);
+                          if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+                          const days = Math.floor(hrs / 24);
+                          if (days === 1) return '1 day ago';
+                          if (days < 7) return `${days} days ago`;
+                          const weeks = Math.floor(days / 7);
+                          if (days < 30) return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+                          const months = Math.floor(days / 30);
+                          return `${months} month${months > 1 ? 's' : ''} ago`;
+                        })()}
                       </span>
                       {isApplied ? (
                         <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700 border border-emerald-200">
