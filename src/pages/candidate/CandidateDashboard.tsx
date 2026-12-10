@@ -55,6 +55,8 @@ export const CandidateDashboard: React.FC = () => {
   const [editCity, setEditCity] = useState('');
   const [editSummary, setEditSummary] = useState('');
   const [editNoticePeriod, setEditNoticePeriod] = useState<string>('30');
+  const [editCurrentCtc, setEditCurrentCtc] = useState<string>('');
+  const [editExpectedCtc, setEditExpectedCtc] = useState<string>('');
   const [editEducation, setEditEducation] = useState<Array<{ degree: string; institution: string; fieldOfStudy?: string; graduationYear?: number }>>([]);
   const [newEduDegree, setNewEduDegree] = useState('');
   const [newEduInstitution, setNewEduInstitution] = useState('');
@@ -100,6 +102,16 @@ export const CandidateDashboard: React.FC = () => {
           setEditNoticePeriod(
             cand.preferences?.noticePeriodDays !== undefined && cand.preferences?.noticePeriodDays !== null
               ? String(cand.preferences.noticePeriodDays)
+              : ''
+          );
+          setEditCurrentCtc(
+            cand.preferences?.currentSalaryLPA !== undefined && cand.preferences?.currentSalaryLPA !== null
+              ? String(cand.preferences.currentSalaryLPA)
+              : ''
+          );
+          setEditExpectedCtc(
+            cand.preferences?.expectedSalaryLPA !== undefined && cand.preferences?.expectedSalaryLPA !== null
+              ? String(cand.preferences.expectedSalaryLPA)
               : ''
           );
           setEditEducation(Array.isArray(cand.education) ? cand.education : []);
@@ -170,6 +182,8 @@ export const CandidateDashboard: React.FC = () => {
         currentCity: editCity,
         summary: editSummary,
         noticePeriodDays: editNoticePeriod === '' ? undefined : Number(editNoticePeriod),
+        currentSalaryLPA: editCurrentCtc === '' ? undefined : Number(editCurrentCtc),
+        expectedSalaryLPA: editExpectedCtc === '' ? undefined : Number(editExpectedCtc),
         education: editEducation,
       });
       if (res.data.success) {
@@ -397,6 +411,22 @@ export const CandidateDashboard: React.FC = () => {
                             : `${candidate.preferences.noticePeriodDays} days`}
                         </span>
                       )}
+                    {(candidate?.preferences?.currentSalaryLPA !== undefined &&
+                      candidate?.preferences?.currentSalaryLPA !== null) ||
+                    (candidate?.preferences?.expectedSalaryLPA !== undefined &&
+                      candidate?.preferences?.expectedSalaryLPA !== null) ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                        CTC:{' '}
+                        {candidate?.preferences?.currentSalaryLPA !== undefined &&
+                        candidate?.preferences?.currentSalaryLPA !== null
+                          ? `₹${candidate.preferences.currentSalaryLPA} LPA`
+                          : 'N/A'}
+                        {candidate?.preferences?.expectedSalaryLPA !== undefined &&
+                        candidate?.preferences?.expectedSalaryLPA !== null
+                          ? ` → Exp: ₹${candidate.preferences.expectedSalaryLPA} LPA`
+                          : ''}
+                      </span>
+                    ) : null}
                   </div>
 
                   {/* Contact & Social Links Row */}
@@ -1094,10 +1124,11 @@ export const CandidateDashboard: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 mb-1">Experience (Years):</label>
               <input
                 type="number"
-                step="0.5"
+                step="0.1"
                 min="0"
                 value={editExperience}
                 onChange={(e) => setEditExperience(parseFloat(e.target.value) || 0)}
+                placeholder="e.g. 4.3"
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
@@ -1107,6 +1138,32 @@ export const CandidateDashboard: React.FC = () => {
                 type="text"
                 value={editCity}
                 onChange={(e) => setEditCity(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Current Salary (CTC in LPA):</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={editCurrentCtc}
+                onChange={(e) => setEditCurrentCtc(e.target.value)}
+                placeholder="e.g. 8.5"
+                className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Expected CTC (LPA):</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={editExpectedCtc}
+                onChange={(e) => setEditExpectedCtc(e.target.value)}
+                placeholder="e.g. 12.0"
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
@@ -1274,7 +1331,7 @@ export const CandidateDashboard: React.FC = () => {
               <input
                 type="number"
                 min="0.5"
-                step="0.5"
+                step="0.1"
                 value={newSkillYears}
                 onChange={(e) => setNewSkillYears(parseFloat(e.target.value) || 1)}
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
