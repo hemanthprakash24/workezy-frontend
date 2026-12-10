@@ -147,9 +147,13 @@ export const CandidateDashboard: React.FC = () => {
       const res = await candidateApi.uploadResume(file);
       if (res.data.success) {
         await loadProfile();
-        const noticeVal = res.data.candidate?.preferences?.noticePeriodDays;
-        if (noticeVal === undefined || noticeVal === null) {
-          alert('Resume parsed! Please select your Notice Period and review your contact details.');
+        const prefs = res.data.candidate?.preferences || {};
+        const missingNotice = prefs.noticePeriodDays === undefined || prefs.noticePeriodDays === null;
+        const missingCurrentCtc = prefs.currentSalaryLPA === undefined || prefs.currentSalaryLPA === null;
+        const missingExpectedCtc = prefs.expectedSalaryLPA === undefined || prefs.expectedSalaryLPA === null;
+        const missingPrefLocs = !Array.isArray(prefs.targetLocations) || prefs.targetLocations.length === 0;
+        if (missingNotice || missingCurrentCtc || missingExpectedCtc || missingPrefLocs) {
+          alert('Resume parsed! Please enter your Notice Period, Current/Expected CTC, and Preferred Locations.');
           setIsEditProfileModalOpen(true);
         } else {
           alert('Resume parsed and structured profile generated!');
@@ -516,6 +520,60 @@ export const CandidateDashboard: React.FC = () => {
                       )}
                     </div>
                   )}
+
+                  {/* Companies Worked & Duration (Top Summary) */}
+                  {(() => {
+                    const companyMap = new Map<string, { name: string; months: number; isCurrent: boolean }>();
+                    for (const p of projects || []) {
+                      const cname = String(p.clientOrCompany || '').trim();
+                      if (
+                        !cname ||
+                        /^(enterprise\s+client|engineering\s+project|academic\s*\/\s*hands-on\s*lab|personal\s*\/\s*independent\s*project)$/i.test(
+                          cname
+                        ) ||
+                        /^[a-z]/.test(cname)
+                      ) {
+                        continue;
+                      }
+                      const key = cname.toLowerCase();
+                      const prev = companyMap.get(key);
+                      const m = Number(p.durationMonths || 0);
+                      if (prev) {
+                        prev.months = Math.max(prev.months, m);
+                        prev.isCurrent = prev.isCurrent || Boolean(p.isCurrent);
+                      } else {
+                        companyMap.set(key, { name: cname, months: m, isCurrent: Boolean(p.isCurrent) });
+                      }
+                    }
+                    const workedCompanies = Array.from(companyMap.values());
+                    if (workedCompanies.length === 0) return null;
+                    return (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        {workedCompanies.map((c, idx) => {
+                          const durText =
+                            c.months >= 12
+                              ? `${Math.floor(c.months / 12)} yr${Math.floor(c.months / 12) > 1 ? 's' : ''}${c.months % 12 > 0 ? ` ${c.months % 12} mos` : ''}`
+                              : c.months > 0
+                              ? `${c.months} mos`
+                              : '';
+                          return (
+                            <span
+                              key={idx}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
+                                c.isCurrent
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : 'bg-slate-50 text-slate-700 border-slate-200'
+                              }`}
+                            >
+                              <Briefcase className="h-3.5 w-3.5 shrink-0" />
+                              <span>{c.name}</span>
+                              {durText && <span className="font-bold">({durText})</span>}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
 
                   {/* Education & Career Track Pills */}
                   {((Array.isArray(candidate?.education) && candidate.education.length > 0) ||
