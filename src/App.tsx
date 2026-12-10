@@ -14,6 +14,7 @@ import { FreeJobPosting } from './pages/agency/FreeJobPosting';
 import { RequirementDetail } from './pages/agency/RequirementDetail';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
 
 export const App: React.FC = () => {
   return (
@@ -23,6 +24,7 @@ export const App: React.FC = () => {
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/demo" element={<DemoRecruiterWorkspace />} />
             <Route path="/jobs" element={<BrowseJobs />} />
             <Route path="/privacy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
