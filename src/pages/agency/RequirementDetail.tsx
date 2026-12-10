@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
+import api from '../../api/client';
 import { VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { Badge } from '../../components/Badge';
@@ -54,6 +55,41 @@ export const RequirementDetail: React.FC = () => {
     rejected: number;
   } | null>(null);
   const [profileModalApp, setProfileModalApp] = useState<any | null>(null);
+  const [downloadingCvId, setDownloadingCvId] = useState<string | null>(null);
+
+  const handleDownloadCandidateCv = async (candidateId?: string, candidateName?: string) => {
+    if (!candidateId || !id) return;
+    try {
+      setDownloadingCvId(candidateId);
+      const res = await api.get(
+        `/candidates/documents/${candidateId}/resume?requirementId=${encodeURIComponent(id)}`,
+        { responseType: 'blob' }
+      );
+      const contentDisposition = String(res.headers?.['content-disposition'] || '');
+      const match = contentDisposition.match(/filename="?([^"]+)"?/i);
+      const contentType = String(res.headers?.['content-type'] || 'application/pdf');
+      const ext = contentType.includes('wordprocessingml')
+        ? '.docx'
+        : contentType.includes('msword')
+        ? '.doc'
+        : '.pdf';
+      const fallbackFile = `${(candidateName || 'Candidate').replace(/[^a-z0-9]+/gi, '_')}_Resume${ext}`;
+      const filename = match?.[1] || fallbackFile;
+
+      const blobUrl = window.URL.createObjectURL(new Blob([res.data], { type: contentType }));
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Unable to download candidate resume.');
+    } finally {
+      setDownloadingCvId(null);
+    }
+  };
   const [activeSection, setActiveSection] = useState<'matches' | 'applications'>(
     searchParams.get('tab') === 'applications' ? 'applications' : 'matches'
   );
@@ -592,15 +628,16 @@ export const RequirementDetail: React.FC = () => {
                           >
                             <Eye className="h-3.5 w-3.5 text-indigo-600" /> View Profile
                           </button>
-                          {candidate?.canAccessCv && candidate?.originalResumeUrl ? (
-                            <a
-                              href={candidate.originalResumeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                          {candidate?.canAccessCv && candidate?.originalResumeUrl && candidate?._id ? (
+                            <button
+                              type="button"
+                              disabled={downloadingCvId === candidate._id}
+                              onClick={() => handleDownloadCandidateCv(candidate._id, candidate.fullName)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer disabled:opacity-50"
                             >
-                              <FileText className="h-3.5 w-3.5" /> View CV
-                            </a>
+                              <FileText className="h-3.5 w-3.5" />
+                              {downloadingCvId === candidate._id ? 'Downloading...' : 'Download CV'}
+                            </button>
                           ) : (
                             <span
                               title="Reveal candidate profile to unlock full CV access"
@@ -967,9 +1004,22 @@ export const RequirementDetail: React.FC = () => {
                           </div>
                         )}
                         {m.isRevealed && (
-                          <p className="text-xs text-emerald-800 font-semibold mt-1">
-                            Email: {m.email} • Phone: {m.phone}
-                          </p>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                            <p className="text-xs text-emerald-800 font-semibold">
+                              Email: {m.email} • Phone: {m.phone}
+                            </p>
+                            {m.candidateId && (
+                              <button
+                                type="button"
+                                disabled={downloadingCvId === m.candidateId}
+                                onClick={() => handleDownloadCandidateCv(m.candidateId, m.candidateName)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer disabled:opacity-50"
+                              >
+                                <FileText className="h-3.5 w-3.5" />
+                                {downloadingCvId === m.candidateId ? 'Downloading...' : 'Download Original CV'}
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -1171,15 +1221,23 @@ export const RequirementDetail: React.FC = () => {
             )}
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-              {profileModalApp.candidateId?.canAccessCv && profileModalApp.candidateId?.originalResumeUrl && (
-                <a
-                  href={profileModalApp.candidateId.originalResumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition"
+              {profileModalApp.candidateId?.canAccessCv && profileModalApp.candidateId?._id && (
+                <button
+                  type="button"
+                  disabled={downloadingCvId === profileModalApp.candidateId._id}
+                  onClick={() =>
+                    handleDownloadCandidateCv(
+                      profileModalApp.candidateId._id,
+                      profileModalApp.candidateId.fullName
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
                 >
-                  <FileText className="h-3.5 w-3.5" /> Open Candidate CV
-                </a>
+                  <FileText className="h-3.5 w-3.5" />
+                  {downloadingCvId === profileModalApp.candidateId._id
+                    ? 'Downloading...'
+                    : 'Download Original CV'}
+                </button>
               )}
               <button
                 type="button"
