@@ -2,6 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
 import api from '../../api/client';
+import {
+  formatYearsAndMonths,
+  formatMatchCategoryLabel,
+  shouldDisplayMatchesList,
+} from '../../utils/matchFormatting';
 import { VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { Badge } from '../../components/Badge';
@@ -35,6 +40,11 @@ export const RequirementDetail: React.FC = () => {
   const [detail, setDetail] = useState<any>(null);
   const [matches, setMatches] = useState<any[]>([]);
   const [selectedTier, setSelectedTier] = useState<string>('');
+  const [matchPage, setMatchPage] = useState<number>(1);
+  const [matchTotalPages, setMatchTotalPages] = useState<number>(1);
+  const [matchTotal, setMatchTotal] = useState<number>(0);
+  const [matchesLoading, setMatchesLoading] = useState<boolean>(false);
+  const [matchesError, setMatchesError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [matchingRunning, setMatchingRunning] = useState(false);
   const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
@@ -105,14 +115,12 @@ export const RequirementDetail: React.FC = () => {
     if (!id) return;
     try {
       setLoading(true);
-      const [detRes, matRes, appRes] = await Promise.all([
+      const [detRes, appRes] = await Promise.all([
         agencyApi.getRequirementDetail(id),
-        agencyApi.getMatches(id, selectedTier || undefined),
         agencyApi.getRequirementApplications(id),
       ]);
 
       if (detRes.data.success) setDetail(detRes.data);
-      if (matRes.data.success) setMatches(matRes.data.matches);
       if (appRes.data.success) {
         setApplications(appRes.data.applications || []);
         setAppSummary(appRes.data.summary || null);
@@ -122,6 +130,35 @@ export const RequirementDetail: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadCategoryMatches = async (tier: string, pageNum: number) => {
+    if (!id || !shouldDisplayMatchesList(tier)) {
+      setMatches([]);
+      setMatchTotal(0);
+      setMatchTotalPages(1);
+      return;
+    }
+    try {
+      setMatchesLoading(true);
+      setMatchesError(null);
+      const matRes = await agencyApi.getMatches(id, tier, pageNum, 20);
+      if (matRes.data.success) {
+        setMatches(matRes.data.matches || []);
+        setMatchTotal(matRes.data.total ?? (matRes.data.matches?.length || 0));
+        setMatchTotalPages(matRes.data.totalPages || 1);
+      }
+    } catch (err: any) {
+      setMatchesError(err?.response?.data?.message || 'Failed to load candidates for this category.');
+    } finally {
+      setMatchesLoading(false);
+    }
+  };
+
+  const handleSelectTier = (tier: string) => {
+    setSelectedTier((prev) => (prev === tier ? '' : tier));
+    setMatchPage(1);
+    setSelectedCandidates([]);
   };
 
   const handleUpdateStatus = async (appId: string, overrideStatus?: string) => {
@@ -159,8 +196,16 @@ export const RequirementDetail: React.FC = () => {
   }, [searchParams]);
 
   useEffect(() => {
+    setSelectedTier('');
+    setMatchPage(1);
+    setMatches([]);
+    setSelectedCandidates([]);
     loadData();
-  }, [id, selectedTier]);
+  }, [id]);
+
+  useEffect(() => {
+    loadCategoryMatches(selectedTier, matchPage);
+  }, [id, selectedTier, matchPage]);
 
   const handleRunMatching = async () => {
     if (!id) return;
@@ -800,7 +845,7 @@ export const RequirementDetail: React.FC = () => {
           {/* Live Match-Quality Distribution */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
             <button
-              onClick={() => setSelectedTier(selectedTier === '80_plus' ? '' : '80_plus')}
+              onClick={() => handleSelectTier('80_plus')}
               className={`rounded-2xl p-5 border text-left transition ${
                 selectedTier === '80_plus' ? 'border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500' : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
@@ -811,7 +856,7 @@ export const RequirementDetail: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setSelectedTier(selectedTier === '70_to_79' ? '' : '70_to_79')}
+              onClick={() => handleSelectTier('70_to_79')}
               className={`rounded-2xl p-5 border text-left transition ${
                 selectedTier === '70_to_79' ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500' : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
@@ -822,7 +867,7 @@ export const RequirementDetail: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setSelectedTier(selectedTier === '50_to_69' ? '' : '50_to_69')}
+              onClick={() => handleSelectTier('50_to_69')}
               className={`rounded-2xl p-5 border text-left transition ${
                 selectedTier === '50_to_69' ? 'border-amber-500 bg-amber-50/60 ring-2 ring-amber-500' : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
@@ -833,7 +878,7 @@ export const RequirementDetail: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setSelectedTier(selectedTier === 'below_50' ? '' : 'below_50')}
+              onClick={() => handleSelectTier('below_50')}
               className={`rounded-2xl p-5 border text-left transition ${
                 selectedTier === 'below_50' ? 'border-rose-500 bg-rose-50/60 ring-2 ring-rose-500' : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
@@ -844,8 +889,17 @@ export const RequirementDetail: React.FC = () => {
             </button>
           </div>
 
-          {/* Candidates List with Explainable Match Result */}
-          {(() => {
+          {!shouldDisplayMatchesList(selectedTier) ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
+              <Users className="h-8 w-8 text-indigo-500 mx-auto mb-3" />
+              <h3 className="text-base font-bold text-slate-900">
+                Select a Match Category Card Above
+              </h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                Candidates are segregated into mutually exclusive score tiers. Click any category card above to inspect only the profiles in that tier without running extra AI passes.
+              </p>
+            </div>
+          ) : (() => {
             const filteredMatches = matches.filter((m) => {
               if (noticeFilter !== '') {
                 const maxNotice = Number(noticeFilter);
@@ -872,11 +926,23 @@ export const RequirementDetail: React.FC = () => {
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Matched Candidates ({filteredMatches.length}{filteredMatches.length !== matches.length ? ` of ${matches.length}` : ''})
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {selectedTier ? `Filtered by ${selectedTier}` : 'All candidates ranked by project-to-requirement intelligence'}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTier('');
+                      setMatchPage(1);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    <ArrowLeft className="h-3 w-3" /> All Categories
+                  </button>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {formatMatchCategoryLabel(selectedTier)} ({matchTotal})
+                  </h2>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Showing {filteredMatches.length} of {matchTotal} candidates in this category (Page {matchPage} of {matchTotalPages})
                 </p>
               </div>
 
@@ -1010,48 +1076,50 @@ export const RequirementDetail: React.FC = () => {
                             <Badge variant="success">Offered</Badge>
                           )}
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (!id || !m.candidateId) return;
-                              const next = m.recruiterStatus === 'shortlisted' ? 'none' : 'shortlisted';
-                              await agencyApi.updateMatchRecruiterStatus(id, m.candidateId, next);
-                              setMatches((prev) =>
-                                prev.map((item) =>
-                                  item.candidateId === m.candidateId ? { ...item, recruiterStatus: next } : item
-                                )
-                              );
-                            }}
-                            className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition cursor-pointer ${
-                              m.recruiterStatus === 'shortlisted'
-                                ? 'bg-indigo-600 text-white border-indigo-600'
-                                : 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
-                            }`}
-                          >
-                            {m.recruiterStatus === 'shortlisted' ? 'Shortlisted ✓' : 'Shortlist'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (!id || !m.candidateId) return;
-                              const next = m.recruiterStatus === 'offered' ? 'none' : 'offered';
-                              await agencyApi.updateMatchRecruiterStatus(id, m.candidateId, next);
-                              setMatches((prev) =>
-                                prev.map((item) =>
-                                  item.candidateId === m.candidateId ? { ...item, recruiterStatus: next } : item
-                                )
-                              );
-                            }}
-                            className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition cursor-pointer ${
-                              m.recruiterStatus === 'offered'
-                                ? 'bg-emerald-600 text-white border-emerald-600'
-                                : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                            }`}
-                          >
-                            {m.recruiterStatus === 'offered' ? 'Offered ✓' : 'Mark Offered'}
-                          </button>
-                        </div>
+                        {m.isRevealed && m.candidateId && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!id || !m.candidateId) return;
+                                const next = m.recruiterStatus === 'shortlisted' ? 'none' : 'shortlisted';
+                                await agencyApi.updateMatchRecruiterStatus(id, m.candidateId, next);
+                                setMatches((prev) =>
+                                  prev.map((item) =>
+                                    item.candidateId === m.candidateId ? { ...item, recruiterStatus: next } : item
+                                  )
+                                );
+                              }}
+                              className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition cursor-pointer ${
+                                m.recruiterStatus === 'shortlisted'
+                                  ? 'bg-indigo-600 text-white border-indigo-600'
+                                  : 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+                              }`}
+                            >
+                              {m.recruiterStatus === 'shortlisted' ? 'Shortlisted ✓' : 'Shortlist'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!id || !m.candidateId) return;
+                                const next = m.recruiterStatus === 'offered' ? 'none' : 'offered';
+                                await agencyApi.updateMatchRecruiterStatus(id, m.candidateId, next);
+                                setMatches((prev) =>
+                                  prev.map((item) =>
+                                    item.candidateId === m.candidateId ? { ...item, recruiterStatus: next } : item
+                                  )
+                                );
+                              }}
+                              className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition cursor-pointer ${
+                                m.recruiterStatus === 'offered'
+                                  ? 'bg-emerald-600 text-white border-emerald-600'
+                                  : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                              }`}
+                            >
+                              {m.recruiterStatus === 'offered' ? 'Offered ✓' : 'Mark Offered'}
+                            </button>
+                          </div>
+                        )}
                         <p className="text-xs text-slate-500 mt-1">
                           {m.currentTitle} • {m.relevantExperienceYears !== undefined ? `${m.relevantExperienceYears} yrs relevant` : `${m.totalExperienceYears} yrs experience`}{m.relevantExperienceYears !== undefined && m.totalExperienceYears !== undefined && m.relevantExperienceYears !== m.totalExperienceYears ? ` (${m.totalExperienceYears} yrs total)` : ''} • {m.currentCity}
                         </p>
@@ -1106,23 +1174,91 @@ export const RequirementDetail: React.FC = () => {
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                       Project-to-Requirement Evidence:
                     </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                      {m.skillMatches?.map((sm: any, idx: number) => (
-                        <div key={idx} className="rounded-lg bg-slate-50 p-2.5 border border-slate-200">
-                          <div className="flex justify-between items-center">
-                            <span className="font-bold text-slate-800">{sm.skillName}</span>
-                            <Badge variant={sm.ruleSatisfied ? 'success' : 'danger'}>
-                              {sm.ruleSatisfied ? 'Satisfied' : 'Not Satisfied'}
-                            </Badge>
+                    {!m.isRevealed ? (
+                      <p className="text-xs text-slate-500">
+                        Matched skills count: <span className="font-bold text-slate-800">{m.matchedSkillCount ?? 0}</span>. Reveal profile to view granular skill durations, alternate keywords, and project responsibilities.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                        {m.skillMatches?.map((sm: any, idx: number) => (
+                          <div key={idx} className="rounded-lg bg-slate-50 p-2.5 border border-slate-200 space-y-1">
+                            <div className="flex justify-between items-center gap-2">
+                              <span className="font-bold text-slate-800">{sm.skillName}</span>
+                              <Badge variant={sm.ruleSatisfied ? 'success' : 'danger'}>
+                                {sm.ruleSatisfied ? 'Satisfied' : 'Not Satisfied'}
+                              </Badge>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                              <span className="rounded bg-white border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">
+                                Exp: {formatYearsAndMonths(sm.candidateExperienceYears)}
+                              </span>
+                              {sm.candidateCategory && (
+                                <span className="rounded bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 font-semibold text-indigo-700">
+                                  {String(sm.candidateCategory).replace(/_/g, ' ')}
+                                </span>
+                              )}
+                              {sm.matchedAlternative && sm.matchedAlternative.toLowerCase() !== String(sm.skillName || '').toLowerCase() && (
+                                <span className="rounded bg-cyan-50 border border-cyan-200 px-1.5 py-0.5 font-semibold text-cyan-800">
+                                  Matched via: {sm.matchedAlternative}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-600">{sm.reason}</p>
+                            {Array.isArray(sm.demonstratedResponsibilities) && sm.demonstratedResponsibilities.length > 0 && (
+                              <ul className="list-disc pl-4 text-[10px] text-slate-500 space-y-0.5">
+                                {sm.demonstratedResponsibilities.slice(0, 2).map((resp: string, rIdx: number) => (
+                                  <li key={rIdx}>{resp}</li>
+                                ))}
+                              </ul>
+                            )}
                           </div>
-                          <p className="mt-1 text-[11px] text-slate-600">{sm.reason}</p>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
+
+            {matchesLoading && (
+              <p className="mt-4 text-center text-xs font-semibold text-indigo-600">
+                Loading category candidates...
+              </p>
+            )}
+            {matchesError && (
+              <p className="mt-4 text-center text-xs font-semibold text-rose-600">
+                {matchesError}
+              </p>
+            )}
+            {!matchesLoading && !matchesError && filteredMatches.length === 0 && (
+              <p className="mt-4 text-center text-xs text-slate-500">
+                No candidates found in this category matching your current filters.
+              </p>
+            )}
+
+            {matchTotalPages > 1 && (
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  disabled={matchPage <= 1 || matchesLoading}
+                  onClick={() => setMatchPage((p) => Math.max(1, p - 1))}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="font-semibold text-slate-600">
+                  Page {matchPage} of {matchTotalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={matchPage >= matchTotalPages || matchesLoading}
+                  onClick={() => setMatchPage((p) => Math.min(matchTotalPages, p + 1))}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
             );
           })()}
