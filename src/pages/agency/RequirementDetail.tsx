@@ -54,6 +54,7 @@ export const RequirementDetail: React.FC = () => {
   const [selectedCandidates, setSelectedCandidates] = useState<string[]>([]);
   const [revealing, setRevealing] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [showCriteriaDrawer, setShowCriteriaDrawer] = useState(false);
 
   // Application Pipeline & Recruiter Status Management
   const [applications, setApplications] = useState<any[]>([]);
@@ -348,6 +349,14 @@ export const RequirementDetail: React.FC = () => {
   const remainingAllowance = activePackage
     ? activePackage.profileAllowance - activePackage.profilesRevealedCount
     : 0;
+  const tier80 = distribution?.tier80Plus || 0;
+  const tier70 = distribution?.tier70To79 || 0;
+  const tier50 = distribution?.tier50To69 || 0;
+  const tierBelow = distribution?.tierBelow50 || 0;
+  const qualifyingCount = tier80 + tier70 + tier50;
+  const totalEvaluated = qualifyingCount + tierBelow;
+  const mandatorySkillCount = (skills || []).filter((sk: any) => (sk.matchRule || '').startsWith('mandatory')).length;
+  const preferredSkillCount = (skills || []).length - mandatorySkillCount;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -433,13 +442,17 @@ export const RequirementDetail: React.FC = () => {
                 <span className="font-bold text-indigo-900">Package Active: </span>
                 <span className="text-indigo-700 font-semibold">{remainingAllowance} reveals remaining</span>
               </div>
-            ) : (
+            ) : qualifyingCount > 0 ? (
               <button
                 onClick={() => setIsPackageModalOpen(true)}
                 className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
               >
                 <Layers className="h-4 w-4" /> Purchase Profile Package (₹999)
               </button>
+            ) : (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-600">
+                No qualifying 50%+ matches yet
+              </div>
             )}
 
             {requirement?.status === 'active' && (
@@ -454,49 +467,80 @@ export const RequirementDetail: React.FC = () => {
           </div>
         </div>
 
-        {/* Configured Matching Criteria & Alternate Keywords */}
+        {/* Concise Requirement Criteria Summary & Collapsible Details */}
         {skills && skills.length > 0 && (
           <div className="mt-4 pt-4 border-t border-slate-100">
-            <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-2">
-              Recruiter-Configured Skills & Finalized Alternate Keywords:
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((sk: any, i: number) => {
-                const isMandatory = (sk.matchRule || '').startsWith('mandatory');
-                return (
-                  <div
-                    key={i}
-                    className={`rounded-xl border p-2.5 text-xs ${
-                      isMandatory ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 font-bold text-slate-900">
-                      <span>{sk.skillName}</span>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
-                          isMandatory ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
-                        }`}
-                      >
-                        {isMandatory ? 'Mandatory' : 'Preferred'}
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-normal">Weight: {sk.weight}/10</span>
-                    </div>
-                    {sk.synonyms && sk.synonyms.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1.5">
-                        {sk.synonyms.map((syn: string, sIdx: number) => (
-                          <span
-                            key={sIdx}
-                            className="bg-white border border-slate-200 text-[10px] text-slate-600 px-1.5 py-0.5 rounded shadow-2xs font-medium"
-                          >
-                            {syn}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span className="font-bold text-slate-800">Requirement Summary:</span>
+                <span className="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 font-semibold text-amber-800">
+                  {mandatorySkillCount} Mandatory
+                </span>
+                <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 font-semibold text-slate-700">
+                  {preferredSkillCount} Preferred
+                </span>
+                <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-semibold text-emerald-800">
+                  {qualifyingCount} Qualifying (50%+)
+                </span>
+                <span className="text-slate-400">•</span>
+                <span className="font-medium text-slate-500">{totalEvaluated} Total Evaluated</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCriteriaDrawer((prev) => !prev)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+              >
+                {showCriteriaDrawer ? (
+                  <>
+                    Hide Criteria &amp; Auto-Expanded Aliases <ChevronUp className="h-3.5 w-3.5" />
+                  </>
+                ) : (
+                  <>
+                    View Criteria &amp; Auto-Expanded Aliases <ChevronDown className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
             </div>
+
+            {showCriteriaDrawer && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {skills.map((sk: any, i: number) => {
+                  const isMandatory = (sk.matchRule || '').startsWith('mandatory');
+                  return (
+                    <div
+                      key={i}
+                      className={`rounded-xl border p-2.5 text-xs ${
+                        isMandatory ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-bold text-slate-900">
+                        <span>{sk.skillName}</span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                            isMandatory ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {isMandatory ? 'Mandatory' : 'Preferred'}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-normal">Weight: {sk.weight}/10</span>
+                      </div>
+                      {sk.synonyms && sk.synonyms.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {sk.synonyms.map((syn: string, sIdx: number) => (
+                            <span
+                              key={sIdx}
+                              className="bg-white border border-slate-200 text-[10px] text-slate-600 px-1.5 py-0.5 rounded shadow-2xs font-medium"
+                            >
+                              {syn}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -512,7 +556,7 @@ export const RequirementDetail: React.FC = () => {
           }`}
         >
           <Sparkles className="h-4 w-4" />
-          AI Matched Talent ({matches.length})
+          Qualifying Matches ({qualifyingCount}) • {totalEvaluated} Evaluated
         </button>
         <button
           onClick={() => setActiveSection('applications')}
@@ -880,12 +924,12 @@ export const RequirementDetail: React.FC = () => {
             <button
               onClick={() => handleSelectTier('below_50')}
               className={`rounded-2xl p-5 border text-left transition ${
-                selectedTier === 'below_50' ? 'border-rose-500 bg-rose-50/60 ring-2 ring-rose-500' : 'border-slate-200 bg-white hover:border-slate-300'
+                selectedTier === 'below_50' ? 'border-slate-500 bg-slate-100 ring-2 ring-slate-400' : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-700">Below 50%</span>
-              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tierBelow50 || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">Mandatory check failed</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Below 50%</span>
+              <p className="text-2xl font-black text-slate-700 mt-2">{distribution?.tierBelow50 || 0}</p>
+              <p className="text-xs text-slate-500 mt-1">Low relevance or mandatory check failed</p>
             </button>
           </div>
 
