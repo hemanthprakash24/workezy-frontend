@@ -51,20 +51,10 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
         p.clientOrCompany?.toLowerCase().includes('lab')
     );
 
-  // Compute deterministic 0-100 Profile Evidence Score from real parsed fields
-  // For freshers with completed Academic/Lab projects, treat those labs as Internship/Lab project credit.
-  const effectiveActiveSkillsCount = isFresherLabOnly ? previousSkills.length : currentSkills.length;
-  const activeOrLabPts = effectiveActiveSkillsCount > 0 ? Math.min(25, effectiveActiveSkillsCount * 6) : 0;
-  const coverageRatio = totalSkills > 0 ? verifiedSkillsCount / totalSkills : 0;
-  const coveragePts = Math.round(coverageRatio * 30); // up to 30 pts for backing General Skills with Project/Lab proof
-  const projectPts = projects.length > 0 ? Math.min(15, projects.length * 5) : 0;
-  const summaryPts = candidate?.summary && candidate.summary.trim().length > 20 ? 10 : 0;
-  const educationPts = Array.isArray(candidate?.education) && candidate.education.length > 0 ? 10 : 0;
-  const confirmPts = candidate?.isProfileConfirmed ? 10 : 0;
-  const finalScore = Math.min(
-    100,
-    Math.max(0, activeOrLabPts + coveragePts + projectPts + summaryPts + educationPts + confirmPts)
-  );
+  const healthChecks = [candidate?.fullName, candidate?.email, candidate?.summary?.trim(),
+    candidate?.education?.length || projects.length || candidate?.resumeIntelligence?.entries?.length, totalSkills];
+  const finalScore = healthChecks.filter(Boolean).length * 20;
+  const evidenceScore = totalSkills ? Math.round(100 * (strongCount + partialCount / 2) / totalSkills) : null;
   const laggingPercent = Math.max(0, 100 - finalScore);
 
   const verifiedPct = totalSkills > 0 ? Math.round((verifiedSkillsCount / totalSkills) * 100) : 0;
@@ -80,40 +70,23 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
 
   // Missing info checks with exact point-gap explanations
   const missingItems: Array<{ label: string; gapPts?: number; detail: string; action: () => void; cta: string }> = [];
-  if (generalSkills.length > 0 && coveragePts < 30) {
-    const coverageGap = 30 - coveragePts;
-    missingItems.push({
-      label: `Back ${generalSkills.length} General Skill${generalSkills.length > 1 ? 's' : ''} with Project Proof`,
-      gapPts: coverageGap,
-      detail: `${generalSkills.slice(0, 3).map((s) => s.skillName).join(', ')} lack project/lab proof (${unverifiedPct}% of skills unverified).`,
-      action: onOpenAddSkill,
-      cta: 'Add Evidence',
-    });
+  if (!strongCount) {
+    missingItems.push({ label: 'Add skill evidence', detail: 'Describe work you performed in a job, course or personal project.',
+      action: onOpenAddSkill, cta: 'Add Evidence' });
   }
-  if (!isFresherLabOnly && currentSkills.length === 0) {
-    const activeGap = 25 - activeOrLabPts;
+  if (!candidate?.summary?.trim()) {
     missingItems.push({
-      label: 'Add Current Project Skills',
-      gapPts: activeGap,
-      detail: `Recruiters filter heavily on active current-project execution (-${activeGap}% gap).`,
-      action: onOpenAddSkill,
-      cta: '+ Add Skill',
-    });
-  }
-  if (summaryPts === 0) {
-    missingItems.push({
-      label: 'Complete Profile Summary & Notice Period',
-      gapPts: 10,
-      detail: 'Helps recruiters verify availability and role alignment (-10% gap).',
+      label: 'Complete Profile Summary',
+      gapPts: 20,
+      detail: 'Summarize your experience and goals.',
       action: onOpenEditProfile,
       cta: 'Edit Profile',
     });
   }
-  if (confirmPts === 0) {
+  if (!candidate?.isProfileConfirmed) {
     missingItems.push({
       label: 'Confirm Your Parsed Profile',
-      gapPts: 10,
-      detail: 'Mark your extracted skills and projects as verified (-10% gap).',
+      detail: 'Review and confirm the extracted details.',
       action: onConfirmProfile,
       cta: 'Confirm',
     });
@@ -134,7 +107,8 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               Know What Your Resume Shows Recruiters
             </h2>
             <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-              Workezzy scores your profile by how strongly your skills are backed by real current and past project responsibilities.
+              Resume health reflects completeness. Skill evidence score · {evidenceScore == null ? 'Not specified' : evidenceScore + '/100'}.
+              Job match requires a specific vacancy.
             </p>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-slate-200/80 text-[11px]">
@@ -151,7 +125,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
         </div>
 
         <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-emerald-600 p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col sm:flex-row items-center gap-5">
             {/* Semi-circle SVG Gauge */}
             <div className="relative w-32 h-20 shrink-0 flex items-end justify-center">
               <svg viewBox="0 0 128 72" className="w-full h-full overflow-visible">
@@ -174,7 +148,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               </svg>
               <div className="absolute bottom-0 text-center">
                 <div className="text-2xl font-extrabold leading-none">{finalScore}/100</div>
-                <div className="text-[10px] text-white/80 font-medium mt-0.5">Evidence Score</div>
+                <div className="text-[10px] text-white/80 font-medium mt-0.5">Resume Health</div>
               </div>
             </div>
 
@@ -188,7 +162,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               <p className="text-xs text-white/90 mt-1 max-w-xs">
                 {verifiedSkillsCount} of {totalSkills} skills backed by {isFresherLabOnly ? 'academic labs' : 'project experience'} for{' '}
                 <span className="font-bold">{candidate?.currentTitle || 'your target role'}</span>.
-                {laggingPercent > 0 && ` (${laggingPercent}% gap shown below)`}
+                {laggingPercent > 0 && ` (${laggingPercent}% incomplete)`}
               </p>
             </div>
           </div>
@@ -230,10 +204,10 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               {topVisualSkills.map((sk: any) => {
                 const pct =
                   sk.evidenceStrength === 'strong'
-                    ? 92
+                    ? 100
                     : sk.evidenceStrength === 'partial'
-                    ? 72
-                    : 40;
+                    ? 50
+                    : 0;
                 const barColor =
                   sk.category === 'current_project'
                     ? 'bg-emerald-500'
@@ -246,12 +220,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                     : sk.category === 'previous_project'
                     ? 'bg-indigo-100 text-indigo-800'
                     : 'bg-slate-200 text-slate-700';
-                const badgeText =
-                  sk.category === 'current_project'
-                    ? 'Strong'
-                    : sk.category === 'previous_project'
-                    ? (isFresherLabOnly ? 'Lab' : 'Verified')
-                    : 'Weak';
+                const badgeText = sk.evidenceStrength || 'Not specified';
 
                 return (
                   <div key={sk._id || sk.skillName}>
@@ -261,7 +230,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
                         <span className="text-[11px] text-slate-500">
-                          {sk.yearsExperience ? `${sk.yearsExperience}y` : `${pct}%`}
+                          {sk.yearsExperience ? `${sk.yearsExperience}y` : null}
                         </span>
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badgeStyle}`}>
                           {badgeText}
@@ -294,7 +263,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                 <span className="text-xs font-extrabold text-emerald-700 mb-1">{verifiedPct}%</span>
                 <div
                   className="w-12 rounded-t-lg bg-gradient-to-t from-emerald-600 to-cyan-500 transition-all duration-500"
-                  style={{ height: `${Math.max(12, verifiedPct)}%` }}
+                  style={{ height: `${verifiedPct}%` }}
                 />
                 <span className="mt-1.5 text-[10px] font-semibold text-slate-600 text-center">
                   Project Proof
@@ -304,7 +273,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                 <span className="text-xs font-extrabold text-slate-600 mb-1">{unverifiedPct}%</span>
                 <div
                   className="w-12 rounded-t-lg bg-slate-300 transition-all duration-500"
-                  style={{ height: `${Math.max(12, unverifiedPct)}%` }}
+                  style={{ height: `${unverifiedPct}%` }}
                 />
                 <span className="mt-1.5 text-[10px] font-semibold text-slate-500 text-center">
                   Needs Proof
@@ -320,7 +289,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-emerald-500 font-extrabold text-emerald-700">
                   {currentSkills.length}
                 </span>
-                <span className="font-semibold text-slate-800">Current Project Verified</span>
+                <span className="font-semibold text-slate-800">Current Project Evidence</span>
               </div>
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             </div>
@@ -331,7 +300,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
                   {previousSkills.length}
                 </span>
                 <span className="font-semibold text-slate-800">
-                  {isFresherLabOnly ? 'Internship / Lab Project Verified' : 'Previous Project Verified'}
+                  {isFresherLabOnly ? 'Internship / Lab Evidence' : 'Previous Project Evidence'}
                 </span>
               </div>
               <Award className="h-4 w-4 text-indigo-600" />
@@ -354,7 +323,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-slate-900">
-                Boost Your Match Score
+                Improve Your Profile
               </h3>
               {laggingPercent > 0 && (
                 <span className="rounded-full bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
@@ -366,7 +335,7 @@ export const CandidateResumeAnalytics: React.FC<CandidateResumeAnalyticsProps> =
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
                 <p className="font-bold">Profile Ready!</p>
                 <p className="mt-1">
-                  Your skills, project responsibilities, and profile summary are verified and ready for recruiter matching.
+                  Review your profile when your experience changes.
                 </p>
               </div>
             ) : (

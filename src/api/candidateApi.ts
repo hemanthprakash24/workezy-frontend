@@ -5,12 +5,16 @@ export const candidateApi = {
     const formData = new FormData();
     formData.append('resume', file);
     return api.post('/candidates/upload-resume', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { 'Content-Type': 'multipart/form-data', ...(globalThis.crypto?.randomUUID ? { 'Idempotency-Key': globalThis.crypto.randomUUID() } : {}) },
     });
   },
+  reviewEmployment: (asOf: string, line: number, employerIndex: number) =>
+    api.put('/candidates/review-employment', { asOf, line, employerIndex }),
   getProfile: () => api.get('/candidates/profile'),
+  reviewHistory: (body:Record<string,unknown>)=>api.put('/candidates/review-history',body),
   updateProfile: (data: any) => api.put('/candidates/profile', data),
-  confirmProfile: () => api.post('/candidates/confirm-profile'),
+  confirmProfile: (review?: {asOf: string; experienceYears: number; reviewed: boolean}) =>
+    api.post('/candidates/confirm-profile', review),
   updateConsent: (data: { consent?: any; preferences?: any }) =>
     api.put('/candidates/consent-preferences', data),
   getApplications: () => api.get('/candidates/applications'),

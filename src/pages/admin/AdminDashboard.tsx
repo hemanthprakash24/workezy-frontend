@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ResumeQualityPanel } from '../../components/ResumeQualityPanel';
 import { adminApi } from '../../api/adminApi';
 import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
@@ -416,6 +417,8 @@ export const AdminDashboard: React.FC = () => {
       {/* Tab 1: Executive Metrics */}
       {activeTab === 'metrics' && (
         <div className="space-y-6">
+          {metrics?.resumeMetrics === null && <p role="status">Resume quality history is temporarily unavailable.</p>}
+          {metrics?.resumeMetrics && <ResumeQualityPanel data={metrics.resumeMetrics} />}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Candidates</span>

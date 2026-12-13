@@ -69,7 +69,7 @@ export const CandidateDashboard: React.FC = () => {
   const [newSkillName, setNewSkillName] = useState('');
   const [newSkillCategory, setNewSkillCategory] = useState<'current_project' | 'previous_project' | 'general'>('current_project');
   const [newSkillEvidence, setNewSkillEvidence] = useState<'strong' | 'partial' | 'weak'>('strong');
-  const [newSkillYears, setNewSkillYears] = useState(2);
+  const [newSkillYears, setNewSkillYears] = useState(0);
   const [newSkillResp, setNewSkillResp] = useState('');
 
   // Add Project Modal State
@@ -78,7 +78,7 @@ export const CandidateDashboard: React.FC = () => {
   const [newProjCompany, setNewProjCompany] = useState('');
   const [newProjRole, setNewProjRole] = useState('');
   const [newProjIsCurrent, setNewProjIsCurrent] = useState(true);
-  const [newProjDuration, setNewProjDuration] = useState(12);
+  const [newProjDuration, setNewProjDuration] = useState(0);
   const [newProjDesc, setNewProjDesc] = useState('');
   const [newProjResp, setNewProjResp] = useState('');
   const [newProjTech, setNewProjTech] = useState('');
@@ -168,13 +168,27 @@ export const CandidateDashboard: React.FC = () => {
 
   const handleConfirmProfile = async () => {
     try {
-      const res = await candidateApi.confirmProfile();
+      const profile = profileData?.candidate;
+      const resume = profile?.resumeIntelligence;
+      if (resume?.review?.some((q:any)=>q.severity==='critical')) {
+        alert('Please answer the highlighted questions under Career journey before confirming.');
+        return;
+      }
+      if (resume?.review?.some((q:any)=>q.severity==='recommended') ?? resume?.issues?.length) {
+        const months = Math.round(profile.totalExperienceYears * 12);
+        const reported = resume.reportedYears ? ' Your resume reports ' + resume.reportedYears + ' years.' : '';
+        if (!window.confirm('Your profile lists ' + months + ' months of professional experience.' + reported +
+          '\n\nReview the flagged items in Career journey. Choose Cancel to edit your profile, or OK to confirm you reviewed the details and they are correct.')) return;
+      }
+      const res = await candidateApi.confirmProfile(resume ? {
+        asOf: resume.asOf, experienceYears: profile.totalExperienceYears, reviewed: true
+      } : undefined);
       if (res.data.success) {
         alert('Profile successfully confirmed and activated for intelligent matching!');
         loadProfile();
       }
     } catch (err: any) {
-      alert(`Error: ${err.message}`);
+      alert(err.response?.data?.message || err.message);
     }
   };
 
@@ -182,6 +196,7 @@ export const CandidateDashboard: React.FC = () => {
     e.preventDefault();
     try {
       const res = await candidateApi.updateProfile({
+        asOf:profileData?.candidate?.resumeIntelligence?.asOf,
         fullName: editFullName,
         email: editEmail,
         phone: editPhone,
@@ -245,7 +260,7 @@ export const CandidateDashboard: React.FC = () => {
 
   const handleAddProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newProjName || !newProjRole) return;
+    if (!newProjName) return;
     try {
       const res = await candidateApi.addProject({
         projectName: newProjName,
@@ -440,14 +455,19 @@ export const CandidateDashboard: React.FC = () => {
                   {/* Role, Experience, City & Notice Period */}
                   <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-slate-600">
                     <span className="font-semibold text-slate-800">
-                      {candidate?.currentTitle || 'Software Engineer'}
+                      {candidate?.currentTitle || 'Current role not specified'}
                     </span>
                     <span className="text-slate-300">•</span>
-                    <span>{candidate?.totalExperienceYears || 0} yrs experience</span>
+                    <span>{candidate?.resumeIntelligence
+                      ? !candidate.isProfileConfirmed && !candidate.totalExperienceYears &&
+                        (candidate.resumeIntelligence.reportedYears || candidate.resumeIntelligence.entries.some((e:any)=>e.employment && e.months==null))
+                        ? 'Experience needs confirmation'
+                        : Math.round(candidate.totalExperienceYears * 12) + ' months of professional experience'
+                      : candidate?.totalExperienceYears != null ? candidate.totalExperienceYears + ' yrs experience' : 'Experience not specified'}</span>
                     <span className="text-slate-300">•</span>
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      {candidate?.currentCity || 'India'}
+                      {candidate?.currentCity || 'Location not specified'}
                     </span>
                     {Array.isArray(candidate?.preferences?.targetLocations) &&
                       candidate.preferences.targetLocations.length > 0 && (
@@ -521,59 +541,79 @@ export const CandidateDashboard: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Companies Worked & Duration (Top Summary) */}
-                  {(() => {
-                    const companyMap = new Map<string, { name: string; months: number; isCurrent: boolean }>();
-                    for (const p of projects || []) {
-                      const cname = String(p.clientOrCompany || '').trim();
-                      if (
-                        !cname ||
-                        /^(enterprise\s+client|engineering\s+project|academic\s*\/\s*hands-on\s*lab|personal\s*\/\s*independent\s*project)$/i.test(
-                          cname
-                        ) ||
-                        /^[a-z]/.test(cname)
-                      ) {
-                        continue;
-                      }
-                      const key = cname.toLowerCase();
-                      const prev = companyMap.get(key);
-                      const m = Number(p.durationMonths || 0);
-                      if (prev) {
-                        prev.months = Math.max(prev.months, m);
-                        prev.isCurrent = prev.isCurrent || Boolean(p.isCurrent);
-                      } else {
-                        companyMap.set(key, { name: cname, months: m, isCurrent: Boolean(p.isCurrent) });
-                      }
-                    }
-                    const workedCompanies = Array.from(companyMap.values());
-                    if (workedCompanies.length === 0) return null;
-                    return (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        {workedCompanies.map((c, idx) => {
-                          const durText =
-                            c.months >= 12
-                              ? `${Math.floor(c.months / 12)} yr${Math.floor(c.months / 12) > 1 ? 's' : ''}${c.months % 12 > 0 ? ` ${c.months % 12} mos` : ''}`
-                              : c.months > 0
-                              ? `${c.months} mos`
-                              : '';
-                          return (
-                            <span
-                              key={idx}
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
-                                c.isCurrent
-                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                  : 'bg-slate-50 text-slate-700 border-slate-200'
-                              }`}
-                            >
-                              <Briefcase className="h-3.5 w-3.5 shrink-0" />
-                              <span>{c.name}</span>
-                              {durText && <span className="font-bold">({durText})</span>}
+                  {candidate?.resumeIntelligence && (
+                    <section className="mt-4 space-y-2 text-sm text-slate-700">
+                      <h3 className="font-bold text-slate-900">Career journey</h3>
+                      <p>Target role or objective · {candidate.resumeIntelligence.target || 'Not specified'}</p>
+                      {candidate.resumeIntelligence.reportedYears && <p>Reported experience · {candidate.resumeIntelligence.reportedYears} years</p>}
+                      {candidate.resumeIntelligence.entries.map((item: any) => (
+                        <details key={item.source[0].line} className="rounded-lg border border-slate-200 bg-white p-3">
+                          <summary className="cursor-pointer break-words">
+                            <strong>{item.name}</strong> · {item.role || 'Role not specified'} · {item.type}
+                            <span className="block text-xs text-slate-600">
+                              {item.start || 'Start not specified'} – {item.current ? 'Present' : item.end || 'End not specified'}
+                              {' · '}{item.months == null ? 'Duration needs confirmation' : item.months + ' months'}
                             </span>
-                          );
-                        })}
-                      </div>
-                    );
-                  })()}
+                          </summary>
+                          {item.assignmentOrigin === 'candidate-confirmed' && <p className="text-xs text-emerald-700">Employer and role confirmed by you</p>}
+                          {item.employment && !item.company && item.name.split(/\s+[-–—]\s+/).length === 2 && (
+                            <fieldset className="my-2 flex flex-wrap gap-2">
+                              <legend className="text-xs font-semibold">Which is the employer? The other phrase will be saved as your role.</legend>
+                              {item.name.split(/\s+[-–—]\s+/).map((name:string, index:number) => (
+                                <button type="button" key={index} className="rounded-lg border border-indigo-300 px-3 py-2 text-xs text-indigo-800"
+                                  onClick={async () => {
+                                    try {
+                                      await candidateApi.reviewEmployment(candidate.resumeIntelligence.asOf, item.source[0].line, index);
+                                      await loadProfile();
+                                    } catch {
+                                      alert('Could not save this choice. Refresh and review the entry again.');
+                                    }
+                                  }}>{name}</button>
+                              ))}
+                            </fieldset>
+                          )}
+                          {item.source.map((s:any) => <p className="mt-1 break-words text-xs" key={s.line}>Line {s.line} · {s.text}</p>)}
+                        </details>
+                      ))}
+                      {!!candidate.resumeIntelligence.achievements.length && <p>Achievements · {candidate.resumeIntelligence.achievements.join(' · ')}</p>}
+                      {candidate.resumeIntelligence.candidateExperience && <p>You confirmed {candidate.resumeIntelligence.candidateExperience.months} months. The document calculation was {candidate.resumeIntelligence.professionalMonths} months.</p>}
+                      {candidate.resumeIntelligence.review?.map((q:any,index:number)=>
+                        <section key={index} className={q.severity==='critical'?'rounded bg-rose-50 p-3 text-rose-900':'rounded bg-slate-50 p-3'}>
+                          <strong>{q.severity==='critical'?'Answer required':q.severity==='recommended'?'Please check':'For your information'}</strong>
+                          <p>{q.question}</p>
+                          {q.source && <blockquote className="break-words text-xs">{q.source}</blockquote>}
+                        </section>)}
+                      {candidate.resumeIntelligence.entries.filter((e:any)=>e.employment).map((e:any)=>
+                        <details key={e.source[0].line} className="rounded border p-2">
+                          <summary>Edit {e.role || 'position'} at {e.company || 'unknown employer'} {e.dateOrigin && '· Dates supplied by you'}</summary>
+                          <form className="grid gap-2" onSubmit={async ev=>{
+                            ev.preventDefault();
+                            const fields=Object.fromEntries(new FormData(ev.currentTarget));
+                            if(fields.current)fields.end='present';
+                            try{
+                              await candidateApi.reviewHistory({...fields,asOf:candidate.resumeIntelligence.asOf,line:e.source[0].line});
+                              await loadProfile();
+                            }catch(err:any){alert(err.response?.data?.message||'Please refresh and try again.')}
+                          }}>
+                            <label>Employer <input name="company" defaultValue={e.company}/></label>
+                            <label>Job title <input name="role" defaultValue={e.role}/></label>
+                            <label>Start month <input type="month" name="start"/></label>
+                            <label>Last month <input type="month" name="end"/></label>
+                            <label><input type="checkbox" name="current"/> I still work here</label>
+                            <button className="rounded bg-indigo-700 p-2 text-white">Save my corrections</button>
+                          </form>
+                        </details>)}
+                      <form className="flex flex-wrap gap-2" onSubmit={async ev=>{
+                        ev.preventDefault();
+                        const months=Number(new FormData(ev.currentTarget).get('months'));
+                        try{await candidateApi.reviewHistory({months,asOf:candidate.resumeIntelligence.asOf});await loadProfile()}
+                        catch(err:any){alert(err.response?.data?.message||'Please refresh and try again.')}
+                      }}>
+                        <label>Total professional months <input key={candidate.resumeIntelligence.asOf} type="number" name="months" required min="0" max="1200" defaultValue={Math.round(candidate.totalExperienceYears*12)}/></label>
+                        <button className="rounded border p-2">Confirm my total</button>
+                      </form>
+                    </section>
+                  )}
 
                   {/* Education & Career Track Pills */}
                   {((Array.isArray(candidate?.education) && candidate.education.length > 0) ||
@@ -801,7 +841,7 @@ export const CandidateDashboard: React.FC = () => {
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Category 1: Current Project Skills
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Skills actually demonstrated in active current projects with verified responsibility evidence.
+                  Skills actually demonstrated in active current projects with supporting responsibilities.
                 </p>
               </div>
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
@@ -833,7 +873,7 @@ export const CandidateDashboard: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience} yrs verified experience</p>
+                    <p className="mt-1 text-xs text-slate-500">{sk.yearsExperience ? sk.yearsExperience + ' yrs experience' : 'Duration not specified'}</p>
                     {sk.responsibilityEvidence?.length > 0 && (
                       <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-emerald-100">
                         <span className="font-semibold text-emerald-700">Responsibility evidence:</span> "{sk.responsibilityEvidence[0]}"
@@ -897,7 +937,7 @@ export const CandidateDashboard: React.FC = () => {
                       </div>
                     </div>
                     <p className="mt-1 text-xs text-slate-500">
-                      {sk.yearsExperience === 0 && isFresherLabOnly ? 'Academic / Lab Project (0 yrs work exp)' : `${sk.yearsExperience} yrs experience`}
+                      {sk.yearsExperience === 0 ? 'Duration not specified' : `${sk.yearsExperience} yrs experience`}
                     </p>
                     {sk.responsibilityEvidence?.length > 0 && (
                       <div className="mt-2.5 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-indigo-100">
@@ -963,7 +1003,7 @@ export const CandidateDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Your verified project deliverables and responsibilities powering Workezzy intelligence.
+              Your project deliverables and responsibilities powering Workezzy intelligence.
             </p>
             <button
               onClick={() => setIsAddProjectModalOpen(true)}
@@ -984,7 +1024,7 @@ export const CandidateDashboard: React.FC = () => {
                 .toLowerCase();
 
             for (const proj of projects || []) {
-              const rawComp = proj.clientOrCompany || 'Enterprise Client';
+              const rawComp = proj.clientOrCompany || 'Company not specified';
               const norm = normalizeComp(rawComp);
               const existing = companyGroups.find((g) => normalizeComp(g.companyName) === norm);
               if (existing) {
@@ -1016,14 +1056,14 @@ export const CandidateDashboard: React.FC = () => {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h4 className="text-base font-bold text-slate-900">
-                      {proj.clientOrCompany || 'Enterprise Client'}
+                      {proj.clientOrCompany || 'Company not specified'}
                     </h4>
                     {proj.clientOrCompany?.toLowerCase().includes('academic') || proj.clientOrCompany?.toLowerCase().includes('lab') ? (
                       <Badge variant="info">Internship / Lab Project</Badge>
                     ) : proj.isCurrent ? (
-                      <Badge variant="success">Current Role</Badge>
+                      <Badge variant="success">Current project</Badge>
                     ) : (
-                      <Badge variant="neutral">Previous Role</Badge>
+                      <Badge variant="neutral">{proj.endDate ? 'Completed' : 'Status not specified'}</Badge>
                     )}
                   </div>
                   <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1036,7 +1076,7 @@ export const CandidateDashboard: React.FC = () => {
                           {' – '}
                           {proj.endDate
                             ? new Date(proj.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-                            : proj.isCurrent ? 'Present' : 'Completed'}
+                            : proj.isCurrent ? 'Present' : 'Not specified'}
                         </span>
                       </>
                     )}
@@ -1463,7 +1503,7 @@ export const CandidateDashboard: React.FC = () => {
                 min="0.5"
                 step="0.1"
                 value={newSkillYears}
-                onChange={(e) => setNewSkillYears(parseFloat(e.target.value) || 1)}
+                onChange={(e) => setNewSkillYears(parseFloat(e.target.value) || 0)}
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
@@ -1518,14 +1558,13 @@ export const CandidateDashboard: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Your Role:</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Your Role (optional)</label>
               <input
                 type="text"
                 value={newProjRole}
                 onChange={(e) => setNewProjRole(e.target.value)}
                 placeholder="e.g. Senior Java Developer"
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
-                required
               />
             </div>
           </div>
@@ -1545,9 +1584,9 @@ export const CandidateDashboard: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 mb-1">Duration (Months):</label>
               <input
                 type="number"
-                min="1"
+                min="0"
                 value={newProjDuration}
-                onChange={(e) => setNewProjDuration(parseInt(e.target.value) || 12)}
+                onChange={(e) => setNewProjDuration(parseInt(e.target.value) || 0)}
                 className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               />
             </div>
