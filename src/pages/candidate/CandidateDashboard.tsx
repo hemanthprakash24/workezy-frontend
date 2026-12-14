@@ -56,7 +56,7 @@ export const CandidateDashboard: React.FC = () => {
   const [profileData, setProfileData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'profile' | 'career' | 'skills' | 'projects' | 'insights' | 'applications' | 'consent'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'profile' | 'career' | 'skills' | 'projects' | 'insights' | 'applications' | 'job_assist' | 'consent'>('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [skillSearch, setSkillSearch] = useState('');
   const [skillCategoryFilter, setSkillCategoryFilter] = useState<'all' | 'current_project' | 'previous_project' | 'general'>('all');
@@ -392,7 +392,7 @@ export const CandidateDashboard: React.FC = () => {
   const { candidate, projects, skills, subscription } = profileData || {};
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-[95%] max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
       {!isAuthenticated && (
         <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 shadow-sm">
           <div className="flex items-center gap-2.5">
