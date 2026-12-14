@@ -27,6 +27,8 @@ import {
   ToggleLeft,
   ToggleRight,
   AlertCircle,
+  Target,
+  Send,
 } from 'lucide-react';
 import { Badge } from '../Badge';
 import { CandidateInsightsPanel } from './CandidateInsightsPanel';
@@ -120,6 +122,17 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
   const [expandedEvidenceId, setExpandedEvidenceId] = useState<string | null>(null);
   const [showFullSummary, setShowFullSummary] = useState(false);
 
+  // Skill Duration Editor State
+  const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
+  const [skillYears, setSkillYears] = useState<number>(0);
+  const [skillMonths, setSkillMonths] = useState<number>(0);
+
+  // Project Edit / Employer Association State
+  const [editingProjId, setEditingProjId] = useState<string | null>(null);
+  const [projEditCompany, setProjEditCompany] = useState<string>('');
+  const [projEditRole, setProjEditRole] = useState<string>('');
+  const [projEditStatus, setProjEditStatus] = useState<'current' | 'completed' | 'recorded'>('recorded');
+
   const totalMonthsInit = Math.max(0, Math.round((candidate?.totalExperienceYears || 0) * 12));
   const [confirmYears, setConfirmYears] = useState<number>(Math.floor(totalMonthsInit / 12));
   const [confirmMonths, setConfirmMonths] = useState<number>(totalMonthsInit % 12);
@@ -132,7 +145,6 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
       .map((w: string) => w[0].toUpperCase())
       .join('') || 'C';
 
-  // P0 Fix: Derive category counts directly from allSkills (with fallback to backend keys) so counts always reconcile
   const allSkills: any[] = Array.isArray(skills?.all)
     ? skills.all
     : Array.isArray(skills)
@@ -184,16 +196,18 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const formatSingleDate = (d?: string) => {
+    if (!d) return '';
+    const dt = new Date(d);
+    if (isNaN(dt.getTime())) return d;
+    return dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  };
+
   const formatPeriod = (start?: string, end?: string, isCurrent?: boolean) => {
-    if (!start && !end) return 'Dates not specified';
-    const fmt = (d: string) => {
-      const dt = new Date(d);
-      if (isNaN(dt.getTime())) return d;
-      return dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-    };
-    const s = start ? fmt(start) : '';
-    const e = isCurrent ? 'Present' : end ? fmt(end) : '';
-    return s && e ? `${s} – ${e}` : s || e;
+    if (!start && !end) return '';
+    const s = formatSingleDate(start);
+    const e = isCurrent ? 'Present' : formatSingleDate(end);
+    return s && e ? `${s} – ${e}` : s ? `Recorded: ${s}` : e;
   };
 
   const formatDurationLabel = (months?: number) => {
@@ -213,7 +227,34 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     return matchesCat && matchesSearch;
   });
 
-  const lastEmployer = employmentEntries[0]?.company || '';
+  const lastEmployment = employmentEntries[0];
+  const lastEmployer = lastEmployment?.company || '';
+  const lastEmpStatus = lastEmployment?.current ? 'Current' : 'Previous';
+
+  const handleSaveSkillDuration = async (skillId: string) => {
+    try {
+      await candidateApi.updateSkill(skillId, { years: skillYears, months: skillMonths });
+      setEditingSkillId(null);
+      await onReloadProfile();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to update skill duration.');
+    }
+  };
+
+  const handleSaveProjectEdit = async (projId: string) => {
+    try {
+      await candidateApi.updateProject(projId, {
+        clientOrCompany: projEditCompany || undefined,
+        role: projEditRole || undefined,
+        isCurrent: projEditStatus === 'current',
+        endDate: projEditStatus === 'completed' ? new Date().toISOString() : undefined,
+      });
+      setEditingProjId(null);
+      await onReloadProfile();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to update project.');
+    }
+  };
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -232,11 +273,11 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
         </button>
       </div>
 
-      {/* Left Sidebar Navigation (224px on desktop) */}
+      {/* Left Sidebar Navigation */}
       <aside
         className={`${
           mobileNavOpen ? 'block' : 'hidden'
-        } lg:block w-full lg:w-56 shrink-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-6`}
+        } lg:block w-full lg:w-60 shrink-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm lg:sticky lg:top-6`}
       >
         <nav aria-label="Candidate navigation" className="space-y-1">
           {navItems.map((item) => {
@@ -249,7 +290,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                   isActive
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -258,7 +299,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 </span>
                 {typeof item.badge === 'number' && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                       isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -271,11 +312,10 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
         </nav>
       </aside>
 
-      {/* Main Content Area — Full Width for Detailed Tabs, Overview+Insights for Overview */}
+      {/* Main Content Area */}
       <div className="flex-1 min-w-0 w-full space-y-6">
         {activeTab === 'overview' && (
           <>
-            {/* Deep-Navy Profile Header (Overview only) */}
             <section className="rounded-2xl bg-slate-900 text-white p-6 sm:p-7 shadow-md">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="flex items-start gap-4 min-w-0">
@@ -299,22 +339,27 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                     </div>
                     <p className="text-base text-slate-200 font-medium mt-1">
                       {candidate?.currentTitle || 'Professional Profile'}
-                      {lastEmployer ? ` • ${lastEmployer}` : ''}
                       {roleSpecializationLabel ? ` • ${roleSpecializationLabel}` : ''}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-300">
+                    {lastEmployer && (
+                      <p className="text-sm text-slate-300 mt-0.5">
+                        {lastEmpStatus} Employment: {lastEmployment?.role ? `${lastEmployment.role} at ` : ''}
+                        {lastEmployer}
+                      </p>
+                    )}
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-300">
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                        <MapPin className="h-4 w-4 text-emerald-400" />
                         {candidate?.currentCity || 'Location not specified'}
                       </span>
                       <span className="inline-flex items-center gap-1 font-semibold text-white">
-                        <Briefcase className="h-3.5 w-3.5 text-emerald-400" />
+                        <Briefcase className="h-4 w-4 text-emerald-400" />
                         {naturalExperience}
                       </span>
                       {candidate?.preferences?.noticePeriodDays !== undefined &&
                         candidate?.preferences?.noticePeriodDays !== null && (
                           <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold">
-                            <Clock className="h-3.5 w-3.5" />
+                            <Clock className="h-4 w-4" />
                             {candidate.preferences.noticePeriodDays === 0
                               ? 'Available immediately'
                               : `Notice: ${candidate.preferences.noticePeriodDays} days`}
@@ -328,11 +373,11 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                   <button
                     type="button"
                     onClick={onOpenEditProfile}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-950 hover:bg-emerald-400 transition shadow-sm"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition shadow-sm"
                   >
                     <Edit3 className="h-4 w-4" /> Edit Profile
                   </button>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-700 transition">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 transition">
                     <Upload className="h-4 w-4 text-emerald-400" />
                     {uploading ? 'Parsing...' : 'Update Resume'}
                     <input type="file" accept=".pdf,.docx,.doc" onChange={onFileUpload} className="hidden" />
@@ -341,7 +386,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                     <button
                       type="button"
                       onClick={() => setActiveTab('insights')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
                     >
                       <CheckCircle className="h-4 w-4" /> Review Profile
                     </button>
@@ -375,8 +420,8 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 <div className="flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Let&apos;s complete your profile</p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-base font-bold text-slate-900">Let&apos;s complete your profile</p>
+                    <p className="text-sm text-slate-600">
                       {reviewItems.length > 0
                         ? `${reviewItems.length} detail(s) need your confirmation before recruiter matching.`
                         : 'Review your extracted profile and confirm to activate recruiter matching.'}
@@ -387,12 +432,11 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
               </button>
             )}
 
-            {/* Overview 2-Column Content + Right Insights Panel */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
               <div className="xl:col-span-2 space-y-6">
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-900 mb-2">About me</h2>
-                  <p className={`text-sm leading-relaxed text-slate-600 ${!showFullSummary && summaryText.length > 260 ? 'line-clamp-3' : ''}`}>
+                  <h2 className="text-xl font-bold text-slate-900 mb-2">About me</h2>
+                  <p className={`text-sm sm:text-base leading-relaxed text-slate-600 ${!showFullSummary && summaryText.length > 260 ? 'line-clamp-3' : ''}`}>
                     {summaryText}
                   </p>
                   {summaryText.length > 260 && (
@@ -409,7 +453,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                       {allSkills.slice(0, 10).map((s: any) => (
                         <span
                           key={s._id}
-                          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700"
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs sm:text-sm font-semibold text-slate-700"
                         >
                           {s.skillName}
                         </span>
@@ -420,11 +464,11 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-bold text-slate-900">Career Journey</h2>
+                    <h2 className="text-xl font-bold text-slate-900">Career Journey</h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('career')}
-                      className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                      className="text-sm font-bold text-emerald-700 hover:text-emerald-800"
                     >
                       View full timeline →
                     </button>
@@ -436,10 +480,10 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                       {employmentEntries.map((e: any, idx: number) => (
                         <div key={idx} className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
                           <div>
-                            <p className="text-sm font-bold text-slate-900">{e.role || 'Role'}</p>
-                            <p className="text-xs text-slate-600 mt-0.5">{e.company || e.name}</p>
+                            <p className="text-base font-bold text-slate-900">{e.role || 'Role'}</p>
+                            <p className="text-sm text-slate-600 mt-0.5">{e.company || e.name}</p>
                           </div>
-                          <span className="text-xs font-semibold text-slate-500 shrink-0">
+                          <span className="text-sm font-semibold text-slate-500 shrink-0">
                             {e.months ? formatDurationLabel(e.months) : ''}
                           </span>
                         </div>
@@ -449,18 +493,18 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-900 mb-4">Education &amp; Certifications</h2>
+                  <h2 className="text-xl font-bold text-slate-900 mb-4">Education &amp; Certifications</h2>
                   <div className="space-y-3">
                     {Array.isArray(candidate?.education) &&
                       candidate.education.map((edu: any, idx: number) => (
-                        <div key={idx} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                        <div key={idx} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
                           <GraduationCap className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-sm font-bold text-slate-900">
+                            <p className="text-base font-bold text-slate-900">
                               {edu.degree}
                               {edu.fieldOfStudy ? ` — ${edu.fieldOfStudy}` : ''}
                             </p>
-                            <p className="text-xs text-slate-600">
+                            <p className="text-sm text-slate-600">
                               {edu.institution || 'Institution not specified'}
                               {edu.graduationYear ? ` • ${edu.graduationYear}` : ''}
                             </p>
@@ -472,9 +516,9 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                         {candidate.certifications.map((cert: string, i: number) => (
                           <span
                             key={i}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-indigo-800"
                           >
-                            <Award className="h-3.5 w-3.5" /> {cert}
+                            <Award className="h-4 w-4" /> {cert}
                           </span>
                         ))}
                       </div>
@@ -497,7 +541,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
           </>
         )}
 
-        {/* MY PROFILE TAB (Full Main Width) */}
+        {/* MY PROFILE TAB */}
         {activeTab === 'profile' && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
@@ -550,7 +594,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 </p>
               </div>
               <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
-                <p className="text-xs font-semibold text-slate-500">Compensation (Private)</p>
+                <p className="text-xs font-semibold text-slate-500">Compensation (Private — Your Saved Preferences)</p>
                 <p className="font-semibold text-slate-900 mt-1">
                   Current: {candidate?.preferences?.currentSalaryLPA != null ? `₹${candidate.preferences.currentSalaryLPA} LPA` : 'Not set'} • Expected:{' '}
                   {candidate?.preferences?.expectedSalaryLPA != null ? `₹${candidate.preferences.expectedSalaryLPA} LPA` : 'Not set'}
@@ -560,12 +604,12 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
           </div>
         )}
 
-        {/* CAREER JOURNEY TAB (Full Main Width) */}
+        {/* CAREER JOURNEY TAB */}
         {activeTab === 'career' && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
               <h1 className="text-2xl font-extrabold text-slate-900 mb-1">Career Journey</h1>
-              <p className="text-sm text-slate-500 mb-6">Verified employment history, roles, and reconstructed responsibilities.</p>
+              <p className="text-sm text-slate-500 mb-6">Resume-extracted employment history, roles, and reconstructed responsibilities.</p>
 
               {employmentEntries.length === 0 ? (
                 <p className="text-sm text-slate-500">No employment entries extracted yet. Check Projects for academic or independent work.</p>
@@ -581,7 +625,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                             <p className="text-sm font-semibold text-emerald-700">{e.role || 'Role not specified'}</p>
                           </div>
                           <div className="text-right">
-                            <Badge variant={e.current ? 'success' : 'neutral'}>{e.current ? 'Current' : 'Completed'}</Badge>
+                            <Badge variant={e.current ? 'success' : 'neutral'}>{e.current ? 'Current Employment' : 'Previous Employment'}</Badge>
                             <p className="text-xs text-slate-500 mt-1">
                               {e.start || 'Start'} – {e.current ? 'Present' : e.end || 'End'}
                               {e.months ? ` • ${formatDurationLabel(e.months)}` : ''}
@@ -589,7 +633,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                           </div>
                         </div>
                         {cleanBullets.length > 0 && (
-                          <ul className="mt-4 space-y-2 text-sm text-slate-700 list-disc pl-5 leading-relaxed">
+                          <ul className="mt-4 space-y-2 text-sm sm:text-base text-slate-700 list-disc pl-5 leading-relaxed">
                             {cleanBullets.map((b: string, bIdx: number) => (
                               <li key={bIdx}>{b}</li>
                             ))}
@@ -625,18 +669,28 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                   {candidate.certifications.map((cert: string, i: number) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-indigo-800"
                     >
-                      <Award className="h-3.5 w-3.5" /> {cert}
+                      <Award className="h-4 w-4" /> {cert}
                     </span>
                   ))}
+                </div>
+              )}
+              {Array.isArray(candidate?.resumeIntelligence?.achievements) && candidate.resumeIntelligence.achievements.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-slate-100">
+                  <h3 className="text-base font-bold text-slate-900 mb-2">Professional Achievements</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
+                    {candidate.resumeIntelligence.achievements.map((ach: string, idx: number) => (
+                      <li key={idx}>{ach}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
           </div>
         )}
 
-        {/* SKILL INTELLIGENCE TAB (Full Main Width) */}
+        {/* SKILL INTELLIGENCE TAB */}
         {activeTab === 'skills' && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
@@ -699,19 +753,21 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredSkills.map((sk: any) => {
                   const isExpanded = expandedEvidenceId === sk._id;
+                  const isEditingDur = editingSkillId === sk._id;
                   const firstEvidence = Array.isArray(sk.responsibilityEvidence) ? sk.responsibilityEvidence[0] : '';
+                  const skMonths = Math.round((sk.yearsExperience || 0) * 12);
                   return (
                     <div key={sk._id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <h3 className="text-base font-bold text-slate-900">{sk.skillName}</h3>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                             {sk.category === 'current_project'
                               ? 'Current Project'
                               : sk.category === 'previous_project'
-                              ? 'Employment / Previous Project'
+                              ? 'Employment / Project'
                               : 'General Skill'}{' '}
-                            • {sk.yearsExperience > 0 ? `${sk.yearsExperience} yrs` : 'Duration not specified'}
+                            • {skMonths > 0 ? `${formatDurationLabel(skMonths)}${sk.candidateConfirmed ? ' (Confirmed)' : ''}` : 'Duration not specified'}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -736,21 +792,75 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                           </button>
                         </div>
                       </div>
-                      {firstEvidence && (
-                        <div className="mt-3">
+
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        {firstEvidence && (
                           <button
                             type="button"
                             onClick={() => setExpandedEvidenceId(isExpanded ? null : sk._id)}
                             className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                           >
-                            {isExpanded ? 'Hide supporting evidence' : 'View supporting evidence'}
+                            {isExpanded ? 'Hide evidence' : 'View supporting evidence'}
                           </button>
-                          {isExpanded && (
-                            <p className="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 border border-slate-100 leading-relaxed">
-                              {firstEvidence}
-                            </p>
-                          )}
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isEditingDur) {
+                              setEditingSkillId(null);
+                            } else {
+                              setEditingSkillId(sk._id);
+                              setSkillYears(Math.floor(skMonths / 12));
+                              setSkillMonths(skMonths % 12);
+                            }
+                          }}
+                          className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                        >
+                          {isEditingDur ? 'Cancel' : 'Set Duration'}
+                        </button>
+                      </div>
+
+                      {isEditingDur && (
+                        <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-end gap-2">
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-600">Yrs</label>
+                            <input
+                              type="number"
+                              min="0"
+                              max="40"
+                              value={skillYears}
+                              onChange={(e) => setSkillYears(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                              className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-600">Mos</label>
+                            <select
+                              value={skillMonths}
+                              onChange={(e) => setSkillMonths(Number(e.target.value))}
+                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                            >
+                              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => (
+                                <option key={m} value={m}>
+                                  {m}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSaveSkillDuration(sk._id)}
+                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                          >
+                            Save
+                          </button>
                         </div>
+                      )}
+
+                      {isExpanded && firstEvidence && (
+                        <p className="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 border border-slate-100 leading-relaxed">
+                          {firstEvidence}
+                        </p>
                       )}
                     </div>
                   );
@@ -760,13 +870,13 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
           </div>
         )}
 
-        {/* PROJECTS TAB (Full Main Width) */}
+        {/* PROJECTS TAB */}
         {activeTab === 'projects' && (
           <div className="space-y-5">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-2xl font-extrabold text-slate-900">Projects &amp; Deliverables</h1>
-                <p className="text-sm text-slate-500">Project titles, technologies, and reconstructed deliverables (separate from employment timeline).</p>
+                <p className="text-sm text-slate-500">Project titles, recorded dates, technologies, and employer associations.</p>
               </div>
               <button
                 type="button"
@@ -782,45 +892,114 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 No projects extracted yet.
               </div>
             ) : (
-              projects.map((proj: any) => (
-                <div key={proj._id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-lg font-bold text-slate-900">{proj.projectName}</h2>
-                      <p className="text-sm text-slate-600 mt-1">
-                        {proj.clientOrCompany || 'Employer association pending'}
-                        {proj.role ? ` • ${proj.role}` : ''}
-                        {(proj.startDate || proj.endDate) ? ` • ${formatPeriod(proj.startDate, proj.endDate, proj.isCurrent)}` : ''}
-                        {proj.durationMonths > 0 ? ` (${formatDurationLabel(proj.durationMonths)})` : ''}
-                      </p>
+              projects.map((proj: any) => {
+                const isEditing = editingProjId === proj._id;
+                const periodLabel = formatPeriod(proj.startDate, proj.endDate, proj.isCurrent);
+                return (
+                  <div key={proj._id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">{proj.projectName}</h2>
+                        <p className="text-sm text-slate-600 mt-1">
+                          {proj.clientOrCompany || 'Employer association pending'}
+                          {proj.role ? ` • ${proj.role}` : ''}
+                          {periodLabel ? ` • ${periodLabel}` : ''}
+                          {proj.durationMonths > 0 ? ` (${formatDurationLabel(proj.durationMonths)})` : ''}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={proj.isCurrent ? 'success' : 'neutral'}>
+                          {proj.isCurrent ? 'Current' : proj.endDate ? 'Completed' : proj.startDate ? formatSingleDate(proj.startDate) : 'Date unconfirmed'}
+                        </Badge>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isEditing) {
+                              setEditingProjId(null);
+                            } else {
+                              setEditingProjId(proj._id);
+                              setProjEditCompany(proj.clientOrCompany || lastEmployer || '');
+                              setProjEditRole(proj.role || lastEmployment?.role || '');
+                              setProjEditStatus(proj.isCurrent ? 'current' : proj.endDate ? 'completed' : 'recorded');
+                            }
+                          }}
+                          className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                        >
+                          {isEditing ? 'Cancel' : 'Edit / Associate'}
+                        </button>
+                      </div>
                     </div>
-                    <Badge variant={proj.isCurrent ? 'success' : 'neutral'}>
-                      {proj.isCurrent ? 'Current' : proj.endDate ? 'Completed' : 'Date recorded'}
-                    </Badge>
+
+                    {isEditing && (
+                      <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Employer / Classification</label>
+                          <input
+                            type="text"
+                            value={projEditCompany}
+                            onChange={(e) => setProjEditCompany(e.target.value)}
+                            placeholder="Employer name or Personal / Academic"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Project Role</label>
+                          <input
+                            type="text"
+                            value={projEditRole}
+                            onChange={(e) => setProjEditRole(e.target.value)}
+                            placeholder="e.g. Backend Developer"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                          />
+                        </div>
+                        <div className="flex items-end gap-2">
+                          <div className="flex-1">
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                            <select
+                              value={projEditStatus}
+                              onChange={(e) => setProjEditStatus(e.target.value as any)}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                            >
+                              <option value="recorded">Date Recorded</option>
+                              <option value="completed">Completed</option>
+                              <option value="current">Current Project</option>
+                            </select>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSaveProjectEdit(proj._id)}
+                            className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-bold text-white hover:bg-emerald-700"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {Array.isArray(proj.responsibilities) && proj.responsibilities.length > 0 && (
+                      <ul className="mt-4 space-y-1.5 text-sm sm:text-base text-slate-700 list-disc pl-5 leading-relaxed">
+                        {proj.responsibilities.map((r: string, i: number) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {Array.isArray(proj.technologiesUsed) && proj.technologiesUsed.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {proj.technologiesUsed.map((t: string, i: number) => (
+                          <span key={i} className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  {Array.isArray(proj.responsibilities) && proj.responsibilities.length > 0 && (
-                    <ul className="mt-4 space-y-1.5 text-sm text-slate-700 list-disc pl-5 leading-relaxed">
-                      {proj.responsibilities.map((r: string, i: number) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {Array.isArray(proj.technologiesUsed) && proj.technologiesUsed.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {proj.technologiesUsed.map((t: string, i: number) => (
-                        <span key={i} className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
 
-        {/* RESUME INSIGHTS & CENTRALIZED CONFIRMATION CENTER (Full Width) */}
+        {/* RESUME INSIGHTS & CENTRALIZED CONFIRMATION CENTER */}
         {activeTab === 'insights' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
@@ -950,7 +1129,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
             <h1 className="text-2xl font-extrabold text-slate-900 mb-4">My Applications</h1>
             {applications.length === 0 ? (
               <div className="py-8 text-center space-y-4">
-                <p className="text-sm text-slate-500">
+                <p className="text-sm sm:text-base text-slate-500">
                   No applications submitted yet. Browse open roles or activate Job Assist to let Workezzy apply automatically.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
@@ -990,34 +1169,107 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
           </div>
         )}
 
-        {/* JOB ASSIST TAB */}
+        {/* JOB ASSIST CONVERSION PAGE */}
         {activeTab === 'job_assist' && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-extrabold text-slate-900">Workezzy Job Assist</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                  Automated matching and authorized profile submission to eligible openings for 6 months (₹200).
-                </p>
+          <div className="space-y-6">
+            <div className="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 shadow-md">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                    <Sparkles className="h-4 w-4" /> Workezzy Job Assist
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold mt-2">
+                    Your job search, working even when you&apos;re busy.
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-300 mt-1">
+                    Let Workezzy automatically apply to eligible matching opportunities on your behalf.
+                  </p>
+                  <div className="mt-4 flex items-baseline gap-2">
+                    <span className="text-4xl font-black text-white">₹200</span>
+                    <span className="text-base text-slate-300">/ 6 months</span>
+                  </div>
+                  <p className="text-xs text-emerald-400 mt-1 font-medium">
+                    Equivalent to approximately ₹33 per month
+                  </p>
+                </div>
+                <div className="text-right">
+                  <Badge variant={candidate?.hasActiveJobAssist ? 'success' : 'neutral'}>
+                    {candidate?.hasActiveJobAssist ? 'ACTIVE' : 'INACTIVE'}
+                  </Badge>
+                  {candidate?.hasActiveJobAssist && candidate?.jobAssistExpiresAt && (
+                    <p className="text-xs text-slate-300 mt-2">
+                      Expires: {new Date(candidate.jobAssistExpiresAt).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
               </div>
-              <Badge variant={candidate?.hasActiveJobAssist ? 'success' : 'neutral'}>
-                {candidate?.hasActiveJobAssist ? 'ACTIVE' : 'INACTIVE'}
-              </Badge>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="text-sm text-slate-700">
-                <p className="font-bold text-slate-900">Subscription Plan: ₹200 / 6 Months</p>
-                <p className="text-xs text-slate-500 mt-1">Requires a confirmed profile and consent for internal auto-apply.</p>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900 mb-3">What you get</h2>
+                <ul className="space-y-2.5 text-sm sm:text-base text-slate-700">
+                  {[
+                    'Automatic matching with eligible Workezzy vacancies',
+                    'Unlimited eligible internal auto-applications',
+                    'Matching based on your skills and career preferences',
+                    'Application history in your candidate dashboard',
+                    'Control over your auto-apply authorization',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              {!candidate?.hasActiveJobAssist && (
-                <button
-                  type="button"
-                  onClick={onOpenJobAssist}
-                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
-                >
-                  Activate Job Assist (₹200)
-                </button>
-              )}
+
+              <div className="pt-4 border-t border-slate-100">
+                <h2 className="text-lg font-bold text-slate-900 mb-4">How it works</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                  <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
+                    <User className="h-6 w-6 text-slate-700 mx-auto mb-2" />
+                    <p className="text-sm font-bold text-slate-900">1. Confirm profile</p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
+                    <Target className="h-6 w-6 text-slate-700 mx-auto mb-2" />
+                    <p className="text-sm font-bold text-slate-900">2. Match jobs</p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
+                    <Send className="h-6 w-6 text-slate-700 mx-auto mb-2" />
+                    <p className="text-sm font-bold text-slate-900">3. Auto-apply</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-600">
+                Job Assist is optional. Candidates can continue browsing and manually applying for jobs for free. Job Assist does not guarantee interviews or employment.
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                {!candidate?.hasActiveJobAssist ? (
+                  <button
+                    type="button"
+                    onClick={onOpenJobAssist}
+                    className="w-full sm:w-auto flex-1 rounded-xl bg-emerald-600 px-6 py-3.5 text-base font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+                  >
+                    Activate Job Assist — ₹200
+                  </button>
+                ) : (
+                  <div className="flex items-center justify-between w-full rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                    <span className="text-sm font-bold text-emerald-900">
+                      Job Assist is active. Toggle auto-apply authorization anytime:
+                    </span>
+                    <button type="button" onClick={onToggleAutoApply} aria-label="Toggle auto apply">
+                      {candidate?.consent?.allowInternalAutoApply ? (
+                        <ToggleRight className="h-8 w-8 text-emerald-600" />
+                      ) : (
+                        <ToggleLeft className="h-8 w-8 text-slate-400" />
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

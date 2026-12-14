@@ -28,5 +28,6 @@ export const candidateApi = {
   updateProject: (id: string, data: any) => api.put(`/candidates/projects/${id}`, data),
   deleteProject: (id: string) => api.delete(`/candidates/projects/${id}`),
   addSkill: (data: any) => api.post('/candidates/skills', data),
+  updateSkill: (id: string, data: any) => api.put(`/candidates/skills/${id}`, data),
   deleteSkill: (id: string) => api.delete(`/candidates/skills/${id}`),
 };

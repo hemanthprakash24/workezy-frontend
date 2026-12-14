@@ -20,7 +20,6 @@ export function computeCandidateMetrics(candidate: any, skills: any[], projects:
   ).length;
   const skillEvidenceCoverage = totalSkills > 0 ? Math.round((evidencedSkills / totalSkills) * 100) : 0;
 
-  // Resume Completeness: 5 core sections (Identity/Contact, Headline/Summary, Employment/Projects, Skills, Education)
   let completenessSections = 0;
   if (candidate?.fullName && (candidate?.email || candidate?.phone)) completenessSections++;
   if (candidate?.currentTitle || candidate?.summary) completenessSections++;
@@ -29,16 +28,13 @@ export function computeCandidateMetrics(candidate: any, skills: any[], projects:
   if (Array.isArray(candidate?.education) && candidate.education.length > 0) completenessSections++;
   const resumeCompleteness = Math.round((completenessSections / 5) * 100);
 
-  // Extraction Quality: starts at 100, deducts for unresolved review items
   const reviewItems = Array.isArray(candidate?.resumeIntelligence?.review) ? candidate.resumeIntelligence.review : [];
   const criticalCount = reviewItems.filter((q: any) => q.severity === 'critical').length;
   const recommendedCount = reviewItems.filter((q: any) => q.severity === 'recommended').length;
-  const extractionQuality = Math.max(40, 100 - criticalCount * 20 - recommendedCount * 10);
+  const unresolvedCount = criticalCount + recommendedCount;
 
-  // Profile Readiness: requires completeness + confirmation + zero critical blockers
-  let readinessScore = Math.round(resumeCompleteness * 0.4 + skillEvidenceCoverage * 0.35 + (candidate?.isProfileConfirmed ? 25 : 0));
-  if (criticalCount > 0) readinessScore = Math.min(readinessScore, 75);
-  readinessScore = Math.min(100, Math.max(0, readinessScore));
+  const statusLabel: 'Ready' | 'Review Recommended' | 'Action Required' =
+    criticalCount > 0 ? 'Action Required' : unresolvedCount > 0 || !candidate?.isProfileConfirmed ? 'Review Recommended' : 'Ready';
 
   const recommendations: Array<{ label: string; actionLabel: string; targetTab: string }> = [];
   if (!candidate?.isProfileConfirmed) {
@@ -50,7 +46,7 @@ export function computeCandidateMetrics(candidate: any, skills: any[], projects:
   }
   if (totalSkills > 0 && skillEvidenceCoverage < 60) {
     recommendations.push({
-      label: `${totalSkills - evidencedSkills} skills are listed without project responsibilities. Link them to roles or projects.`,
+      label: `${totalSkills - evidencedSkills} skills are listed without project or role responsibilities.`,
       actionLabel: 'Inspect Skills',
       targetTab: 'skills',
     });
@@ -71,14 +67,15 @@ export function computeCandidateMetrics(candidate: any, skills: any[], projects:
   }
 
   return {
+    completenessSections,
     resumeCompleteness,
-    extractionQuality,
     skillEvidenceCoverage,
-    profileReadiness: readinessScore,
     evidencedSkills,
     totalSkills,
     criticalCount,
     recommendedCount,
+    unresolvedCount,
+    statusLabel,
     reviewItems,
     recommendations,
   };
@@ -94,70 +91,77 @@ export const CandidateInsightsPanel: React.FC<CandidateInsightsPanelProps> = ({
 }) => {
   const m = computeCandidateMetrics(candidate, skills, projects);
 
-  const bars = [
-    {
-      label: 'Resume Completeness',
-      value: m.resumeCompleteness,
-      hint: 'Sections present (contact, summary, work, skills, education)',
-      color: 'bg-emerald-500',
-    },
-    {
-      label: 'Extraction Quality',
-      value: m.extractionQuality,
-      hint: m.criticalCount + m.recommendedCount === 0 ? 'No unresolved audit flags' : `${m.criticalCount + m.recommendedCount} item(s) flagged for review`,
-      color: 'bg-indigo-500',
-    },
-    {
-      label: 'Skill Evidence Coverage',
-      value: m.skillEvidenceCoverage,
-      hint: `${m.evidencedSkills} of ${m.totalSkills} skills backed by responsibilities`,
-      color: 'bg-teal-500',
-    },
-    {
-      label: 'Profile Readiness',
-      value: m.profileReadiness,
-      hint: candidate?.isProfileConfirmed ? 'Confirmed for recruiter matching' : 'Awaiting candidate confirmation',
-      color: 'bg-slate-800',
-    },
-  ];
-
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-emerald-600" />
-            <h3 className="text-sm font-bold text-slate-900">Resume Insights</h3>
+            <h3 className="text-base font-bold text-slate-900">Resume Insights</h3>
           </div>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-            {m.profileReadiness}% Ready
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+              m.statusLabel === 'Ready'
+                ? 'bg-emerald-100 text-emerald-800'
+                : m.statusLabel === 'Action Required'
+                ? 'bg-rose-100 text-rose-800'
+                : 'bg-amber-100 text-amber-800'
+            }`}
+          >
+            {m.statusLabel}
           </span>
         </div>
 
-        <div className="space-y-3.5">
-          {bars.map((b) => (
-            <div key={b.label}>
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-800">{b.label}</span>
-                <span className="font-bold text-slate-900">{b.value}%</span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div className={`h-full rounded-full ${b.color}`} style={{ width: `${b.value}%` }} />
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1">{b.hint}</p>
+        <div className="space-y-4 text-sm">
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-semibold text-slate-800">Essential Sections Detected</span>
+              <span className="font-bold text-slate-900">{m.completenessSections} / 5</span>
             </div>
-          ))}
+            <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${m.resumeCompleteness}%` }} />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-semibold text-slate-800">Evidence-Backed Skills</span>
+              <span className="font-bold text-slate-900">
+                {m.evidencedSkills} of {m.totalSkills}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-full rounded-full bg-teal-500" style={{ width: `${m.skillEvidenceCoverage}%` }} />
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1.5 text-xs">
+            <div className="flex justify-between">
+              <span className="text-slate-600">Details Requiring Confirmation</span>
+              <span className="font-bold text-slate-900">{m.unresolvedCount}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-600">Profile Confirmation</span>
+              <span className="font-bold text-slate-900">{candidate?.isProfileConfirmed ? 'Confirmed' : 'Pending'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-600">Recruiter Visibility</span>
+              <span className="font-bold text-slate-900">
+                {candidate?.isProfileConfirmed && candidate?.consent?.allowInternalAutoApply !== false ? 'Eligible' : 'Not Active'}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+        <h4 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
           {candidate?.isProfileConfirmed ? (
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
           ) : (
             <AlertCircle className="h-4 w-4 text-amber-500" />
           )}
-          Profile Actions
+          Recommended Next Steps
         </h4>
         {m.recommendations.length === 0 ? (
           <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
@@ -184,7 +188,7 @@ export const CandidateInsightsPanel: React.FC<CandidateInsightsPanelProps> = ({
             type="button"
             onClick={onConfirmProfile}
             disabled={m.totalSkills === 0 && projects.length === 0}
-            className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 transition"
+            className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 transition"
           >
             <CheckCircle className="h-4 w-4" /> Review &amp; Confirm Profile
           </button>
