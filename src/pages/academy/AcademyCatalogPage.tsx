@@ -2,6 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Clock, Layers, ArrowRight, GraduationCap } from 'lucide-react';
 import { academyApi } from '../../api/academyApi';
+import { APPROVED_PRICING } from '../../config/merchantConfig';
+
+const FALLBACK_COURSES = APPROVED_PRICING.academyCourses.map((c) => ({
+  _id: c.slug,
+  title: c.title,
+  slug: c.slug,
+  priceRupees: c.basePrice,
+  gstRatePercent: APPROVED_PRICING.gstRatePercent,
+  estimatedMinutes: c.estimatedMinutes,
+  difficultyLevel: c.difficultyLevel,
+  targetAudience: c.targetAudience,
+  shortDescription: c.shortDescription,
+  lessonCount: c.lessonCount,
+}));
 
 export const AcademyCatalogPage: React.FC = () => {
   const [courses, setCourses] = useState<any[]>([]);
@@ -13,9 +27,12 @@ export const AcademyCatalogPage: React.FC = () => {
     setLoadError(false);
     academyApi
       .getCourses()
-      .then((res) => setCourses(res.data?.courses || []))
+      .then((res) => {
+        const list = res.data?.courses || [];
+        setCourses(list.length > 0 ? list : FALLBACK_COURSES);
+      })
       .catch(() => {
-        setCourses([]);
+        setCourses(FALLBACK_COURSES);
         setLoadError(true);
       })
       .finally(() => setLoading(false));
@@ -108,7 +125,7 @@ export const AcademyCatalogPage: React.FC = () => {
                       className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
-                      View Course
+                      View &amp; Enroll
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>

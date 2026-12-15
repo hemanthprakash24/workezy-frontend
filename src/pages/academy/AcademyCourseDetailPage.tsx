@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock, Lock, Unlock, ShieldCheck, BookOpen } f
 import { academyApi } from '../../api/academyApi';
 import { useAuthStore } from '../../store/authStore';
 import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
-import { POLICY_VERSION } from '../../config/merchantConfig';
+import { APPROVED_PRICING, POLICY_VERSION } from '../../config/merchantConfig';
 
 export const AcademyCourseDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -20,7 +20,43 @@ export const AcademyCourseDetailPage: React.FC = () => {
     academyApi
       .getCourseDetail(slug)
       .then((res) => setData(res.data))
-      .catch(() => setData(null))
+      .catch(() => {
+        const fallback = APPROVED_PRICING.academyCourses.find((c) => c.slug === slug);
+        if (fallback) {
+          const gst = Math.round(fallback.basePrice * (APPROVED_PRICING.gstRatePercent / 100) * 100) / 100;
+          setData({
+            course: {
+              _id: null,
+              title: fallback.title,
+              slug: fallback.slug,
+              difficultyLevel: fallback.difficultyLevel,
+              estimatedMinutes: fallback.estimatedMinutes,
+              overview: fallback.shortDescription,
+              learningObjectives: [
+                'Structured self-paced modules and practical exercises',
+                'End-of-course MCQ assessment & Workezzy completion certificate',
+              ],
+              targetAudience: fallback.targetAudience,
+              prerequisites: [],
+              deliveryFormat: 'Self-paced text lessons, exercises & MCQ assessment',
+              accessValidityDays: 365,
+              refundEligibility:
+                'Eligible for refund review within 7 days if less than 20% completed and no certificate issued.',
+              priceRupees: fallback.basePrice,
+              pricing: {
+                basePriceRupees: fallback.basePrice,
+                gstAmountRupees: gst,
+                gstRatePercent: APPROVED_PRICING.gstRatePercent,
+                totalPayableRupees: Math.round((fallback.basePrice + gst) * 100) / 100,
+              },
+            },
+            curriculum: [],
+            assessmentQuestionCount: 0,
+          });
+        } else {
+          setData(null);
+        }
+      })
       .finally(() => setLoading(false));
   }, [slug]);
 
