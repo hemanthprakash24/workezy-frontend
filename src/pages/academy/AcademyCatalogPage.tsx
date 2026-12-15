@@ -6,13 +6,23 @@ import { academyApi } from '../../api/academyApi';
 export const AcademyCatalogPage: React.FC = () => {
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => {
+  const loadCourses = () => {
+    setLoading(true);
+    setLoadError(false);
     academyApi
       .getCourses()
       .then((res) => setCourses(res.data?.courses || []))
-      .catch(() => setCourses([]))
+      .catch(() => {
+        setCourses([]);
+        setLoadError(true);
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadCourses();
   }, []);
 
   return (
@@ -39,6 +49,21 @@ export const AcademyCatalogPage: React.FC = () => {
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-64 rounded-2xl border border-slate-200 bg-white animate-pulse p-6" />
             ))}
+          </div>
+        ) : courses.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+            <p className="text-sm font-semibold text-slate-800">
+              {loadError
+                ? 'Unable to load Academy courses right now. Our backend service may be starting up or updating.'
+                : 'No published courses are available yet.'}
+            </p>
+            <button
+              type="button"
+              onClick={loadCourses}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition"
+            >
+              Retry Loading Courses
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
