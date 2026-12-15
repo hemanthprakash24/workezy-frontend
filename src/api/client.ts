@@ -32,4 +32,12 @@ api.interceptors.response.use(
   }
 );
 
+let lastWarmupAt = 0;
+export function warmupBackend(): void {
+  const now = Date.now();
+  if (now - lastWarmupAt < 5 * 60 * 1000) return;
+  lastWarmupAt = now;
+  api.get('/health').catch(() => {});
+}
+
 export default api;

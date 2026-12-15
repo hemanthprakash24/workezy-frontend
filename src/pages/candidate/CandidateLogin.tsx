@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
+import { warmupBackend } from '../../api/client';
 import { User, Mail, Phone, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
 import { PasswordInput } from '../../components/PasswordInput';
 import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
@@ -24,8 +25,22 @@ export const CandidateLogin: React.FC = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [slowWakeup, setSlowWakeup] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    warmupBackend();
+  }, []);
+
+  React.useEffect(() => {
+    if (!loading) {
+      setSlowWakeup(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlowWakeup(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   React.useEffect(() => {
     if (isAuthenticated && user?.role === 'candidate') {
@@ -175,6 +190,12 @@ export const CandidateLogin: React.FC = () => {
           <div className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 border border-emerald-200">
             <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{successMsg}</span>
+          </div>
+        )}
+
+        {slowWakeup && loading && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-800">
+            Waking up server… first request after inactivity can take up to 45–50 seconds.
           </div>
         )}
 

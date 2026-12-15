@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { warmupBackend } from './api/client';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
@@ -32,6 +33,10 @@ import { AcademyPlayerPage } from './pages/academy/AcademyPlayerPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
 
 export const App: React.FC = () => {
+  useEffect(() => {
+    warmupBackend();
+  }, []);
+
   return (
     <Router>
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
