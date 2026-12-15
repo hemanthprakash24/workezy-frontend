@@ -23,33 +23,47 @@ interface AuthState {
 const memoryFallbackStorage = new Map<string, string>();
 
 const safeStorage = {
-  getItem: (key: string): string | null => {
+  getItem: (key: string, useSession = false): string | null => {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        return window.localStorage.getItem(key);
+      const store = useSession ? window.sessionStorage : window.localStorage;
+      if (typeof window !== 'undefined' && store) {
+        return store.getItem(key);
       }
     } catch {}
     return memoryFallbackStorage.get(key) ?? null;
   },
-  setItem: (key: string, value: string): void => {
+  setItem: (key: string, value: string, useSession = false): void => {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(key, value);
+      const store = useSession ? window.sessionStorage : window.localStorage;
+      if (typeof window !== 'undefined' && store) {
+        store.setItem(key, value);
         return;
       }
     } catch {}
     memoryFallbackStorage.set(key, value);
   },
-  removeItem: (key: string): void => {
+  removeItem: (key: string, useSession = false): void => {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.removeItem(key);
+      const store = useSession ? window.sessionStorage : window.localStorage;
+      if (typeof window !== 'undefined' && store) {
+        store.removeItem(key);
         return;
       }
     } catch {}
     memoryFallbackStorage.delete(key);
   },
 };
+
+// Purge any legacy persisted Super Admin tokens from localStorage so admin sessions stay strictly session-scoped
+try {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.removeItem('workessy_token_admin');
+    window.localStorage.removeItem('workessy_user_admin');
+    if (window.localStorage.getItem('workessy_last_portal') === 'admin') {
+      window.localStorage.removeItem('workessy_last_portal');
+    }
+  }
+} catch {}
 
 export function getPortalFromPath(pathname?: string): PortalScope {
   const path =
@@ -58,13 +72,12 @@ export function getPortalFromPath(pathname?: string): PortalScope {
   if (path.startsWith('/admin')) return 'admin';
   if (path.startsWith('/agency')) return 'agency';
   if (path.startsWith('/candidate') || path.startsWith('/jobs')) return 'candidate';
-  // On shared routes like '/', pick whichever portal was last active or first available
+  // On public/shared routes ('/', '/demo', '/academy', etc.), never auto-hydrate Super Admin
   const last = safeStorage.getItem('workessy_last_portal') as PortalScope | null;
-  if (last === 'admin' || last === 'agency' || last === 'candidate') {
+  if (last === 'agency' || last === 'candidate') {
     if (safeStorage.getItem(`workessy_token_${last}`)) return last;
   }
   if (safeStorage.getItem('workessy_token_agency')) return 'agency';
-  if (safeStorage.getItem('workessy_token_admin')) return 'admin';
   return 'candidate';
 }
 
@@ -75,17 +88,19 @@ export function getPortalFromRole(role?: User['role']): PortalScope {
 }
 
 export function getTokenForPortal(portal: PortalScope): string | null {
-  return safeStorage.getItem(`workessy_token_${portal}`) || null;
+  return safeStorage.getItem(`workessy_token_${portal}`, portal === 'admin') || null;
 }
 
 export function clearPortalSession(portal: PortalScope): void {
-  safeStorage.removeItem(`workessy_token_${portal}`);
-  safeStorage.removeItem(`workessy_user_${portal}`);
+  const useSession = portal === 'admin';
+  safeStorage.removeItem(`workessy_token_${portal}`, useSession);
+  safeStorage.removeItem(`workessy_user_${portal}`, useSession);
 }
 
 function readPortalSession(portal: PortalScope): { token: string | null; user: User | null } {
-  const savedToken = safeStorage.getItem(`workessy_token_${portal}`);
-  const savedUser = safeStorage.getItem(`workessy_user_${portal}`);
+  const useSession = portal === 'admin';
+  const savedToken = safeStorage.getItem(`workessy_token_${portal}`, useSession);
+  const savedUser = safeStorage.getItem(`workessy_user_${portal}`, useSession);
   let parsedUser: User | null = null;
   if (savedUser) {
     try {
@@ -105,9 +120,12 @@ export const useAuthStore = create<AuthState>((set, get) => {
     isAuthenticated: Boolean(initial.token && initial.user),
     setAuth: (token: string, user: User) => {
       const portal = getPortalFromRole(user.role);
-      safeStorage.setItem(`workessy_token_${portal}`, token);
-      safeStorage.setItem(`workessy_user_${portal}`, JSON.stringify(user));
-      safeStorage.setItem('workessy_last_portal', portal);
+      const useSession = portal === 'admin';
+      safeStorage.setItem(`workessy_token_${portal}`, token, useSession);
+      safeStorage.setItem(`workessy_user_${portal}`, JSON.stringify(user), useSession);
+      if (portal !== 'admin') {
+        safeStorage.setItem('workessy_last_portal', portal);
+      }
       set({ token, user, isAuthenticated: true });
     },
     logout: () => {
