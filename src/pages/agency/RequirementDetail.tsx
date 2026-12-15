@@ -372,22 +372,22 @@ export const RequirementDetail: React.FC = () => {
         <ArrowLeft className="h-4 w-4" /> Back to Requirements
       </button>
 
-      {/* Header Info */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+      {/* Top Compact Workspace Bar (Demo-style 5-KPI + Actions) */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">{requirement?.title}</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">{requirement?.title}</h1>
               <Badge variant="success">{requirement?.status?.toUpperCase()}</Badge>
             </div>
-            <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+            <div className="text-xs text-[#64748B] mt-1 flex flex-wrap items-center gap-1.5">
               <span>Client:</span>
               {requirement?.isConfidential || requirement?.clientDisclosureMode === 'confidential' ? (
                 <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
-                  🔒 Confidential Client ({requirement?.clientDisplayName || 'Agency Managed'})
+                  Confidential Client ({requirement?.clientDisplayName || 'Managed'})
                 </span>
               ) : (
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-[#0F172A]">
                   {requirement?.clientId?.clientName || requirement?.clientDisplayName || 'Client'}
                 </span>
               )}
@@ -396,180 +396,258 @@ export const RequirementDetail: React.FC = () => {
                 Exp:{' '}
                 {requirement?.minExperienceYears != null
                   ? `${requirement.minExperienceYears}-${requirement.maxExperienceYears || 'Open'} yrs`
-                  : 'Unspecified in JD'}
+                  : 'Unspecified'}
               </span>
               <span>•</span>
-              <span>Location: {requirement?.location}</span>
+              <span>{requirement?.location}</span>
               {requirement?.domain && (
                 <>
                   <span>•</span>
-                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-200">
+                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-[#4F46E5] border border-indigo-200">
                     {requirement.domain}
                   </span>
                 </>
               )}
             </div>
-
-            {/* Alternate Designations */}
-            {requirement?.alternateDesignations && requirement.alternateDesignations.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                <span className="text-[11px] font-semibold text-slate-500">Equivalent Designations:</span>
-                {requirement.alternateDesignations.map((alt: string, i: number) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
-                  >
-                    <Tag className="h-2.5 w-2.5 text-slate-400" />
-                    {alt}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={handleRunMatching}
               disabled={matchingRunning}
               className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 shadow-sm"
             >
               <RefreshCw className={`h-4 w-4 ${matchingRunning ? 'animate-spin' : ''}`} />
-              Re-run Intelligence Match
+              Re-run AI Match
             </button>
 
             {activePackage ? (
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs">
-                <span className="font-bold text-indigo-900">Package Active: </span>
-                <span className="text-indigo-700 font-semibold">{remainingAllowance} reveals remaining</span>
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs">
+                <span className="font-bold text-indigo-900">Active Plan: </span>
+                <span className="text-[#4F46E5] font-semibold">{remainingAllowance} reveals left</span>
               </div>
             ) : qualifyingCount > 0 ? (
               <button
                 onClick={() => setIsPackageModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
+                className="flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
               >
-                <Layers className="h-4 w-4" /> Purchase Profile Package (₹999)
+                <Layers className="h-4 w-4" /> Unlock Profiles (₹999)
               </button>
-            ) : (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-600">
-                No qualifying 50%+ matches yet
-              </div>
-            )}
+            ) : null}
 
             {requirement?.status === 'active' && (
               <button
                 onClick={handleCloseRequirement}
                 disabled={closing}
-                className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 shadow-sm transition"
+                className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
               >
-                {closing ? 'Closing...' : 'Close Requirement (Free Slot)'}
+                {closing ? 'Closing...' : 'Close Slot'}
               </button>
             )}
           </div>
         </div>
 
-        {/* Concise Requirement Criteria Summary & Collapsible Details */}
-        {skills && skills.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-slate-100">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                <span className="font-bold text-slate-800">Requirement Summary:</span>
-                <span className="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 font-semibold text-amber-800">
-                  {mandatorySkillCount} Mandatory
-                </span>
-                <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 font-semibold text-slate-700">
-                  {preferredSkillCount} Preferred
-                </span>
-                <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-semibold text-emerald-800">
-                  {qualifyingCount} Qualifying (50%+)
-                </span>
-                <span className="text-slate-400">•</span>
-                <span className="font-medium text-slate-500">{totalEvaluated} Total Evaluated</span>
+        {/* 5-Tile Clickable KPI Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5 pt-4 border-t border-slate-100">
+          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5">
+            <p className="text-[11px] font-semibold text-[#64748B]">Evaluated</p>
+            <p className="text-lg font-extrabold text-[#0F172A]">{totalEvaluated} Profiles</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setActiveSection('matches'); handleSelectTier('80_plus'); }}
+            className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-left hover:bg-emerald-50 transition"
+          >
+            <p className="text-[11px] font-semibold text-emerald-700">Exceptional (80%+)</p>
+            <p className="text-lg font-extrabold text-emerald-900">{distribution?.tier80Plus || 0}</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveSection('matches'); handleSelectTier('70_to_79'); }}
+            className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-left hover:bg-indigo-50 transition"
+          >
+            <p className="text-[11px] font-semibold text-[#4F46E5]">Strong (70–79%)</p>
+            <p className="text-lg font-extrabold text-indigo-950">{distribution?.tier70To79 || 0}</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveSection('matches'); handleSelectTier('50_to_69'); }}
+            className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-left hover:bg-amber-50 transition"
+          >
+            <p className="text-[11px] font-semibold text-amber-800">Potential (50–69%)</p>
+            <p className="text-lg font-extrabold text-amber-950">{distribution?.tier50To69 || 0}</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSection('applications')}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left hover:bg-slate-50 transition"
+          >
+            <p className="text-[11px] font-semibold text-[#64748B]">Applications</p>
+            <p className="text-lg font-extrabold text-[#0F172A]">{applications.length}</p>
+          </button>
+        </div>
+      </div>
+
+      {/* 2-Column Demo-Style Clickable Workspace */}
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        {/* Left Sticky Column: Skill Rules & Quick Candidate Filters */}
+        <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-bold text-[#0F172A]">1. Requirement &amp; Skill Rules</h2>
+              <span className="text-[11px] font-semibold text-[#4F46E5]">
+                {mandatorySkillCount} Mandatory • {preferredSkillCount} Preferred
+              </span>
+            </div>
+
+            {requirement?.alternateDesignations && requirement.alternateDesignations.length > 0 && (
+              <div className="mb-3 pb-3 border-b border-slate-100">
+                <p className="text-[11px] font-semibold text-[#64748B] mb-1.5">Equivalent Designations</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {requirement.alternateDesignations.map((alt: string, i: number) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                    >
+                      <Tag className="h-2.5 w-2.5 text-slate-400" /> {alt}
+                    </span>
+                  ))}
+                </div>
               </div>
+            )}
+
+            <div className="space-y-2">
+              {(skills || []).map((sk: any, i: number) => {
+                const isMandatory = (sk.matchRule || '').startsWith('mandatory');
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-xl border p-2.5 text-xs ${
+                      isMandatory ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#0F172A]">{sk.skillName}</span>
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                          isMandatory ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {isMandatory ? 'Mandatory' : 'Preferred'}
+                      </span>
+                    </div>
+                    {showCriteriaDrawer && sk.synonyms && sk.synonyms.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {sk.synonyms.map((syn: string, sIdx: number) => (
+                          <span
+                            key={sIdx}
+                            className="bg-white border border-slate-200 text-[10px] text-slate-600 px-1.5 py-0.5 rounded"
+                          >
+                            {syn}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {skills && skills.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowCriteriaDrawer((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                className="mt-3 w-full inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
               >
                 {showCriteriaDrawer ? (
-                  <>
-                    Hide Criteria &amp; Auto-Expanded Aliases <ChevronUp className="h-3.5 w-3.5" />
-                  </>
+                  <>Hide Auto-Expanded Aliases <ChevronUp className="h-3.5 w-3.5" /></>
                 ) : (
-                  <>
-                    View Criteria &amp; Auto-Expanded Aliases <ChevronDown className="h-3.5 w-3.5" />
-                  </>
+                  <>Show Auto-Expanded Aliases <ChevronDown className="h-3.5 w-3.5" /></>
                 )}
               </button>
-            </div>
-
-            {showCriteriaDrawer && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {skills.map((sk: any, i: number) => {
-                  const isMandatory = (sk.matchRule || '').startsWith('mandatory');
-                  return (
-                    <div
-                      key={i}
-                      className={`rounded-xl border p-2.5 text-xs ${
-                        isMandatory ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 font-bold text-slate-900">
-                        <span>{sk.skillName}</span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
-                            isMandatory ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
-                          }`}
-                        >
-                          {isMandatory ? 'Mandatory' : 'Preferred'}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-normal">Weight: {sk.weight}/10</span>
-                      </div>
-                      {sk.synonyms && sk.synonyms.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-1.5">
-                          {sk.synonyms.map((syn: string, sIdx: number) => (
-                            <span
-                              key={sIdx}
-                              className="bg-white border border-slate-200 text-[10px] text-slate-600 px-1.5 py-0.5 rounded shadow-2xs font-medium"
-                            >
-                              {syn}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
             )}
           </div>
-        )}
-      </div>
 
-      {/* Sourcing & Pipeline Tab Navigation */}
-      <div className="flex items-center gap-3 border-b border-slate-200 pb-3 mb-6">
-        <button
-          onClick={() => setActiveSection('matches')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-            activeSection === 'matches'
-              ? 'bg-slate-900 text-white shadow'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Sparkles className="h-4 w-4" />
-          Qualifying Matches ({qualifyingCount}) • {totalEvaluated} Evaluated
-        </button>
-        <button
-          onClick={() => setActiveSection('applications')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-            activeSection === 'applications'
-              ? 'bg-slate-900 text-white shadow'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Users className="h-4 w-4" />
-          Applications & Pipeline ({applications.length})
-        </button>
-      </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <h2 className="text-sm font-bold text-[#0F172A]">2. Quick Candidate Filters</h2>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Notice Period</label>
+              <select
+                value={noticeFilter}
+                onChange={(e) => setNoticeFilter(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              >
+                <option value="">Any Notice Period</option>
+                <option value="0">Immediate Joiner (0 days)</option>
+                <option value="15">Up to 15 Days</option>
+                <option value="30">Up to 30 Days</option>
+                <option value="60">Up to 60 Days</option>
+                <option value="90">Up to 90 Days</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Education</label>
+              <input
+                type="text"
+                value={educationFilter}
+                onChange={(e) => setEducationFilter(e.target.value)}
+                placeholder="e.g. B.Tech, BCA, MBA..."
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Diversity</label>
+              <select
+                value={diversityFilter}
+                onChange={(e) => setDiversityFilter(e.target.value as 'all' | 'women')}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              >
+                <option value="all">All Profiles</option>
+                <option value="women">Women Candidates Only</option>
+              </select>
+            </div>
+            {(noticeFilter !== '' || educationFilter !== '' || diversityFilter !== 'all') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNoticeFilter('');
+                  setEducationFilter('');
+                  setDiversityFilter('all');
+                }}
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Segmented Results & Pipeline */}
+        <div className="lg:col-span-8 space-y-5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => setActiveSection('matches')}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                activeSection === 'matches'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
+                  : 'bg-white text-[#64748B] border border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              AI Match Results ({qualifyingCount})
+            </button>
+            <button
+              onClick={() => setActiveSection('applications')}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                activeSection === 'applications'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
+                  : 'bg-white text-[#64748B] border border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <Users className="h-4 w-4" />
+              Applications &amp; Pipeline ({applications.length})
+            </button>
+          </div>
 
       {activeSection === 'applications' ? (
         /* Applications Pipeline & Recruiter Status Workflow */
@@ -1325,6 +1403,8 @@ export const RequirementDetail: React.FC = () => {
           })()}
         </>
       )}
+        </div>
+      </div>
 
       {/* Package Purchase Modal */}
       <Modal
