@@ -1,13 +1,15 @@
 import api from './client';
 
 export const candidateApi = {
-  uploadResume: (file: File) => {
+  uploadResume: (file: File, options?: { async?: boolean }) => {
     const formData = new FormData();
     formData.append('resume', file);
-    return api.post('/candidates/upload-resume', formData, {
+    const qs = options?.async ? '?async=true' : '';
+    return api.post(`/candidates/upload-resume${qs}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data', ...(globalThis.crypto?.randomUUID ? { 'Idempotency-Key': globalThis.crypto.randomUUID() } : {}) },
     });
   },
+  getUploadStatus: (jobId: string) => api.get(`/candidates/upload-status/${jobId}`),
   reviewEmployment: (asOf: string, line: number, employerIndex: number) =>
     api.put('/candidates/review-employment', { asOf, line, employerIndex }),
   getProfile: () => api.get('/candidates/profile'),

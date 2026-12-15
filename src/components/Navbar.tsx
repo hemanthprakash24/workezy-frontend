@@ -153,6 +153,9 @@ export const Navbar: React.FC = () => {
               <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700">
                 <Briefcase className="h-4 w-4" /> Browse Jobs
               </Link>
+              <Link to="/academy" className="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-indigo-700">
+                <Layers className="h-4 w-4 text-indigo-600" /> Academy
+              </Link>
               <Link to="/demo" className="flex items-center gap-1.5 font-semibold text-indigo-600 hover:text-indigo-700">
                 <Sparkles className="h-4 w-4" /> Live Demo
               </Link>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { candidateApi } from '../../api/candidateApi';
+import { academyApi } from '../../api/academyApi';
 import { VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { useAuthStore } from '../../store/authStore';
@@ -65,6 +66,7 @@ export const CandidateDashboard: React.FC = () => {
   const [jobAssistFeedback, setJobAssistFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string; retryPayload?: VerifyPaymentParams } | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [applications, setApplications] = useState<any[]>([]);
+  const [myLearning, setMyLearning] = useState<any[]>([]);
   const [showFullSummary, setShowFullSummary] = useState(false);
 
   // Edit Profile Modal State
@@ -156,6 +158,10 @@ export const CandidateDashboard: React.FC = () => {
       if (appRes.data.success) {
         setApplications(appRes.data.applications);
       }
+      const acadRes = await academyApi.getMyLearning().catch(() => null);
+      if (acadRes?.data?.success) {
+        setMyLearning(acadRes.data.enrollments || []);
+      }
     } catch (err) {
       console.error('Failed to load candidate profile:', err);
     } finally {
@@ -167,13 +173,49 @@ export const CandidateDashboard: React.FC = () => {
     loadProfile();
   }, []);
 
+  const pollUploadJob = async (jobId: string) => {
+    localStorage.setItem('workezzy_pending_resume_job', jobId);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      await new Promise((r) => setTimeout(r, 2500));
+      const statusRes = await candidateApi.getUploadStatus(jobId);
+      const st = statusRes.data?.status;
+      if (st === 'completed') {
+        localStorage.removeItem('workezzy_pending_resume_job');
+        await loadProfile();
+        return true;
+      }
+      if (st === 'failed' || st === 'cancelled' || st === 'superseded') {
+        localStorage.removeItem('workezzy_pending_resume_job');
+        throw new Error(statusRes.data?.errorMessage || 'Resume processing failed. Please retry.');
+      }
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    const pendingJob = localStorage.getItem('workezzy_pending_resume_job');
+    if (pendingJob) {
+      setUploading(true);
+      void pollUploadJob(pendingJob).catch(() => undefined).finally(() => setUploading(false));
+    }
+  }, []);
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     try {
       setUploading(true);
-      const res = await candidateApi.uploadResume(file);
+      const res = await candidateApi.uploadResume(file, { async: true });
+      if (res.data?.async && res.data?.jobId) {
+        const done = await pollUploadJob(res.data.jobId);
+        if (done) {
+          alert('Resume parsed and structured profile generated!');
+        } else {
+          alert('Your resume is queued for AI analysis. You can safely continue browsing and return shortly.');
+        }
+        return;
+      }
       if (res.data.success) {
         await loadProfile();
         const prefs = res.data.candidate?.preferences || {};
@@ -464,31 +506,89 @@ export const CandidateDashboard: React.FC = () => {
         })();
 
         return (
-          <CandidateRedesignedShell
-            candidate={candidate}
-            skills={skills}
-            projects={projects}
-            applications={applications}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            uploading={uploading}
-            hasSkillsOrResume={hasSkillsOrResume}
-            formattedName={formattedName}
-            displayEmail={displayEmail}
-            summaryText={summaryText}
-            roleSpecializationLabel={roleSpecializationLabel}
-            naturalExperience={formatNaturalExperience(candidate?.totalExperienceYears)}
-            onFileUpload={handleFileUpload}
-            onConfirmProfile={handleConfirmProfile}
-            onOpenEditProfile={() => setIsEditProfileModalOpen(true)}
-            onOpenAddSkill={() => setIsAddSkillModalOpen(true)}
-            onDeleteSkill={handleDeleteSkill}
-            onOpenAddProject={() => setIsAddProjectModalOpen(true)}
-            onOpenJobAssist={() => setIsJobAssistModalOpen(true)}
-            onToggleAutoApply={handleToggleAutoApply}
-            onNavigateJobs={() => navigate('/jobs')}
-            onReloadProfile={loadProfile}
-          />
+          <>
+            <CandidateRedesignedShell
+              candidate={candidate}
+              skills={skills}
+              projects={projects}
+              applications={applications}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              uploading={uploading}
+              hasSkillsOrResume={hasSkillsOrResume}
+              formattedName={formattedName}
+              displayEmail={displayEmail}
+              summaryText={summaryText}
+              roleSpecializationLabel={roleSpecializationLabel}
+              naturalExperience={formatNaturalExperience(candidate?.totalExperienceYears)}
+              onFileUpload={handleFileUpload}
+              onConfirmProfile={handleConfirmProfile}
+              onOpenEditProfile={() => setIsEditProfileModalOpen(true)}
+              onOpenAddSkill={() => setIsAddSkillModalOpen(true)}
+              onDeleteSkill={handleDeleteSkill}
+              onOpenAddProject={() => setIsAddProjectModalOpen(true)}
+              onOpenJobAssist={() => setIsJobAssistModalOpen(true)}
+              onToggleAutoApply={handleToggleAutoApply}
+              onNavigateJobs={() => navigate('/jobs')}
+              onReloadProfile={loadProfile}
+            />
+
+            {/* My Learning (Workezzy Academy) */}
+            <div className="mx-auto max-w-6xl px-4 pb-10">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">My Learning (Workezzy Academy)</h2>
+                    <p className="text-xs text-slate-500">Optional self-paced career courses, progress tracking &amp; completion certificates.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/academy')}
+                    className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                  >
+                    Browse Academy Courses
+                  </button>
+                </div>
+                {myLearning.length === 0 ? (
+                  <p className="text-xs text-slate-500">You have not enrolled in any Academy courses yet.</p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {myLearning.map((item: any) => (
+                      <div key={item.enrollmentId} className="rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-sm font-bold text-slate-900">{item.course?.title}</h3>
+                            <span className="text-xs font-bold text-emerald-700">{item.progress?.progressPercent || 0}%</span>
+                          </div>
+                          <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div className="h-full bg-emerald-600" style={{ width: `${item.progress?.progressPercent || 0}%` }} />
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-xs pt-1">
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/academy/learn/${item.course?.slug}`)}
+                            className="font-bold text-indigo-600 hover:underline"
+                          >
+                            Continue Learning →
+                          </button>
+                          {item.certificate?.certificateId && (
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/academy/verify/${item.certificate.certificateId}`)}
+                              className="font-semibold text-emerald-700 hover:underline"
+                            >
+                              View Certificate
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
         );
       })()}
 

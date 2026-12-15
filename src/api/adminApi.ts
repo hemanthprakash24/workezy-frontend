@@ -13,6 +13,8 @@ export const adminApi = {
   getAIStatus: () => api.get('/admin/ai-status'),
   testAIProvider: (data: { provider: string; model?: string; baseUrl?: string; timeoutMs?: number }) =>
     api.post('/admin/ai-test', data),
+  getLaunchControls: () => api.get('/admin/launch-controls'),
+  updateLaunchControls: (data: Record<string, any>) => api.put('/admin/launch-controls', data),
   getAuditLogs: () => api.get('/admin/audit-logs'),
   triggerJobAssistCycle: () => api.post('/admin/trigger-job-assist-cycle'),
   getCandidates: (params?: { search?: string; isConfirmed?: boolean; hasJobAssist?: boolean; page?: number; limit?: number }) =>
@@ -23,4 +25,14 @@ export const adminApi = {
     api.get('/admin/applications', { params }),
   getPayments: (params?: { status?: string; itemType?: string; page?: number; limit?: number }) =>
     api.get('/admin/payments', { params }),
+  getRefundRequests: (status?: string) =>
+    api.get('/payments/refund-requests', { params: status ? { status } : undefined }),
+  reviewRefundRequest: (
+    id: string,
+    payload: { action: 'approve' | 'reject' | 'initiate'; approvedAmountRupees?: number; decisionReason: string }
+  ) => api.post(`/payments/refund-requests/${id}/review`, payload),
+  getSupportTickets: (status?: string) =>
+    api.get('/support/admin/tickets', { params: status ? { status } : undefined }),
+  updateSupportTicket: (id: string, payload: { status?: string; adminNotes?: string }) =>
+    api.patch(`/support/admin/tickets/${id}`, payload),
 };

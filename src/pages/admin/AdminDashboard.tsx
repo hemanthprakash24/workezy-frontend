@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ResumeQualityPanel } from '../../components/ResumeQualityPanel';
 import { adminApi } from '../../api/adminApi';
+import { academyApi } from '../../api/academyApi';
 import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { AuthModal } from '../../components/AuthModal';
@@ -51,8 +52,14 @@ export const AdminDashboard: React.FC = () => {
     | 'users'
     | 'agencies'
     | 'settings'
+    | 'academy'
+    | 'support_refunds'
     | 'logs'
   >('metrics');
+
+  const [refundRequestsList, setRefundRequestsList] = useState<any[]>([]);
+  const [supportTicketsList, setSupportTicketsList] = useState<any[]>([]);
+  const [supportRefundsLoading, setSupportRefundsLoading] = useState(false);
 
   // Dedicated View 1: Candidates Oversight State
   const [candidatesList, setCandidatesList] = useState<any[]>([]);
@@ -93,6 +100,9 @@ export const AdminDashboard: React.FC = () => {
   const [paymentsStatusFilter, setPaymentsStatusFilter] = useState('all');
   const [paymentsItemTypeFilter, setPaymentsItemTypeFilter] = useState('all');
   const [paymentsSummary, setPaymentsSummary] = useState<any>(null);
+  const [launchControls, setLaunchControls] = useState<any>(null);
+  const [savingLaunchControls, setSavingLaunchControls] = useState(false);
+  const [academyOverview, setAcademyOverview] = useState<any>(null);
   const [paymentsLoading, setPaymentsLoading] = useState(false);
   const [paymentsError, setPaymentsError] = useState<string | null>(null);
 
@@ -198,6 +208,19 @@ export const AdminDashboard: React.FC = () => {
     if (activeTab === 'requirements') loadRequirements(1);
     if (activeTab === 'applications') loadApplications(1);
     if (activeTab === 'payments') loadPayments(1);
+    if (activeTab === 'academy') {
+      academyApi.getAdminOverview().then((res) => setAcademyOverview(res.data)).catch(() => undefined);
+    }
+    if (activeTab === 'support_refunds') {
+      setSupportRefundsLoading(true);
+      Promise.all([adminApi.getRefundRequests(), adminApi.getSupportTickets()])
+        .then(([refRes, supRes]) => {
+          setRefundRequestsList(refRes.data?.refundRequests || []);
+          setSupportTicketsList(supRes.data?.tickets || []);
+        })
+        .catch(() => undefined)
+        .finally(() => setSupportRefundsLoading(false));
+    }
   }, [activeTab]);
 
   const loadAll = async () => {
@@ -405,6 +428,22 @@ export const AdminDashboard: React.FC = () => {
           Pricing & AI Config
         </button>
         <button
+          onClick={() => setActiveTab('academy')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'academy' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Academy
+        </button>
+        <button
+          onClick={() => setActiveTab('support_refunds')}
+          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === 'support_refunds' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
+          }`}
+        >
+          Support &amp; Refunds
+        </button>
+        <button
           onClick={() => setActiveTab('logs')}
           className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
             activeTab === 'logs' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500'
@@ -444,6 +483,43 @@ export const AdminDashboard: React.FC = () => {
               <p className="text-xs text-slate-500 mt-1">Slots + Packages + Job Assist</p>
             </div>
           </div>
+
+          {/* Unified AI Gateway & Extraction Queue Telemetry */}
+          {(metrics?.aiGatewayMetrics || metrics?.extractionQueue) && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="text-sm font-bold text-slate-900 mb-3">Platform AI Gateway &amp; Extraction Queue (7-Day)</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <span className="text-slate-500 font-semibold">AI Requests / Cache Hits</span>
+                  <p className="text-lg font-black text-slate-900 mt-1">
+                    {metrics?.aiGatewayMetrics?.totals?.totalRequests || 0} /{' '}
+                    <span className="text-emerald-600">{metrics?.aiGatewayMetrics?.totals?.cacheHits || 0}</span>
+                  </p>
+                </div>
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <span className="text-slate-500 font-semibold">Total Tokens (Reasoning)</span>
+                  <p className="text-lg font-black text-slate-900 mt-1">
+                    {(metrics?.aiGatewayMetrics?.totals?.totalTokens || 0).toLocaleString()}{' '}
+                    <span className="text-xs font-normal text-slate-500">
+                      ({(metrics?.aiGatewayMetrics?.totals?.reasoningTokens || 0).toLocaleString()})
+                    </span>
+                  </p>
+                </div>
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <span className="text-slate-500 font-semibold">Rate Limits / Failures</span>
+                  <p className="text-lg font-black text-rose-600 mt-1">
+                    {metrics?.aiGatewayMetrics?.totals?.rateLimitErrors || 0} / {metrics?.aiGatewayMetrics?.totals?.failures || 0}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <span className="text-slate-50 p-0 text-slate-500 font-semibold">Queue (Queued / Waiting)</span>
+                  <p className="text-lg font-black text-indigo-600 mt-1">
+                    {metrics?.extractionQueue?.queued || 0} / {metrics?.extractionQueue?.waitingForCapacity || 0}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -674,6 +750,109 @@ export const AdminDashboard: React.FC = () => {
               {savingSettings ? 'Saving Configuration...' : 'Save & Publish Business Settings'}
             </button>
           </form>
+
+          <div className="mt-8 pt-6 border-t border-slate-200">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Public Launch &amp; Operational Controls</h3>
+                <p className="text-xs text-slate-500">Emergency admission &amp; processing controls (audited in AuditLog).</p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await adminApi.getLaunchControls();
+                  setLaunchControls(res.data.launchControls);
+                }}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {launchControls ? 'Refresh Controls' : 'Load Controls'}
+              </button>
+            </div>
+            {launchControls && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {[
+                  { key: 'allowResumeUploads', label: 'Allow New Resume Uploads' },
+                  { key: 'pauseResumeProcessing', label: 'Pause Resume AI Processing' },
+                  { key: 'pauseJdProcessing', label: 'Pause Agency JD AI Processing' },
+                  { key: 'pauseJobAssistProcessing', label: 'Pause Job Assist Cycle' },
+                  { key: 'pauseNewPayments', label: 'Pause New Payments' },
+                  { key: 'maintenanceMode', label: 'Maintenance Mode' },
+                ].map((item) => (
+                  <label key={item.key} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 bg-slate-50 cursor-pointer">
+                    <span className="font-semibold text-slate-800">{item.label}</span>
+                    <input
+                      type="checkbox"
+                      disabled={savingLaunchControls}
+                      checked={Boolean(launchControls[item.key])}
+                      onChange={async (e) => {
+                        setSavingLaunchControls(true);
+                        try {
+                          const res = await adminApi.updateLaunchControls({
+                            [item.key]: e.target.checked,
+                            reason: `Admin toggled ${item.key} to ${e.target.checked}`,
+                          });
+                          setLaunchControls(res.data.launchControls);
+                        } finally {
+                          setSavingLaunchControls(false);
+                        }
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab: Academy Management & Separate Revenue */}
+      {activeTab === 'academy' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase text-slate-500">Academy Gross Revenue</span>
+              <p className="text-2xl font-black text-emerald-600 mt-1">₹{academyOverview?.revenue?.grossRevenueRupees || 0}</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase text-slate-500">GST Collected</span>
+              <p className="text-2xl font-black text-slate-900 mt-1">₹{academyOverview?.revenue?.gstCollectedRupees || 0}</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase text-slate-500">Active Enrollments</span>
+              <p className="text-2xl font-black text-indigo-600 mt-1">{academyOverview?.totalEnrollments || 0}</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <span className="text-xs font-bold uppercase text-slate-500">Certificates Issued</span>
+              <p className="text-2xl font-black text-slate-900 mt-1">{academyOverview?.totalCertificates || 0}</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="text-base font-bold text-slate-900 mb-4">Academy Courses</h3>
+            <div className="space-y-3">
+              {(academyOverview?.courses || []).map((c: any) => (
+                <div key={c._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 text-xs">
+                  <div>
+                    <p className="font-bold text-slate-900">{c.title}</p>
+                    <p className="text-slate-500">₹{c.priceRupees} (+{c.gstRatePercent ?? 18}% GST) • {c.estimatedMinutes} mins</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await academyApi.togglePublishCourse(c._id, !c.isPublished);
+                      const res = await academyApi.getAdminOverview();
+                      setAcademyOverview(res.data);
+                    }}
+                    className={`rounded-lg px-3 py-1.5 font-bold ${
+                      c.isPublished ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {c.isPublished ? 'Published' : 'Unpublished'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -1406,6 +1585,112 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tab: Support & Refunds */}
+      {activeTab === 'support_refunds' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-slate-900 mb-3">Customer Refund Requests</h2>
+            {supportRefundsLoading ? (
+              <p className="text-xs text-slate-500">Loading refund requests...</p>
+            ) : refundRequestsList.length === 0 ? (
+              <p className="text-xs text-slate-500">No refund requests submitted yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100 text-xs">
+                {refundRequestsList.map((r) => (
+                  <div key={r._id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="font-bold text-slate-900">
+                        {r.referenceNumber} • Order {r.orderId} ({r.itemType})
+                      </p>
+                      <p className="text-slate-600">
+                        {r.customerName} ({r.customerEmail}) • Requested: ₹{r.requestedAmountRupees} / Captured: ₹{r.capturedAmountRupees}
+                      </p>
+                      <p className="text-slate-500 mt-0.5">
+                        Eligibility: {r.eligibilitySummary?.ruleNotes}
+                      </p>
+                      <p className="text-slate-700 mt-0.5">Reason: {r.reason}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={r.status === 'refund_completed' ? 'success' : r.status === 'rejected' ? 'danger' : 'warning'}>
+                        {r.status}
+                      </Badge>
+                      {['pending_review', 'approved'].includes(r.status) && (
+                        <>
+                          <button
+                            onClick={async () => {
+                              const reason = window.prompt('Enter refund approval/execution reason:', 'Verified eligible under policy');
+                              if (!reason) return;
+                              await adminApi.reviewRefundRequest(r._id, { action: 'initiate', decisionReason: reason });
+                              const res = await adminApi.getRefundRequests();
+                              setRefundRequestsList(res.data?.refundRequests || []);
+                            }}
+                            className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                          >
+                            Approve &amp; Initiate
+                          </button>
+                          <button
+                            onClick={async () => {
+                              const reason = window.prompt('Enter rejection reason:');
+                              if (!reason) return;
+                              await adminApi.reviewRefundRequest(r._id, { action: 'reject', decisionReason: reason });
+                              const res = await adminApi.getRefundRequests();
+                              setRefundRequestsList(res.data?.refundRequests || []);
+                            }}
+                            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-slate-900 mb-3">Support &amp; Grievance Tickets</h2>
+            {supportTicketsList.length === 0 ? (
+              <p className="text-xs text-slate-500">No support tickets submitted yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100 text-xs">
+                {supportTicketsList.map((t) => (
+                  <div key={t._id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="font-bold text-slate-900">
+                        {t.referenceNumber} {t.isGrievance ? '[GRIEVANCE]' : ''} • {t.subject}
+                      </p>
+                      <p className="text-slate-600">
+                        {t.name} ({t.email}) • Category: {t.category} {t.orderId ? `• Order: ${t.orderId}` : ''}
+                      </p>
+                      <p className="text-slate-500 mt-0.5">{t.description}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={t.status === 'resolved' || t.status === 'closed' ? 'success' : 'warning'}>
+                        {t.status}
+                      </Badge>
+                      {t.status !== 'resolved' && (
+                        <button
+                          onClick={async () => {
+                            await adminApi.updateSupportTicket(t._id, { status: 'resolved' });
+                            const res = await adminApi.getSupportTickets();
+                            setSupportTicketsList(res.data?.tickets || []);
+                          }}
+                          className="rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white hover:bg-indigo-700"
+                        >
+                          Mark Resolved
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

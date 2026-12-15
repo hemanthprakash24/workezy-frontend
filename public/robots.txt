@@ -4,6 +4,9 @@
 User-agent: GPTBot
 Allow: /
 Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -32,12 +35,23 @@ Disallow: /admin
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 Allow: /
 Disallow: /admin
 

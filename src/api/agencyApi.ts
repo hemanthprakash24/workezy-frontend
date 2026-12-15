@@ -24,6 +24,7 @@ export const agencyApi = {
     }),
   analyzeJd: (title: string, description: string, preserveManualTitle: boolean = false) =>
     api.post('/requirements/analyze-jd', { title, description, preserveManualTitle }),
+  getJdAnalyzeStatus: (jobId: string) => api.get(`/requirements/analyze-status/${jobId}`),
   resolveSynonyms: (skill?: string, title?: string) =>
     api.get('/requirements/resolve-synonyms', { params: { skill, title } }),
   normalizeSkills: (payload: { rawText?: string; skills?: string[] }) =>
