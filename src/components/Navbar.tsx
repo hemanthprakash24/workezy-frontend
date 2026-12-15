@@ -13,7 +13,8 @@ import {
   Layers,
   Coins,
   FileCheck,
-  Zap
+  Zap,
+  ArrowRight
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -107,7 +108,7 @@ export const Navbar: React.FC = () => {
                   to="/agency"
                   className="flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-indigo-800 hover:bg-indigo-100 transition"
                 >
-                  <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> Agency Recruiter Portal
+                  <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> HireSmart Workspace
                 </Link>
               )}
 
@@ -141,7 +142,7 @@ export const Navbar: React.FC = () => {
             </div>
           ) : isAgencyRoute ? (
             <div className="hidden items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-xs text-indigo-800 md:flex">
-              <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> Agency Recruitment Portal
+              <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> HireSmart Workspace
             </div>
           ) : isAdminRoute ? (
             <div className="hidden items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200/60 px-3 py-1 font-semibold text-xs text-purple-800 md:flex">
@@ -150,36 +151,15 @@ export const Navbar: React.FC = () => {
           ) : (
             /* Commercial Public Navigation Links */
             <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-              <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700">
-                <Briefcase className="h-4 w-4" /> Browse Jobs
+              <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">
+                <Briefcase className="h-4 w-4" /> Find Jobs
               </Link>
-              <Link to="/academy" className="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-indigo-700">
+              <Link to="/academy" className="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
                 <Layers className="h-4 w-4 text-indigo-600" /> Academy
               </Link>
-              <Link to="/demo" className="flex items-center gap-1.5 font-semibold text-indigo-600 hover:text-indigo-700">
-                <Sparkles className="h-4 w-4" /> Live Demo
+              <Link to="/demo" className="flex items-center gap-1.5 font-semibold text-indigo-600 hover:text-indigo-700 whitespace-nowrap">
+                <Sparkles className="h-4 w-4" /> Explore HireSmart
               </Link>
-              <button
-                type="button"
-                onClick={() => scrollToSection('platform-overview')}
-                className="transition hover:text-emerald-700 cursor-pointer"
-              >
-                Platform Overview
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('evidence-intelligence')}
-                className="transition hover:text-emerald-700 cursor-pointer"
-              >
-                Evidence Intelligence
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('how-it-works')}
-                className="transition hover:text-emerald-700 cursor-pointer"
-              >
-                How It Works
-              </button>
             </div>
           )}
         </div>
@@ -222,18 +202,23 @@ export const Navbar: React.FC = () => {
               </Link>
             </div>
           ) : (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 to="/candidate/login"
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 whitespace-nowrap"
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 whitespace-nowrap"
               >
-                Candidate Sign In
+                Job Seeker Login
               </Link>
               <Link
-                to="/agency/login"
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 whitespace-nowrap"
+                to="/hiresmart"
+                title="Your intelligent recruitment workspace."
+                className="group relative inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 whitespace-nowrap"
               >
-                Agency Login / Register
+                <span>HireSmart</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                <span className="pointer-events-none absolute right-0 top-full mt-2 hidden w-56 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-normal text-slate-100 shadow-lg group-hover:block">
+                  Your intelligent recruitment workspace.
+                </span>
               </Link>
             </div>
           )}

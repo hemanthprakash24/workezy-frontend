@@ -8,6 +8,8 @@ import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
 import { AuthModal } from '../../components/AuthModal';
 import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
+import { HireSmartBrand } from '../../components/hiresmart/HireSmartBrand';
+import { HireSmartLoader } from '../../components/hiresmart/HireSmartLoader';
 import {
   Briefcase,
   Layers,
@@ -23,18 +25,23 @@ import {
   Mail,
   MapPin,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  LayoutDashboard,
+  Settings,
+  HelpCircle,
+  Search,
+  FileText,
 } from 'lucide-react';
 
 export const AgencyDashboard: React.FC = () => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   const [data, setData] = useState<any>(null);
   const [requirements, setRequirements] = useState<any[]>([]);
   const [slots, setSlots] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [walletData, setWalletData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'requirements' | 'clients' | 'slots' | 'wallet'>('requirements');
+  const [activeTab, setActiveTab] = useState<'overview' | 'requirements' | 'clients' | 'slots' | 'wallet' | 'settings'>('overview');
   const [emailPref, setEmailPref] = useState<'immediate' | 'daily_summary' | 'disabled'>('immediate');
   const [savingEmailPref, setSavingEmailPref] = useState(false);
 
@@ -249,177 +256,258 @@ export const AgencyDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <GlobalLoadingModal
-        isOpen={true}
-        title="Loading Agency Workspace..."
-        context="jobs"
-      />
+      <div className="mx-auto max-w-4xl px-4 py-16">
+        <HireSmartLoader stage="requirements" message="Loading your HireSmart Workspace…" />
+      </div>
     );
   }
 
   const { stats, agency } = data || {};
+  const recruiterName = user?.fullName?.split(' ')[0] || agency?.name || 'Recruiter';
+
+  const sidebarItems: Array<{ id: typeof activeTab; label: string; icon: React.ReactNode }> = [
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'requirements', label: `Job Requirements (${requirements.length})`, icon: <Briefcase className="h-4 w-4" /> },
+    { id: 'clients', label: `Clients (${clients.length})`, icon: <Building2 className="h-4 w-4" /> },
+    { id: 'slots', label: `HireSmart Plans (${slots.length})`, icon: <Layers className="h-4 w-4" /> },
+    { id: 'wallet', label: 'Wallet & Billing', icon: <Coins className="h-4 w-4" /> },
+    { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
+  ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {!isAuthenticated && (
-        <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
-            <div>
-              <p className="font-bold">Viewing Recruitment Agency Portal in Guest Mode</p>
-              <p className="text-amber-700">Sign in to your agency recruiter account or quick-switch to manage slots, client requisitions, and wallet balances.</p>
+    <div className="min-h-[85vh] bg-[#F8FAFC]">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {!isAuthenticated && (
+          <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
+              <div>
+                <p className="font-bold">Viewing HireSmart Workspace in Guest Mode</p>
+                <p className="text-amber-700">Sign in to your recruiter account to manage requirements, client pipelines, and HireSmart Wallet balances.</p>
+              </div>
             </div>
-          </div>
-          <button
-            onClick={() => setIsAuthModalOpen(true)}
-            className="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-semibold text-white shadow hover:bg-indigo-700 transition"
-          >
-            Sign In / Switch Persona
-          </button>
-        </div>
-      )}
-
-      {/* Top Welcome Bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">{agency?.name || 'Recruitment Agency'}</h1>
-              <Badge variant="success">Tenant Isolated</Badge>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Official Email: {agency?.officialEmail} • City: {agency?.city} • GST: {agency?.gstNumber || '29ABCDE1234F1Z5'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
-              <span>Email Alerts:</span>
-              <select
-                aria-label="Application email notification preference"
-                value={emailPref}
-                disabled={savingEmailPref}
-                onChange={(e) =>
-                  handleEmailPrefChange(
-                    e.target.value as 'immediate' | 'daily_summary' | 'disabled'
-                  )
-                }
-                className="bg-transparent font-bold text-indigo-700 focus:outline-none cursor-pointer"
-              >
-                <option value="immediate">Immediate</option>
-                <option value="daily_summary">Daily Summary</option>
-                <option value="disabled">Disabled</option>
-              </select>
-            </label>
             <button
-              onClick={() => setIsSlotModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition shadow-sm"
+              onClick={() => setIsAuthModalOpen(true)}
+              className="shrink-0 rounded-lg bg-[#4F46E5] px-3.5 py-1.5 font-semibold text-white shadow hover:bg-indigo-700 transition"
             >
-              <Layers className="h-4 w-4" /> Buy Slots (₹2,500)
+              Login to HireSmart
             </button>
-            <button
-              onClick={() => setIsWalletModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition shadow-sm"
-            >
-              <Coins className="h-4 w-4" /> Wallet: ₹{agency?.walletBalanceRupees || 0}
-            </button>
-            <Link
-              to="/agency/job-postings/new"
-              className="flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-sm"
-            >
-              <Plus className="h-4 w-4" /> Post Free Job
-            </Link>
-            <Link
-              to="/agency/requirements/new"
-              className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
-            >
-              <Plus className="h-4 w-4" /> Create Requirement
-            </Link>
           </div>
-        </div>
-      </div>
+        )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Available Slots</span>
-            <div className="h-8 w-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Layers className="h-4 w-4" />
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Sidebar Navigation */}
+          <aside className="lg:col-span-3">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sticky top-20 space-y-5">
+              <div className="border-b border-slate-100 pb-4">
+                <HireSmartBrand size="sm" showPoweredBy />
+                <p className="mt-2 text-xs font-semibold text-[#0F172A] truncate">{agency?.name || 'HireSmart Workspace'}</p>
+                <p className="text-[11px] text-[#64748B] truncate">{agency?.city || 'Tenant Isolated'}</p>
+              </div>
+
+              <nav aria-label="HireSmart Workspace navigation" className="space-y-1">
+                {sidebarItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      activeTab === item.id
+                        ? 'bg-indigo-50 text-[#4F46E5]'
+                        : 'text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {item.icon}
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                ))}
+                <Link
+                  to="/agency/requirements/new"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
+                >
+                  <Search className="h-4 w-4" /> Talent Search (New Req)
+                </Link>
+                <Link
+                  to="/agency/job-postings/new"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
+                >
+                  <FileText className="h-4 w-4" /> Post a Job
+                </Link>
+                <Link
+                  to="/contact"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
+                >
+                  <HelpCircle className="h-4 w-4" /> HireSmart Support
+                </Link>
+              </nav>
             </div>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 mt-3">{stats?.availableSlots || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">{stats?.occupiedSlots || 0} slots actively occupied</p>
-        </div>
+          </aside>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Active Requirements</span>
-            <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Briefcase className="h-4 w-4" />
+          {/* Main Workspace Area */}
+          <div className="lg:col-span-9 space-y-6">
+            {/* Dashboard Header */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
+                      Good morning, {recruiterName}
+                    </h1>
+                    <Badge variant="success">Verified Workspace</Badge>
+                  </div>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    Find the right talent. Make smarter hiring decisions.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    to="/agency/job-postings/new"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-slate-50 transition"
+                  >
+                    <Plus className="h-4 w-4 text-[#10B981]" /> Post a Job
+                  </Link>
+                  <Link
+                    to="/agency/requirements/new"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-sm"
+                  >
+                    <Plus className="h-4 w-4" /> Create Requirement
+                  </Link>
+                </div>
+              </div>
             </div>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 mt-3">{stats?.activeRequirements || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">Live client positions</p>
-        </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Clients</span>
-            <div className="h-8 w-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-              <Users className="h-4 w-4" />
+            {/* Compact Real-Data Metric Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Active Requirements</span>
+                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{stats?.activeRequirements || 0}</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">{stats?.availableSlots || 0} slots available</p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Clients</span>
+                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{clients.length || 0}</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">Isolated client accounts</p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Occupied Slots</span>
+                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{stats?.occupiedSlots || 0}</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">30-day active lifecycle</p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">HireSmart Wallet</span>
+                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">₹{agency?.walletBalanceRupees || 0}</p>
+                <button
+                  type="button"
+                  onClick={() => setIsWalletModalOpen(true)}
+                  className="text-[11px] font-semibold text-[#4F46E5] hover:underline mt-0.5"
+                >
+                  Top up wallet →
+                </button>
+              </div>
             </div>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 mt-3">{clients.length || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">Enterprise hiring accounts</p>
-        </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Wallet Balance</span>
-            <div className="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Coins className="h-4 w-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900 mt-3">₹{agency?.walletBalanceRupees || 0}</p>
-          <p className="text-xs text-slate-500 mt-1">60-day credit validity ledger</p>
-        </div>
-      </div>
+            {/* Overview Quick Actions & Recent Requirements */}
+            {activeTab === 'overview' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h2 className="text-base font-bold text-[#0F172A]">Recent Job Requirements</h2>
+                      <p className="text-xs text-[#64748B]">Select a requirement to review AI-matched candidates and applications.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('requirements')}
+                      className="text-xs font-semibold text-[#4F46E5] hover:underline"
+                    >
+                      View all →
+                    </button>
+                  </div>
+                  {requirements.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-[#64748B]">
+                      No job requirements yet. Click <strong>Create Requirement</strong> to analyze your first JD.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-slate-100">
+                      {requirements.slice(0, 5).map((req) => (
+                        <div key={req._id} className="py-3 flex items-center justify-between gap-4">
+                          <div>
+                            <p className="text-sm font-bold text-[#0F172A]">{req.title}</p>
+                            <p className="text-xs text-[#64748B]">{req.location || 'Remote / India'} • {req.status}</p>
+                          </div>
+                          <Link
+                            to={`/agency/requirements/${req._id}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-50"
+                          >
+                            Open <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 mb-6 space-x-6 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('requirements')}
-          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === 'requirements' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
-          }`}
-        >
-          Active Requirements ({requirements.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('clients')}
-          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === 'clients' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
-          }`}
-        >
-          Client Management ({clients.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('slots')}
-          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === 'slots' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
-          }`}
-        >
-          Requirement Slots Lifecycle ({slots.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('wallet')}
-          className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === 'wallet' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'
-          }`}
-        >
-          Rupee Wallet & Invoices
-        </button>
-      </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold text-[#0F172A]">HireSmart Plans</p>
+                      <p className="text-xs text-[#64748B] mt-0.5">Purchase requirement slots (₹2,500 + GST)</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsSlotModalOpen(true)}
+                      className="rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100"
+                    >
+                      Buy Slots
+                    </button>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold text-[#0F172A]">Client Organizations</p>
+                      <p className="text-xs text-[#64748B] mt-0.5">Add a hiring client to your workspace</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsClientModalOpen(true)}
+                      className="rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                    >
+                      Add Client
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Settings Tab */}
+            {activeTab === 'settings' && (
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4">
+                <h2 className="text-base font-bold text-[#0F172A]">HireSmart Workspace Settings</h2>
+                <p className="text-xs text-[#64748B]">
+                  Organization: <strong>{agency?.name}</strong> • Official Email: <strong>{agency?.officialEmail}</strong> • City: <strong>{agency?.city}</strong>
+                </p>
+                <div className="pt-2">
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Application Email Notification Preference
+                  </label>
+                  <select
+                    aria-label="Application email notification preference"
+                    value={emailPref}
+                    disabled={savingEmailPref}
+                    onChange={(e) =>
+                      handleEmailPrefChange(e.target.value as 'immediate' | 'daily_summary' | 'disabled')
+                    }
+                    className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
+                  >
+                    <option value="immediate">Immediate email per application</option>
+                    <option value="daily_summary">Daily application summary</option>
+                    <option value="disabled">Disable application emails</option>
+                  </select>
+                </div>
+              </div>
+            )}
 
       {/* Tab 1: Requirements List */}
       {activeTab === 'requirements' && (
@@ -860,6 +948,9 @@ export const AgencyDashboard: React.FC = () => {
         }}
         initialRole="agency_admin"
       />
+        </div>
+      </div>
+      </div>
     </div>
   );
 };

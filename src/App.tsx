@@ -25,6 +25,7 @@ import { RequirementDetail } from './pages/agency/RequirementDetail';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
+import { HireSmartLandingPage } from './pages/hiresmart/HireSmartLandingPage';
 import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
 import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
 import { AcademyPlayerPage } from './pages/academy/AcademyPlayerPage';
@@ -56,9 +57,12 @@ export const App: React.FC = () => {
             <Route path="/shipping-and-delivery-policy" element={<ShippingDeliveryPolicyPage />} />
             <Route path="/grievance-redressal" element={<GrievanceRedressalPage />} />
 
-            {/* Public Authentication Portals */}
+            {/* Public Authentication & HireSmart Portals */}
+            <Route path="/hiresmart" element={<HireSmartLandingPage />} />
+            <Route path="/hiresmart/login" element={<AgencyLogin initialTab="login" />} />
+            <Route path="/hiresmart/register" element={<AgencyLogin initialTab="register" />} />
             <Route path="/candidate/login" element={<CandidateLogin />} />
-            <Route path="/agency/login" element={<AgencyLogin />} />
+            <Route path="/agency/login" element={<AgencyLogin initialTab="login" />} />
 
             {/* Private Super Admin Login */}
             <Route path="/admin/login" element={<AdminLogin />} />
@@ -134,7 +138,7 @@ export const App: React.FC = () => {
               <ul className="mt-2.5 space-y-1.5">
                 <li><Link to="/about" className="hover:text-indigo-600 transition">About Us</Link></li>
                 <li><Link to="/contact" className="hover:text-indigo-600 transition">Contact Us</Link></li>
-                <li><Link to="/agency/login" className="hover:text-indigo-600 transition">For Recruiters</Link></li>
+                <li><Link to="/hiresmart" className="hover:text-indigo-600 transition">HireSmart (For Recruiters)</Link></li>
               </ul>
             </div>
             <div>

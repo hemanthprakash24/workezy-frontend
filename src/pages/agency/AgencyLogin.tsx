@@ -3,15 +3,20 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
 import { agencyApi } from '../../api/agencyApi';
-import { Building2, Mail, Phone, MapPin, User, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { Building2, Mail, Phone, MapPin, User, AlertCircle, CheckCircle, ArrowRight, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
 import { PasswordInput } from '../../components/PasswordInput';
 import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
+import { HireSmartBrand } from '../../components/hiresmart/HireSmartBrand';
+import { HSMatchTierBadge } from '../../components/hiresmart/HireSmartUI';
 
-export const AgencyLogin: React.FC = () => {
+export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ initialTab = 'login' }) => {
   const navigate = useNavigate();
   const { setAuth, user, isAuthenticated } = useAuthStore();
 
-  const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  const [activeTab, setActiveTab] = useState<'login' | 'register'>(initialTab);
+  const [organizationType, setOrganizationType] = useState<
+    'recruitment_agency' | 'staffing_company' | 'corporate_employer' | 'independent_recruiter'
+  >('recruitment_agency');
   const [authMethod, setAuthMethod] = useState<'password' | 'otp'>('password');
 
   // Login form
@@ -127,45 +132,103 @@ export const AgencyLogin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
-            <Building2 className="h-6 w-6" />
-          </div>
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-            Agency Recruitment Portal
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Manage client requirements, post slots, unlock candidates, and manage wallet.
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] grid lg:grid-cols-12">
+      {/* Left Brand & Intelligence Panel (Hidden on small mobile to prioritize form) */}
+      <div className="hidden lg:flex lg:col-span-6 flex-col justify-between bg-slate-900 p-10 xl:p-14 text-white relative overflow-hidden">
+        <div className="relative z-10">
+          <HireSmartBrand size="lg" showTagline showPoweredBy inverted />
+          <h1 className="mt-8 text-3xl font-extrabold tracking-tight leading-tight">
+            Great hiring starts with better intelligence.
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+            Analyze job descriptions, enforce mandatory project-skill rules, and shortlist candidates backed by verified
+            project evidence.
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex border-b border-slate-200">
-          <button
-            type="button"
-            onClick={() => { setActiveTab('login'); setError(null); }}
-            className={`flex-1 pb-2.5 text-xs font-semibold border-b-2 transition ${
-              activeTab === 'login'
-                ? 'border-indigo-600 text-indigo-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Agency Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => { setActiveTab('register'); setError(null); }}
-            className={`flex-1 pb-2.5 text-xs font-semibold border-b-2 transition ${
-              activeTab === 'register'
-                ? 'border-indigo-600 text-indigo-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Register Agency
-          </button>
+        {/* Illustrative Synthetic Cards */}
+        <div className="relative z-10 my-8 space-y-3 max-w-md">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-800/80 backdrop-blur p-4 shadow-lg">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-white">Senior Backend Engineer (Sample)</span>
+              <HSMatchTierBadge score={86} />
+            </div>
+            <p className="mt-1.5 text-[11px] text-slate-300">
+              Current project evidence: Node.js, PostgreSQL, Microservices • 4/4 Mandatory Verified
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 backdrop-blur p-4 ml-6">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-100">AI Skill &amp; Experience Analysis</span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                <ShieldCheck className="h-3.5 w-3.5" /> Evidence Grounded
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] text-slate-400">
+              Current-project proof separated from past roles and general skills.
+            </p>
+          </div>
         </div>
+
+        <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-5">
+          <span>HireSmart by Workezzy</span>
+          <Link to="/demo" className="inline-flex items-center gap-1 font-semibold text-indigo-300 hover:text-white">
+            <Sparkles className="h-3.5 w-3.5" /> Explore Live Demo
+          </Link>
+        </div>
+      </div>
+
+      {/* Right Authentication Panel */}
+      <div className="lg:col-span-6 flex items-center justify-center px-4 py-10 sm:px-8">
+        <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 shadow-sm">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]">
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Workezzy
+            </Link>
+            <Link to="/demo" className="text-xs font-semibold text-[#4F46E5] hover:underline">
+              Explore demo
+            </Link>
+          </div>
+
+          <div>
+            <div className="lg:hidden mb-3">
+              <HireSmartBrand size="sm" showTagline />
+            </div>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+              {activeTab === 'login' ? 'Welcome to HireSmart' : 'Build your next great team.'}
+            </h2>
+            <p className="mt-1 text-xs text-[#64748B]">
+              {activeTab === 'login'
+                ? 'Your next great hire starts here.'
+                : 'Join HireSmart and experience intelligent recruitment.'}
+            </p>
+          </div>
+
+          {/* Tab Switcher */}
+          <div className="flex border-b border-slate-200">
+            <button
+              type="button"
+              onClick={() => { setActiveTab('login'); setError(null); }}
+              className={`flex-1 pb-2.5 text-xs font-semibold border-b-2 transition ${
+                activeTab === 'login'
+                  ? 'border-[#4F46E5] text-[#4F46E5]'
+                  : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+              }`}
+            >
+              Login to HireSmart
+            </button>
+            <button
+              type="button"
+              onClick={() => { setActiveTab('register'); setError(null); }}
+              className={`flex-1 pb-2.5 text-xs font-semibold border-b-2 transition ${
+                activeTab === 'register'
+                  ? 'border-[#4F46E5] text-[#4F46E5]'
+                  : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+              }`}
+            >
+              Join HireSmart
+            </button>
+          </div>
 
         {error && (
           <div className="flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200">
@@ -261,15 +324,29 @@ export const AgencyLogin: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow hover:bg-indigo-700 transition disabled:opacity-50"
+              className="w-full rounded-xl bg-[#4F46E5] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
             >
-              {loading ? 'Authenticating...' : 'Sign In to Agency Portal'}
+              {loading ? 'Authenticating...' : 'Login to HireSmart'}
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Agency Name</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Organization Type</label>
+              <select
+                value={organizationType}
+                onChange={(e) => setOrganizationType(e.target.value as any)}
+                className="w-full rounded-lg border border-slate-200 bg-white py-2 px-3 text-xs focus:border-[#4F46E5] focus:outline-none"
+              >
+                <option value="recruitment_agency">Recruitment agency</option>
+                <option value="staffing_company">Staffing company</option>
+                <option value="corporate_employer">Corporate employer</option>
+                <option value="independent_recruiter">Independent recruiter</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Organization / Agency Name</label>
               <div className="relative">
                 <Building2 className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
@@ -377,17 +454,18 @@ export const AgencyLogin: React.FC = () => {
             <button
               type="submit"
               disabled={loading || !acceptedTerms}
-              className="w-full mt-2 rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow hover:bg-indigo-700 transition disabled:opacity-50"
+              className="w-full mt-2 rounded-xl bg-[#4F46E5] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition disabled:opacity-50"
             >
-              {loading ? 'Registering Agency...' : 'Complete Agency Registration'}
+              {loading ? 'Creating HireSmart Workspace...' : 'Join HireSmart'}
             </button>
           </form>
         )}
 
-        <div className="pt-4 border-t border-slate-100 text-center">
-          <p className="text-[11px] text-slate-400">
-            Workessy Agency Recruiter Portal. Includes 1 complimentary 30-day requirement slot.
-          </p>
+          <div className="pt-4 border-t border-slate-100 text-center">
+            <p className="text-[11px] text-[#64748B]">
+              HireSmart by Workezzy • Includes 1 complimentary 30-day requirement slot.
+            </p>
+          </div>
         </div>
       </div>
 

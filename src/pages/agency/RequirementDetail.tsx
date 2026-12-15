@@ -886,50 +886,67 @@ export const RequirementDetail: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Live Match-Quality Distribution */}
+          {/* HireSmart AI Match-Quality Distribution */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
             <button
               onClick={() => handleSelectTier('80_plus')}
-              className={`rounded-2xl p-5 border text-left transition ${
-                selectedTier === '80_plus' ? 'border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              className={`rounded-2xl p-5 border text-left transition shadow-sm ${
+                selectedTier === '80_plus'
+                  ? 'border-[#10B981] bg-emerald-50/70 ring-2 ring-[#10B981]'
+                  : 'border-slate-200 bg-white hover:border-emerald-300'
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Tier 1: 80% and Above</span>
-              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier80Plus || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">High fit + mandatory passed</p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                Exceptional Match
+              </span>
+              <p className="text-2xl font-black text-[#0F172A] mt-2">{distribution?.tier80Plus || 0}</p>
+              <p className="text-xs text-[#64748B] mt-1">80% and above • Mandatory passed</p>
             </button>
 
             <button
               onClick={() => handleSelectTier('70_to_79')}
-              className={`rounded-2xl p-5 border text-left transition ${
-                selectedTier === '70_to_79' ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              className={`rounded-2xl p-5 border text-left transition shadow-sm ${
+                selectedTier === '70_to_79'
+                  ? 'border-[#4F46E5] bg-indigo-50/70 ring-2 ring-[#4F46E5]'
+                  : 'border-slate-200 bg-white hover:border-indigo-300'
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">Tier 2: 70–79%</span>
-              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier70To79 || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">Strong fit candidates</p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4F46E5]">
+                <span className="h-2 w-2 rounded-full bg-[#4F46E5]" />
+                Strong Match
+              </span>
+              <p className="text-2xl font-black text-[#0F172A] mt-2">{distribution?.tier70To79 || 0}</p>
+              <p className="text-xs text-[#64748B] mt-1">70–79% • High skill alignment</p>
             </button>
 
             <button
               onClick={() => handleSelectTier('50_to_69')}
-              className={`rounded-2xl p-5 border text-left transition ${
-                selectedTier === '50_to_69' ? 'border-amber-500 bg-amber-50/60 ring-2 ring-amber-500' : 'border-slate-200 bg-white hover:border-slate-300'
+              className={`rounded-2xl p-5 border text-left transition shadow-sm ${
+                selectedTier === '50_to_69'
+                  ? 'border-[#F59E0B] bg-amber-50/70 ring-2 ring-[#F59E0B]'
+                  : 'border-slate-200 bg-white hover:border-amber-300'
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Tier 3: 50–69%</span>
-              <p className="text-2xl font-black text-slate-900 mt-2">{distribution?.tier50To69 || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">Moderate fit</p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700">
+                <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+                Potential Match
+              </span>
+              <p className="text-2xl font-black text-[#0F172A] mt-2">{distribution?.tier50To69 || 0}</p>
+              <p className="text-xs text-[#64748B] mt-1">50–69% • Transferable fit</p>
             </button>
 
             <button
               onClick={() => handleSelectTier('below_50')}
               className={`rounded-2xl p-5 border text-left transition ${
-                selectedTier === 'below_50' ? 'border-slate-500 bg-slate-100 ring-2 ring-slate-400' : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+                selectedTier === 'below_50'
+                  ? 'border-slate-500 bg-slate-100 ring-2 ring-slate-400'
+                  : 'border-slate-200 bg-[#F8FAFC] hover:border-slate-300'
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Below 50%</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Below 50%</span>
               <p className="text-2xl font-black text-slate-700 mt-2">{distribution?.tierBelow50 || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">Low relevance or mandatory check failed</p>
+              <p className="text-xs text-[#64748B] mt-1">Low relevance or mandatory unmet</p>
             </button>
           </div>
 
