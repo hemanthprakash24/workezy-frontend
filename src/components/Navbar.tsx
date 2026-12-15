@@ -100,6 +100,12 @@ export const Navbar: React.FC = () => {
                   >
                     <Briefcase className="h-3.5 w-3.5 text-emerald-600" /> Browse Jobs
                   </Link>
+                  <Link
+                    to="/academy"
+                    className="flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 hover:bg-indigo-100 transition"
+                  >
+                    <Layers className="h-3.5 w-3.5 text-indigo-600" /> Academy
+                  </Link>
                 </div>
               )}
 

@@ -68,6 +68,7 @@ interface CandidateRedesignedShellProps {
   onOpenJobAssist: () => void;
   onToggleAutoApply: () => void;
   onNavigateJobs: () => void;
+  onNavigateAcademy?: () => void;
   onReloadProfile: () => Promise<void>;
 }
 
@@ -114,6 +115,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
   onOpenJobAssist,
   onToggleAutoApply,
   onNavigateJobs,
+  onNavigateAcademy,
   onReloadProfile,
 }) => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -173,7 +175,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     ? candidate.resumeIntelligence.review
     : [];
 
-  const navItems: Array<{ id: CandidateTab | 'browse'; label: string; icon: React.ReactNode; badge?: number }> = [
+  const navItems: Array<{ id: CandidateTab | 'browse' | 'academy'; label: string; icon: React.ReactNode; badge?: number }> = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'profile', label: 'My Profile', icon: <User className="h-4 w-4" /> },
     { id: 'career', label: 'Career Journey', icon: <Briefcase className="h-4 w-4" /> },
@@ -181,15 +183,24 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     { id: 'projects', label: 'Projects', icon: <FolderGit2 className="h-4 w-4" />, badge: projects.length },
     { id: 'insights', label: 'Resume Insights', icon: <Sparkles className="h-4 w-4" /> },
     { id: 'browse', label: 'Browse Jobs', icon: <Compass className="h-4 w-4" /> },
+    { id: 'academy', label: 'Workezzy Academy', icon: <GraduationCap className="h-4 w-4 text-indigo-600" /> },
     { id: 'applications', label: 'My Applications', icon: <FileText className="h-4 w-4" />, badge: applications.length },
     { id: 'job_assist', label: 'Job Assist', icon: <Sparkles className="h-4 w-4" /> },
     { id: 'consent', label: 'Settings & Privacy', icon: <Shield className="h-4 w-4" /> },
   ];
 
-  const handleNavClick = (id: CandidateTab | 'browse') => {
+  const handleNavClick = (id: CandidateTab | 'browse' | 'academy') => {
     setMobileNavOpen(false);
     if (id === 'browse') {
       onNavigateJobs();
+      return;
+    }
+    if (id === 'academy') {
+      if (onNavigateAcademy) {
+        onNavigateAcademy();
+      } else if (typeof window !== 'undefined') {
+        window.location.assign('/academy');
+      }
       return;
     }
     setActiveTab(id);
@@ -527,7 +538,30 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                 </div>
               </div>
 
-              <div className="xl:col-span-1">
+              <div className="xl:col-span-1 space-y-4">
+                <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-4 shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                        <GraduationCap className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">Workezzy Academy</p>
+                        <p className="text-[11px] text-slate-600">Self-paced career courses</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onNavigateAcademy) onNavigateAcademy();
+                        else if (typeof window !== 'undefined') window.location.assign('/academy');
+                      }}
+                      className="shrink-0 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition"
+                    >
+                      Browse Academy
+                    </button>
+                  </div>
+                </div>
                 <CandidateInsightsPanel
                   candidate={candidate}
                   skills={allSkills}

@@ -530,6 +530,7 @@ export const CandidateDashboard: React.FC = () => {
               onOpenJobAssist={() => setIsJobAssistModalOpen(true)}
               onToggleAutoApply={handleToggleAutoApply}
               onNavigateJobs={() => navigate('/jobs')}
+              onNavigateAcademy={() => navigate('/academy')}
               onReloadProfile={loadProfile}
             />
 
