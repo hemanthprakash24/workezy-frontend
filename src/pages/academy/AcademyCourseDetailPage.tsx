@@ -62,7 +62,8 @@ export const AcademyCourseDetailPage: React.FC = () => {
 
   const handleEnroll = async () => {
     if (!isAuthenticated) {
-      navigate('/candidate/login');
+      const targetPath = `/academy/${data?.course?.slug || slug || ''}`;
+      navigate(`/candidate/login?redirect=${encodeURIComponent(targetPath)}`);
       return;
     }
     if (!data?.course?._id) return;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
 import { warmupBackend } from '../../api/client';
@@ -9,6 +9,10 @@ import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 export const CandidateLogin: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawRedirect = searchParams.get('redirect') || '';
+  const redirectTarget =
+    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/candidate';
   const { setAuth, user, isAuthenticated } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
@@ -44,9 +48,9 @@ export const CandidateLogin: React.FC = () => {
 
   React.useEffect(() => {
     if (isAuthenticated && user?.role === 'candidate') {
-      navigate('/candidate', { replace: true });
+      navigate(redirectTarget, { replace: true });
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, navigate, redirectTarget]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +77,7 @@ export const CandidateLogin: React.FC = () => {
         }
 
         setAuth(res.data.token, loggedUser);
-        navigate('/candidate', { replace: true });
+        navigate(redirectTarget, { replace: true });
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Authentication failed. Please check your credentials.');
@@ -129,7 +133,7 @@ export const CandidateLogin: React.FC = () => {
 
       if (res.data.success) {
         setAuth(res.data.token, res.data.user);
-        navigate('/candidate', { replace: true });
+        navigate(redirectTarget, { replace: true });
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Candidate registration failed.');
