@@ -54,14 +54,14 @@ const safeStorage = {
   },
 };
 
-// Purge any legacy persisted Super Admin tokens from localStorage so admin sessions stay strictly session-scoped
+// Purge any legacy persisted portal tokens from localStorage so every browser tab is strictly session-isolated
 try {
   if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.removeItem('workessy_token_admin');
-    window.localStorage.removeItem('workessy_user_admin');
-    if (window.localStorage.getItem('workessy_last_portal') === 'admin') {
-      window.localStorage.removeItem('workessy_last_portal');
-    }
+    ['admin', 'agency', 'candidate'].forEach((p) => {
+      window.localStorage.removeItem(`workessy_token_${p}`);
+      window.localStorage.removeItem(`workessy_user_${p}`);
+    });
+    window.localStorage.removeItem('workessy_last_portal');
   }
 } catch {}
 
@@ -70,14 +70,14 @@ export function getPortalFromPath(pathname?: string): PortalScope {
     pathname ??
     (typeof window !== 'undefined' ? window.location.pathname : '/');
   if (path.startsWith('/admin')) return 'admin';
-  if (path.startsWith('/agency')) return 'agency';
+  if (path.startsWith('/agency') || path.startsWith('/hiresmart')) return 'agency';
   if (path.startsWith('/candidate') || path.startsWith('/jobs')) return 'candidate';
-  // On public/shared routes ('/', '/demo', '/academy', etc.), never auto-hydrate Super Admin
-  const last = safeStorage.getItem('workessy_last_portal') as PortalScope | null;
+  // On public/shared routes ('/', '/demo', '/academy', etc.), check ONLY this tab's sessionStorage
+  const last = safeStorage.getItem('workessy_last_portal', true) as PortalScope | null;
   if (last === 'agency' || last === 'candidate') {
-    if (safeStorage.getItem(`workessy_token_${last}`)) return last;
+    if (safeStorage.getItem(`workessy_token_${last}`, true)) return last;
   }
-  if (safeStorage.getItem('workessy_token_agency')) return 'agency';
+  if (safeStorage.getItem('workessy_token_agency', true)) return 'agency';
   return 'candidate';
 }
 
@@ -88,19 +88,20 @@ export function getPortalFromRole(role?: User['role']): PortalScope {
 }
 
 export function getTokenForPortal(portal: PortalScope): string | null {
-  return safeStorage.getItem(`workessy_token_${portal}`, portal === 'admin') || null;
+  return safeStorage.getItem(`workessy_token_${portal}`, true) || null;
 }
 
 export function clearPortalSession(portal: PortalScope): void {
-  const useSession = portal === 'admin';
-  safeStorage.removeItem(`workessy_token_${portal}`, useSession);
-  safeStorage.removeItem(`workessy_user_${portal}`, useSession);
+  safeStorage.removeItem(`workessy_token_${portal}`, true);
+  safeStorage.removeItem(`workessy_user_${portal}`, true);
+  if (safeStorage.getItem('workessy_last_portal', true) === portal) {
+    safeStorage.removeItem('workessy_last_portal', true);
+  }
 }
 
 function readPortalSession(portal: PortalScope): { token: string | null; user: User | null } {
-  const useSession = portal === 'admin';
-  const savedToken = safeStorage.getItem(`workessy_token_${portal}`, useSession);
-  const savedUser = safeStorage.getItem(`workessy_user_${portal}`, useSession);
+  const savedToken = safeStorage.getItem(`workessy_token_${portal}`, true);
+  const savedUser = safeStorage.getItem(`workessy_user_${portal}`, true);
   let parsedUser: User | null = null;
   if (savedUser) {
     try {
@@ -120,11 +121,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
     isAuthenticated: Boolean(initial.token && initial.user),
     setAuth: (token: string, user: User) => {
       const portal = getPortalFromRole(user.role);
-      const useSession = portal === 'admin';
-      safeStorage.setItem(`workessy_token_${portal}`, token, useSession);
-      safeStorage.setItem(`workessy_user_${portal}`, JSON.stringify(user), useSession);
+      safeStorage.setItem(`workessy_token_${portal}`, token, true);
+      safeStorage.setItem(`workessy_user_${portal}`, JSON.stringify(user), true);
       if (portal !== 'admin') {
-        safeStorage.setItem('workessy_last_portal', portal);
+        safeStorage.setItem('workessy_last_portal', portal, true);
       }
       set({ token, user, isAuthenticated: true });
     },
@@ -134,6 +134,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         typeof window !== 'undefined' &&
         (window.location.pathname.startsWith('/admin') ||
           window.location.pathname.startsWith('/agency') ||
+          window.location.pathname.startsWith('/hiresmart') ||
           window.location.pathname.startsWith('/candidate'))
           ? getPortalFromPath(window.location.pathname)
           : getPortalFromRole(currentUser?.role);
