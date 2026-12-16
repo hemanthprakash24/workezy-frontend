@@ -1461,12 +1461,28 @@ export const RequirementCreate: React.FC = () => {
             )}
 
             {analysisStatus === 'completed' && !analyzing && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-800 flex items-center justify-between">
-                <span className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  AI analysis completed ({analysisProviderUsed === 'ai_provider' ? 'AI Provider' : 'Deterministic Intelligence Engine'}). Review extracted designations, skills, and conflicts below.
-                </span>
-              </div>
+              analysisProviderUsed === 'ai_provider' ? (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-800 flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    AI Semantic Analysis completed. Review extracted designations, skills, and priorities below.
+                  </span>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                    AI engine temporarily unavailable — showing incomplete deterministic preview (Review Required).
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAnalyzeJD}
+                    className="shrink-0 rounded-lg bg-amber-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-amber-700"
+                  >
+                    Retry AI Analysis
+                  </button>
+                </div>
+              )
             )}
 
             {analysisStatus === 'failed' && analysisError && (
