@@ -638,17 +638,27 @@ export const RequirementCreate: React.FC = () => {
     return cleaned.replace(/[^a-z0-9]/g, '');
   };
 
-  // Extract multi-word tokens respecting double and single quotes
+  // Extract multi-word tokens respecting double/single quotes and Boolean operators
   const parseKeywordsWithQuotes = (rawText: string): string[] => {
     if (!rawText || !rawText.trim()) return [];
+    // If Boolean operators/parens are present, strip parens/operators safely while keeping quoted phrases intact
     const tokens: string[] = [];
-    const regex = /(?:\"([^\"]+)\"|'([^']+)'|([^,;\n\r]+))/g;
+    const regex = /(?:\"((?:\\.|[^\"])*)\"|'((?:\\.|[^'])*)'|([^,;\n\r()]+))/g;
     let match: RegExpExecArray | null;
     while ((match = regex.exec(rawText)) !== null) {
-      const phrase = (match[1] || match[2] || match[3] || '').trim();
-      if (phrase.length >= 2) {
-        tokens.push(phrase);
+      if (match[1] !== undefined || match[2] !== undefined) {
+        const quotedPhrase = (match[1] ?? match[2] ?? '').replace(/\\(.)/g, '$1').trim();
+        if (quotedPhrase.length >= 2) tokens.push(quotedPhrase);
+        continue;
       }
+      const rawPart = (match[3] || '').trim();
+      if (!rawPart) continue;
+      // Split unquoted chunk on standalone Boolean operators AND / OR / NOT
+      const subParts = rawPart
+        .split(/\s+(?:AND|OR|NOT)\s+|^(?:AND|OR|NOT)\s+|\s+(?:AND|OR|NOT)$/i)
+        .map((p) => p.trim())
+        .filter((p) => p.length >= 2 && !/^(AND|OR|NOT)$/i.test(p));
+      tokens.push(...subParts);
     }
     return tokens;
   };
@@ -700,8 +710,9 @@ export const RequirementCreate: React.FC = () => {
             weight: 6,
             minYearsExperience: 0,
             synonyms: syns,
-            groupType: item.acceptableAlternatives?.length > 0 ? 'or_alternative' : 'single',
-            acceptableAlternatives: item.acceptableAlternatives || [],
+            // Require explicit recruiter authorization before enabling OR-alternative product substitutes
+            groupType: 'single',
+            acceptableAlternatives: [],
             compositeSkills: [],
             parentTechnology: item.parentTechnology,
             newSynonymInput: '',
