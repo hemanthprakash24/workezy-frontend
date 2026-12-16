@@ -1,11 +1,14 @@
 import api from './client';
 
 export interface CreateOrderParams {
-  itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'wallet_topup';
+  itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'wallet_topup' | 'academy_course_purchase';
   quantity?: number;
   packageType?: 'pkg_30' | 'pkg_50';
   requirementId?: string;
   amountRupees?: number;
+  courseId?: string;
+  policyAccepted?: boolean;
+  policyVersion?: string;
 }
 
 export interface VerifyPaymentParams {
@@ -17,6 +20,7 @@ export interface VerifyPaymentParams {
   packageType?: string;
   requirementId?: string;
   amountRupees?: number;
+  courseId?: string;
 }
 
 export const paymentApi = {

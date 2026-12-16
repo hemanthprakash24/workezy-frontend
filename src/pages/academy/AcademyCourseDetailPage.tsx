@@ -5,6 +5,7 @@ import { academyApi } from '../../api/academyApi';
 import { useAuthStore } from '../../store/authStore';
 import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
 import { APPROVED_PRICING, POLICY_VERSION } from '../../config/merchantConfig';
+import { startRazorpayCheckout } from '../../utils/razorpayCheckout';
 
 export const AcademyCourseDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -73,43 +74,29 @@ export const AcademyCourseDetailPage: React.FC = () => {
     }
     try {
       setEnrolling(true);
-      const orderRes = await academyApi.createCourseOrder(data.course._id, POLICY_VERSION);
-      const order = orderRes.data?.order;
-      if (!order) throw new Error('Order creation failed');
-
-      if ((window as any).Razorpay && order.mode === 'live') {
-        const rzp = new (window as any).Razorpay({
-          key: order.keyId,
-          amount: order.amount,
-          currency: order.currency,
-          name: 'Workezzy Academy',
-          description: data.course.title,
-          order_id: order.id,
-          handler: async (resp: any) => {
-            await academyApi.verifyPayment({
-              orderId: resp.razorpay_order_id,
-              paymentId: resp.razorpay_payment_id,
-              signature: resp.razorpay_signature,
-              itemType: 'academy_course_purchase',
-              courseId: data.course._id,
-            });
-            navigate(`/academy/learn/${data.course.slug}`);
-          },
-        });
-        rzp.open();
-      } else {
-        // Test-mode checkout simulation when Razorpay script is in test/offline mode
-        const verifyRes = await academyApi.verifyPayment({
-          orderId: order.id,
-          paymentId: `pay_test_${Date.now()}`,
-          signature: 'test_mode_signature',
+      await startRazorpayCheckout({
+        orderParams: {
           itemType: 'academy_course_purchase',
           courseId: data.course._id,
-        });
-        if (verifyRes.data?.success) {
+          policyAccepted: true,
+          policyVersion: POLICY_VERSION,
+        },
+        description: data.course.title,
+        themeColor: '#10b981',
+        onSuccess: async () => {
           navigate(`/academy/learn/${data.course.slug}`);
-        }
-      }
+        },
+        onCancel: () => {
+          setEnrolling(false);
+        },
+        onError: (msg) => {
+          if (msg.toLowerCase().includes('already enrolled')) {
+            navigate(`/academy/learn/${data.course.slug}`);
+          } else {
+            alert(`Enrollment notice: ${msg}`);
+          }
+        },
+      });
     } catch (err: any) {
       const msg = err?.response?.data?.message || err.message;
       if (err?.response?.status === 409) {
