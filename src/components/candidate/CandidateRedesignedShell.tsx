@@ -175,6 +175,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     ? candidate.resumeIntelligence.review
     : [];
 
+  const SHOW_CANDIDATE_BROWSE_JOBS = false;
   const navItems: Array<{ id: CandidateTab | 'browse' | 'academy'; label: string; icon: React.ReactNode; badge?: number }> = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'profile', label: 'My Profile', icon: <User className="h-4 w-4" /> },
@@ -182,7 +183,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     { id: 'skills', label: 'Skill Intelligence', icon: <Layers className="h-4 w-4" />, badge: allSkills.length },
     { id: 'projects', label: 'Projects', icon: <FolderGit2 className="h-4 w-4" />, badge: projects.length },
     { id: 'insights', label: 'Resume Insights', icon: <Sparkles className="h-4 w-4" /> },
-    { id: 'browse', label: 'Browse Jobs', icon: <Compass className="h-4 w-4" /> },
+    ...(SHOW_CANDIDATE_BROWSE_JOBS ? [{ id: 'browse' as const, label: 'Browse Jobs', icon: <Compass className="h-4 w-4" /> }] : []),
     { id: 'academy', label: 'Workezzy Academy', icon: <GraduationCap className="h-4 w-4 text-indigo-600" /> },
     { id: 'applications', label: 'My Applications', icon: <FileText className="h-4 w-4" />, badge: applications.length },
     { id: 'job_assist', label: 'Job Assist', icon: <Sparkles className="h-4 w-4" /> },
@@ -1167,13 +1168,15 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                   No applications submitted yet. Browse open roles or activate Job Assist to let Workezzy apply automatically.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={onNavigateJobs}
-                    className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
-                  >
-                    Browse Jobs
-                  </button>
+                  {SHOW_CANDIDATE_BROWSE_JOBS && (
+                    <button
+                      type="button"
+                      onClick={onNavigateJobs}
+                      className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+                    >
+                      Browse Jobs
+                    </button>
+                  )}
                   {!candidate?.hasActiveJobAssist && (
                     <button
                       type="button"

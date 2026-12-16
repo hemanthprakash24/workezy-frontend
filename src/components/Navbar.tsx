@@ -94,12 +94,15 @@ export const Navbar: React.FC = () => {
                   >
                     <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate Portal
                   </Link>
-                  <Link
-                    to="/jobs"
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 transition"
-                  >
-                    <Briefcase className="h-3.5 w-3.5 text-emerald-600" /> Browse Jobs
-                  </Link>
+                  {/* Browse Jobs temporarily hidden in Candidate Portal; set to true to re-enable */}
+                  {false && (
+                    <Link
+                      to="/jobs"
+                      className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 transition"
+                    >
+                      <Briefcase className="h-3.5 w-3.5 text-emerald-600" /> Browse Jobs
+                    </Link>
+                  )}
                   <Link
                     to="/academy"
                     className="flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 hover:bg-indigo-100 transition"
