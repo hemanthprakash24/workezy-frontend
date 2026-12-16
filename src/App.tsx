@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { warmupBackend } from './api/client';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -32,6 +32,14 @@ import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage
 import { AcademyPlayerPage } from './pages/academy/AcademyPlayerPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
 
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+};
+
 export const App: React.FC = () => {
   useEffect(() => {
     warmupBackend();
@@ -39,6 +47,7 @@ export const App: React.FC = () => {
 
   return (
     <Router>
+      <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
         <main className="flex-1">

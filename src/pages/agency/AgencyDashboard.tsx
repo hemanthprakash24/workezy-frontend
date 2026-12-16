@@ -329,9 +329,12 @@ export const AgencyDashboard: React.FC = () => {
                 </Link>
                 <Link
                   to="/agency/job-postings/new"
-                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
+                  className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 transition"
                 >
-                  <FileText className="h-4 w-4" /> Post a Job
+                  <span className="flex items-center gap-2.5">
+                    <FileText className="h-4 w-4 text-emerald-600" /> Post Free Job
+                  </span>
+                  <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">FREE</span>
                 </Link>
                 <Link
                   to="/contact"
@@ -362,9 +365,9 @@ export const AgencyDashboard: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Link
                     to="/agency/job-postings/new"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-slate-50 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition"
                   >
-                    <Plus className="h-4 w-4 text-[#10B981]" /> Post a Job
+                    <Plus className="h-4 w-4 text-emerald-600" /> Post Free Job
                   </Link>
                   <Link
                     to="/agency/requirements/new"
@@ -435,7 +438,14 @@ export const AgencyDashboard: React.FC = () => {
                       {requirements.slice(0, 5).map((req) => (
                         <div key={req._id} className="py-3 flex items-center justify-between gap-4">
                           <div>
-                            <p className="text-sm font-bold text-[#0F172A]">{req.title}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-bold text-[#0F172A]">{req.title}</p>
+                              {req.postingType === 'free_job_posting' && (
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                  Free Job
+                                </span>
+                              )}
+                            </div>
                             <p className="text-xs text-[#64748B]">{req.location || 'Remote / India'} • {req.status}</p>
                           </div>
                           <Link
@@ -450,8 +460,20 @@ export const AgencyDashboard: React.FC = () => {
                   )}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-[#0F172A]">Free Job Posting</p>
+                      <p className="text-xs text-[#64748B] mt-0.5">Publish a job opening for ₹0</p>
+                    </div>
+                    <Link
+                      to="/agency/job-postings/new"
+                      className="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                    >
+                      Post Free Job
+                    </Link>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-[#0F172A]">HireSmart Plans</p>
                       <p className="text-xs text-[#64748B] mt-0.5">Purchase requirement slots (₹2,500 + GST)</p>
