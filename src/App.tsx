@@ -149,7 +149,9 @@ export const App: React.FC = () => {
             <div>
               <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Services</p>
               <ul className="mt-2.5 space-y-1.5">
-                <li><Link to="/jobs" className="hover:text-indigo-600 transition">Find Jobs</Link></li>
+                {false && (
+                  <li><Link to="/jobs" className="hover:text-indigo-600 transition">Find Jobs</Link></li>
+                )}
                 <li><Link to="/academy" className="hover:text-indigo-600 transition">Workezzy Academy</Link></li>
                 <li><Link to="/academy" className="hover:text-indigo-600 transition">Career Development Courses</Link></li>
                 <li><Link to="/demo" className="hover:text-indigo-600 transition">Recruitment Solutions</Link></li>

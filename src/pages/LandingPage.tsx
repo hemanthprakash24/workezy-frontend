@@ -86,40 +86,42 @@ export const LandingPage: React.FC = () => {
                 Workezzy evaluates every skill at the project and responsibility level—distinguishing active current-project execution from past projects and generic skill lists.
               </p>
 
-              {/* Instant Hero Job Search Bar */}
-              <form
-                onSubmit={handleHeroSearch}
-                className="mt-8 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-xl shadow-2xl shadow-cyan-950/40"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                  <div className="sm:col-span-6 relative">
-                    <Search className="absolute left-3.5 top-3 h-4 w-4 text-cyan-300" />
-                    <input
-                      type="text"
-                      value={heroSearch}
-                      onChange={(e) => setHeroSearch(e.target.value)}
-                      placeholder="Role, skill, or keyword (e.g. Sales, React)"
-                      className="w-full rounded-xl bg-slate-950/60 border border-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
-                    />
+              {/* Instant Hero Job Search Bar temporarily hidden; set to true to re-enable */}
+              {false && (
+                <form
+                  onSubmit={handleHeroSearch}
+                  className="mt-8 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-xl shadow-2xl shadow-cyan-950/40"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <div className="sm:col-span-6 relative">
+                      <Search className="absolute left-3.5 top-3 h-4 w-4 text-cyan-300" />
+                      <input
+                        type="text"
+                        value={heroSearch}
+                        onChange={(e) => setHeroSearch(e.target.value)}
+                        placeholder="Role, skill, or keyword (e.g. Sales, React)"
+                        className="w-full rounded-xl bg-slate-950/60 border border-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-3 relative">
+                      <MapPin className="absolute left-3.5 top-3 h-4 w-4 text-cyan-300" />
+                      <input
+                        type="text"
+                        value={heroLocation}
+                        onChange={(e) => setHeroLocation(e.target.value)}
+                        placeholder="City (e.g. Chennai)"
+                        className="w-full rounded-xl bg-slate-950/60 border border-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="sm:col-span-3 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-emerald-400 transition cursor-pointer"
+                    >
+                      Explore Jobs <ArrowRight className="h-4 w-4" />
+                    </button>
                   </div>
-                  <div className="sm:col-span-3 relative">
-                    <MapPin className="absolute left-3.5 top-3 h-4 w-4 text-cyan-300" />
-                    <input
-                      type="text"
-                      value={heroLocation}
-                      onChange={(e) => setHeroLocation(e.target.value)}
-                      placeholder="City (e.g. Chennai)"
-                      className="w-full rounded-xl bg-slate-950/60 border border-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="sm:col-span-3 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-emerald-400 transition cursor-pointer"
-                  >
-                    Explore Jobs <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </form>
+                </form>
+              )}
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
@@ -212,12 +214,14 @@ export const LandingPage: React.FC = () => {
                 >
                   Enter Candidate Portal <ArrowRight className="h-4 w-4" />
                 </button>
-                <button
-                  onClick={() => navigate('/jobs')}
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer"
-                >
-                  Browse All Live Jobs
-                </button>
+                {false && (
+                  <button
+                    onClick={() => navigate('/jobs')}
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                  >
+                    Browse All Live Jobs
+                  </button>
+                )}
               </div>
             </div>
 

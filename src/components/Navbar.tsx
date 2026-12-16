@@ -160,9 +160,12 @@ export const Navbar: React.FC = () => {
           ) : (
             /* Commercial Public Navigation Links */
             <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-              <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">
-                <Briefcase className="h-4 w-4" /> Find Jobs
-              </Link>
+              {/* Find Jobs temporarily hidden; set to true to re-enable */}
+              {false && (
+                <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">
+                  <Briefcase className="h-4 w-4" /> Find Jobs
+                </Link>
+              )}
               <Link to="/academy" className="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
                 <Layers className="h-4 w-4 text-indigo-600" /> Academy
               </Link>
