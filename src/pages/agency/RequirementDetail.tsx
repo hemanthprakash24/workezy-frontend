@@ -1260,7 +1260,27 @@ export const RequirementDetail: React.FC = () => {
                           </div>
                         )}
                         <p className="text-xs text-slate-500 mt-1">
-                          {m.currentTitle} • {m.relevantExperienceYears !== undefined ? `${m.relevantExperienceYears} yrs relevant` : `${m.totalExperienceYears} yrs experience`}{m.relevantExperienceYears !== undefined && m.totalExperienceYears !== undefined && m.relevantExperienceYears !== m.totalExperienceYears ? ` (${m.totalExperienceYears} yrs total)` : ''} • {m.currentCity}
+                          {m.isRevealed ? (
+                            <>
+                              {m.currentTitle ? `${m.currentTitle} • ` : ''}
+                              {typeof m.relevantExperienceYears === 'number'
+                                ? `${m.relevantExperienceYears} yrs relevant`
+                                : typeof m.totalExperienceYears === 'number'
+                                ? `${m.totalExperienceYears} yrs experience`
+                                : m.experienceBand || 'Experience not verified'}
+                              {typeof m.relevantExperienceYears === 'number' &&
+                              typeof m.totalExperienceYears === 'number' &&
+                              m.relevantExperienceYears !== m.totalExperienceYears
+                                ? ` (${m.totalExperienceYears} yrs total)`
+                                : ''}
+                              {m.currentCity ? ` • ${m.currentCity}` : ''}
+                            </>
+                          ) : (
+                            <>
+                              {m.experienceBand || 'Experience not verified'}
+                              {typeof m.relevantExperienceYears === 'number' ? ` • ${m.relevantExperienceYears} yrs relevant` : ''}
+                            </>
+                          )}
                         </p>
                         {(typeof m.technicalPercent === 'number' || (Array.isArray(m.experienceByTrack) && m.experienceByTrack.length > 0)) && (
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1314,9 +1334,36 @@ export const RequirementDetail: React.FC = () => {
                       Project-to-Requirement Evidence:
                     </h4>
                     {!m.isRevealed ? (
-                      <p className="text-xs text-slate-500">
-                        Matched skills count: <span className="font-bold text-slate-800">{m.matchedSkillCount ?? 0}</span>. Reveal profile to view granular skill durations, alternate keywords, and project responsibilities.
-                      </p>
+                      <div className="space-y-2">
+                        <p className="text-xs text-slate-500">
+                          Matched skills count: <span className="font-bold text-slate-800">{m.matchedSkillCount ?? 0}</span>. Reveal profile to view full project responsibilities and CV.
+                        </p>
+                        {Array.isArray(m.skillMatchSummary) && m.skillMatchSummary.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {m.skillMatchSummary.map((sm: any, idx: number) => (
+                              <span
+                                key={idx}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                                  sm.ruleSatisfied
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    : sm.isMandatory
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                                }`}
+                              >
+                                <span>{sm.ruleSatisfied ? '✓' : '✕'} {sm.skillName}</span>
+                                {sm.matchedKeywordOrAlias &&
+                                  sm.matchedKeywordOrAlias.toLowerCase() !== String(sm.skillName || '').toLowerCase() && (
+                                    <span className="text-[10px] text-cyan-800 font-semibold">
+                                      ({sm.matchedKeywordOrAlias})
+                                    </span>
+                                  )}
+                                <span className="text-[10px] opacity-80">• {sm.candidateExperienceBand}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                         {m.skillMatches?.map((sm: any, idx: number) => (

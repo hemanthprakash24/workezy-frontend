@@ -112,6 +112,7 @@ export const RequirementCreate: React.FC = () => {
   const [noticePeriodMax, setNoticePeriodMax] = useState<number | null>(null);
   const [shiftRequirements, setShiftRequirements] = useState('');
   const [workingDays, setWorkingDays] = useState('');
+  const [interviewRequirements, setInterviewRequirements] = useState('');
   const [languageRequirements, setLanguageRequirements] = useState('');
   const [isFresherEligible, setIsFresherEligible] = useState(false);
   const [employmentType, setEmploymentType] = useState<'full_time' | 'contract' | 'any'>('full_time');
@@ -382,6 +383,7 @@ export const RequirementCreate: React.FC = () => {
     setWorkMode(analysis.workMode || 'unspecified');
     setShiftRequirements(analysis.shiftRequirements || '');
     setWorkingDays(analysis.workingDays || '');
+    setInterviewRequirements(analysis.interviewRequirements || '');
     setLanguageRequirements(
       Array.isArray(analysis.languageRequirements) ? analysis.languageRequirements.join(', ') : ''
     );
@@ -1021,6 +1023,7 @@ export const RequirementCreate: React.FC = () => {
         workMode,
         shiftRequirements: shiftRequirements.trim() || undefined,
         workingDays: workingDays.trim() || undefined,
+        interviewRequirements: interviewRequirements.trim() || undefined,
         languageRequirements: languageRequirements
           .split(',')
           .map((l) => l.trim())
@@ -1836,6 +1839,16 @@ export const RequirementCreate: React.FC = () => {
                   value={workingDays}
                   onChange={(e) => setWorkingDays(e.target.value)}
                   placeholder="e.g. 6 days working"
+                  className="w-full rounded-xl border border-slate-300 p-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Interview Requirements:</label>
+                <input
+                  type="text"
+                  value={interviewRequirements}
+                  onChange={(e) => setInterviewRequirements(e.target.value)}
+                  placeholder="e.g. Minimum 1 face-to-face interview"
                   className="w-full rounded-xl border border-slate-300 p-2 text-xs"
                 />
               </div>
