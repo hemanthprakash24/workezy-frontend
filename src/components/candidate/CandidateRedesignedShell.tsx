@@ -175,7 +175,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
     ? candidate.resumeIntelligence.review
     : [];
 
-  const SHOW_CANDIDATE_BROWSE_JOBS = false;
+  const SHOW_CANDIDATE_BROWSE_JOBS = true;
   const navItems: Array<{ id: CandidateTab | 'browse' | 'academy'; label: string; icon: React.ReactNode; badge?: number }> = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'profile', label: 'My Profile', icon: <User className="h-4 w-4" /> },

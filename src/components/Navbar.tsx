@@ -94,15 +94,12 @@ export const Navbar: React.FC = () => {
                   >
                     <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate Portal
                   </Link>
-                  {/* Browse Jobs temporarily hidden in Candidate Portal; set to true to re-enable */}
-                  {false && (
-                    <Link
-                      to="/jobs"
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 transition"
-                    >
-                      <Briefcase className="h-3.5 w-3.5 text-emerald-600" /> Browse Jobs
-                    </Link>
-                  )}
+                  <Link
+                    to="/jobs"
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 transition"
+                  >
+                    <Briefcase className="h-3.5 w-3.5 text-emerald-600" /> Browse Jobs
+                  </Link>
                   <Link
                     to="/academy"
                     className="flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 hover:bg-indigo-100 transition"
@@ -160,12 +157,9 @@ export const Navbar: React.FC = () => {
           ) : (
             /* Commercial Public Navigation Links */
             <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-              {/* Find Jobs temporarily hidden; set to true to re-enable */}
-              {false && (
-                <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">
-                  <Briefcase className="h-4 w-4" /> Find Jobs
-                </Link>
-              )}
+              <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">
+                <Briefcase className="h-4 w-4" /> Find Jobs
+              </Link>
               <Link to="/academy" className="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
                 <Layers className="h-4 w-4 text-indigo-600" /> Academy
               </Link>
@@ -215,7 +209,12 @@ export const Navbar: React.FC = () => {
             </div>
           ) : (
             <div className="flex items-center gap-2.5 shrink-0">
-              {/* Temporarily hidden pending Razorpay approval; re-enable /candidate/login CTA post-approval */}
+              <Link
+                to="/candidate/login"
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 whitespace-nowrap"
+              >
+                Job Seeker Login
+              </Link>
               <Link
                 to="/hiresmart"
                 title="Your intelligent recruitment workspace."
