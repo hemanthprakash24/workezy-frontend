@@ -862,19 +862,22 @@ export const DemoRecruiterWorkspace: React.FC = () => {
                             Project-Evidence Breakdown (Illustrative):
                           </p>
                           <div className="flex flex-wrap gap-1.5">
-                            {item.skillMatches.map((sm: any) => (
-                              <span
-                                key={sm.skillName}
-                                title={sm.explanation}
-                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
-                                  sm.passed
-                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                                }`}
-                              >
-                                {sm.passed ? '✓' : '✕'} {sm.skillName} ({sm.candidateCategory || 'missing'})
-                              </span>
-                            ))}
+                            {item.skillMatches.map((sm: any) => {
+                              const isMatched = Boolean(sm.ruleSatisfied ?? sm.passed);
+                              return (
+                                <span
+                                  key={sm.skillName}
+                                  title={sm.reason || sm.explanation}
+                                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
+                                    isMatched
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                                  }`}
+                                >
+                                  {isMatched ? '✓' : '✕'} {sm.skillName} ({sm.candidateCategory || 'missing'})
+                                </span>
+                              );
+                            })}
                           </div>
                           {item.matchingExplanation && (
                             <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -1149,14 +1152,17 @@ export const DemoRecruiterWorkspace: React.FC = () => {
                 {m.candidate.noticePeriodDays === 0 ? 'Immediate' : `${m.candidate.noticePeriodDays}d`}
               </p>
               <div className="space-y-1 pt-1 border-t border-slate-200">
-                {m.skillMatches.map((sm: any) => (
-                  <div key={sm.skillName} className="flex items-center justify-between text-[10px]">
-                    <span className="font-semibold">{sm.skillName}</span>
-                    <span className={sm.passed ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}>
-                      {sm.passed ? sm.candidateCategory : 'missing'}
-                    </span>
-                  </div>
-                ))}
+                {m.skillMatches.map((sm: any) => {
+                  const isMatched = Boolean(sm.ruleSatisfied ?? sm.passed);
+                  return (
+                    <div key={sm.skillName} className="flex items-center justify-between text-[10px]">
+                      <span className="font-semibold">{sm.skillName}</span>
+                      <span className={isMatched ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}>
+                        {isMatched ? sm.candidateCategory : sm.candidateCategory || 'missing'}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ))}
