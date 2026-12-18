@@ -761,18 +761,39 @@ export const AdminDashboard: React.FC = () => {
                     <span className="text-slate-500 text-[10px]">Active Host Checked</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="flex items-center gap-1.5">
-                      {aiStatus.health?.primary?.healthy ? (
-                        <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
-                      ) : (
-                        <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        {aiStatus.health?.primary?.healthy ? (
+                          <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+                        ) : (
+                          <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                        )}
+                        <span>
+                          Primary: <strong>{aiStatus.config?.activeProvider}</strong> ({aiStatus.config?.activeModel})
+                          {aiStatus.health?.primary?.latencyMs !== undefined && ` — ${aiStatus.health.primary.latencyMs}ms`}
+                        </span>
+                      </div>
+                      {!aiStatus.health?.primary?.healthy && aiStatus.health?.primary?.error && (
+                        <p className="text-[11px] text-rose-700 pl-5">{aiStatus.health.primary.error}</p>
                       )}
-                      <span>
-                        Primary: <strong>{aiStatus.config?.activeProvider}</strong> ({aiStatus.config?.activeModel})
-                        {aiStatus.health?.primary?.latencyMs && ` — ${aiStatus.health.primary.latencyMs}ms`}
-                      </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        {aiStatus.health?.fallback?.healthy ? (
+                          <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+                        ) : (
+                          <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                        )}
+                        <span>
+                          Fallback: <strong>{aiStatus.config?.fallbackProvider}</strong> ({aiStatus.config?.fallbackModel})
+                          {aiStatus.health?.fallback?.latencyMs !== undefined && ` — ${aiStatus.health.fallback.latencyMs}ms`}
+                        </span>
+                      </div>
+                      {!aiStatus.health?.fallback?.healthy && aiStatus.health?.fallback?.error && (
+                        <p className="text-[11px] text-rose-700 pl-5">{aiStatus.health.fallback.error}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 sm:col-span-2">
                       <span className={`inline-block h-2 w-2 rounded-full ${aiStatus.health?.ollamaLocalDetected ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
                       <span>Local Ollama Daemon: {aiStatus.health?.ollamaLocalDetected ? 'Online & Listening' : 'Not Detected'}</span>
                     </div>
