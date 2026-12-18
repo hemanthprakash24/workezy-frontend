@@ -93,6 +93,11 @@ export const RequirementCreate: React.FC = () => {
   const [lastAutoTitle, setLastAutoTitle] = useState('');
   const [alternateDesignations, setAlternateDesignations] = useState<string[]>([]);
   const [newDesignationInput, setNewDesignationInput] = useState('');
+  const [suggestingDesignations, setSuggestingDesignations] = useState(false);
+  const [designationFeedback, setDesignationFeedback] = useState<{
+    type: 'success' | 'info' | 'error';
+    message: string;
+  } | null>(null);
   const [designationConfidence, setDesignationConfidence] = useState<'high' | 'medium' | 'low' | null>(null);
   const [designationDiscrepancy, setDesignationDiscrepancy] = useState<{ detected: boolean; message?: string } | null>(null);
   const [description, setDescription] = useState('');
@@ -940,19 +945,53 @@ export const RequirementCreate: React.FC = () => {
 
   const autoSuggestDesignations = async () => {
     if (!title.trim()) {
-      alert('Please enter a job title first.');
+      setDesignationFeedback({ type: 'error', message: 'Please enter a job title first.' });
       return;
     }
+    setSuggestingDesignations(true);
+    setDesignationFeedback(null);
     try {
       const res = await agencyApi.resolveSynonyms(undefined, title.trim());
-      if (res.data.success && res.data.designationSynonyms) {
-        const merged = Array.from(
-          new Set([...alternateDesignations, ...res.data.designationSynonyms])
-        ).filter((d) => d.toLowerCase() !== title.trim().toLowerCase());
-        setAlternateDesignations(merged);
+      if (res.data.success && Array.isArray(res.data.designationSynonyms)) {
+        const existingLower = new Set([
+          title.trim().toLowerCase(),
+          ...alternateDesignations.map((d) => d.trim().toLowerCase()),
+        ]);
+        const newAdditions: string[] = [];
+        for (const rawSug of res.data.designationSynonyms) {
+          const clean = String(rawSug || '').trim();
+          if (!clean) continue;
+          const lower = clean.toLowerCase();
+          if (!existingLower.has(lower)) {
+            existingLower.add(lower);
+            newAdditions.push(clean);
+          }
+        }
+        if (newAdditions.length > 0) {
+          setAlternateDesignations([...alternateDesignations, ...newAdditions]);
+          setDesignationFeedback({
+            type: 'success',
+            message: `Added ${newAdditions.length} relevant alternate designation${newAdditions.length > 1 ? 's' : ''}.`,
+          });
+        } else {
+          setDesignationFeedback({
+            type: 'info',
+            message: 'No additional relevant designations found.',
+          });
+        }
+      } else {
+        setDesignationFeedback({
+          type: 'info',
+          message: 'No additional relevant designations found.',
+        });
       }
     } catch (e: any) {
-      console.warn('Could not auto-suggest designations:', e.message);
+      setDesignationFeedback({
+        type: 'error',
+        message: e?.response?.data?.message || e?.message || 'Failed to suggest alternate designations.',
+      });
+    } finally {
+      setSuggestingDesignations(false);
     }
   };
 
@@ -1546,13 +1585,28 @@ export const RequirementCreate: React.FC = () => {
                 <button
                   type="button"
                   onClick={autoSuggestDesignations}
-                  disabled={!title.trim()}
-                  className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 disabled:opacity-50"
+                  disabled={!title.trim() || suggestingDesignations}
+                  className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 disabled:opacity-50 cursor-pointer"
                 >
-                  <RefreshCw className="h-3 w-3" /> Auto-Suggest Alternate Designations
+                  <RefreshCw className={`h-3 w-3 ${suggestingDesignations ? 'animate-spin' : ''}`} />{' '}
+                  {suggestingDesignations ? 'Suggesting...' : 'Auto-Suggest Alternate Designations'}
                 </button>
               </div>
             </div>
+
+            {designationFeedback && (
+              <div
+                className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+                  designationFeedback.type === 'success'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : designationFeedback.type === 'error'
+                    ? 'border-rose-200 bg-rose-50 text-rose-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-700'
+                }`}
+              >
+                {designationFeedback.message}
+              </div>
+            )}
 
             {designationDiscrepancy?.detected && designationDiscrepancy.message && (
               <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 flex items-start gap-2">
