@@ -3,7 +3,7 @@ import api from './client';
 export interface CreateOrderParams {
   itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'wallet_topup' | 'academy_course_purchase';
   quantity?: number;
-  packageType?: 'pkg_30' | 'pkg_50';
+  packageType?: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100';
   requirementId?: string;
   amountRupees?: number;
   courseId?: string;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../api/authApi';
 import { warmupBackend } from '../../api/client';
@@ -9,10 +9,14 @@ import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 export const CandidateLogin: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-  const rawRedirect = searchParams.get('redirect') || '';
+  const stateReturnTo = (location.state as any)?.returnTo || '';
+  const rawRedirect = searchParams.get('redirect') || stateReturnTo || '';
   const redirectTarget =
-    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/candidate';
+    typeof rawRedirect === 'string' && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/candidate';
   const { setAuth, user, isAuthenticated } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
@@ -132,6 +136,17 @@ export const CandidateLogin: React.FC = () => {
       });
 
       if (res.data.success) {
+        if (res.data.requiresOtpVerification || !res.data.token) {
+          setActiveTab('login');
+          setAuthMethod('otp');
+          setOtpSent(true);
+          setSuccessMsg(
+            res.data.otpCode
+              ? `Account created! Dev OTP: ${res.data.otpCode}`
+              : 'Account created! Please enter the OTP sent to your email to activate and sign in.'
+          );
+          return;
+        }
         setAuth(res.data.token, res.data.user);
         navigate(redirectTarget, { replace: true });
       }

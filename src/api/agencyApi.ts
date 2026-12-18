@@ -35,9 +35,23 @@ export const agencyApi = {
   getRequirements: () => api.get('/requirements'),
   getRequirementDetail: (id: string) => api.get(`/requirements/${id}`),
   runMatch: (id: string) => api.post(`/requirements/${id}/match`),
-  getMatches: (id: string, tier?: string, page?: number, limit?: number) =>
-    api.get(`/requirements/${id}/matches`, { params: { tier, page, limit } }),
-  purchasePackage: (id: string, packageType: 'pkg_30' | 'pkg_50', paymentMethod: 'wallet' = 'wallet') =>
+  getMatches: (
+    id: string,
+    tier?: string,
+    page?: number,
+    limit?: number,
+    filters?: {
+      booleanQuery?: string;
+      minExp?: number;
+      maxExp?: number;
+      location?: string;
+      noticePeriodMax?: number;
+      maxSalaryLPA?: number;
+      freshnessDays?: number;
+    }
+  ) =>
+    api.get(`/requirements/${id}/matches`, { params: { tier, page, limit, ...filters } }),
+  purchasePackage: (id: string, packageType: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100', paymentMethod: 'wallet' = 'wallet') =>
     api.post(`/requirements/${id}/purchase-package`, { packageType, paymentMethod }),
   revealProfiles: (id: string, matchIds: string[]) =>
     api.post(`/requirements/${id}/reveal-profiles`, { matchIds }),

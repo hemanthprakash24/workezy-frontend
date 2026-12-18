@@ -55,6 +55,7 @@ export const App: React.FC = () => {
             <Route path="/" element={<LandingPage />} />
             <Route path="/demo" element={<DemoRecruiterWorkspace />} />
             <Route path="/jobs" element={<BrowseJobs />} />
+            <Route path="/jobs/:id" element={<BrowseJobs />} />
             <Route path="/academy" element={<AcademyCatalogPage />} />
             <Route path="/academy/learn/:slug" element={<ProtectedRoute allowedRoles={['candidate', 'agency_admin', 'recruiter', 'super_admin']}><AcademyPlayerPage /></ProtectedRoute>} />
             <Route path="/academy/verify/:certificateId" element={<CertificateVerifyPage />} />

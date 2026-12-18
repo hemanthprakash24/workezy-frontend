@@ -224,7 +224,7 @@ export const RequirementDetail: React.FC = () => {
     }
   };
 
-  const handlePurchasePackage = async (type: 'pkg_30' | 'pkg_50') => {
+  const handlePurchasePackage = async (type: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100') => {
     if (!id || pkgCheckoutBusy) return;
     setPkgCheckoutBusy(true);
     setPkgFeedback(null);
@@ -245,13 +245,19 @@ export const RequirementDetail: React.FC = () => {
     }
   };
 
-  const handlePurchasePackageRazorpay = async (type: 'pkg_30' | 'pkg_50') => {
+  const handlePurchasePackageRazorpay = async (type: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100') => {
     if (!id || pkgCheckoutBusy) return;
     setPkgCheckoutBusy(true);
     setPkgFeedback(null);
+    const labelMap: Record<string, string> = {
+      pkg_10: 'Candidate Profile Package (10 Reveals)',
+      pkg_30: 'Candidate Profile Package (30 Reveals)',
+      pkg_50: 'Candidate Profile Package (50 Reveals)',
+      pkg_100: 'Candidate Profile Package (100 Reveals)',
+    };
     await startRazorpayCheckout({
       orderParams: { itemType: 'profile_package', packageType: type, requirementId: id },
-      description: type === 'pkg_30' ? 'Candidate Profile Package (30 Reveals)' : 'Candidate Profile Package (50 Reveals)',
+      description: labelMap[type] || 'Candidate Profile Package',
       themeColor: '#4f46e5',
       onSuccess: async (verifyRes) => {
         setPkgCheckoutBusy(false);
@@ -647,6 +653,22 @@ export const RequirementDetail: React.FC = () => {
               <Users className="h-4 w-4" />
               Applications &amp; Pipeline ({applications.length})
             </button>
+            {id && detail?.requirement?.isPublic !== false && (
+              <button
+                type="button"
+                onClick={() => {
+                  const link = `${window.location.origin}/jobs/${id}`;
+                  navigator.clipboard?.writeText(link).then(() => {
+                    alert(`Shareable application link copied:\n${link}`);
+                  }).catch(() => {
+                    window.prompt('Copy shareable application link:', link);
+                  });
+                }}
+                className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"
+              >
+                Copy Application Link
+              </button>
+            )}
           </div>
 
       {activeSection === 'applications' ? (
@@ -1472,8 +1494,31 @@ export const RequirementDetail: React.FC = () => {
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <span className="text-xs font-bold text-slate-700 uppercase">Starter 10</span>
+              <div className="text-2xl font-black text-slate-900 mt-1">₹399</div>
+              <p className="text-xs text-slate-600 mt-1">Up to 10 candidate profile reveals</p>
+              <p className="text-[11px] font-semibold text-slate-700 mt-1">+ 18% GST (₹71.82) = ₹470.82 total</p>
+              <div className="mt-4 space-y-2">
+                <button
+                  onClick={() => handlePurchasePackage('pkg_10')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg border border-slate-600 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
+                </button>
+                <button
+                  onClick={() => handlePurchasePackageRazorpay('pkg_10')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg bg-slate-800 py-2 text-xs font-bold text-white hover:bg-slate-900 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
+                </button>
+              </div>
+            </div>
+
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
-              <span className="text-xs font-bold text-indigo-700 uppercase">Package 30</span>
+              <span className="text-xs font-bold text-indigo-700 uppercase">Growth 30</span>
               <div className="text-2xl font-black text-indigo-900 mt-1">₹999</div>
               <p className="text-xs text-slate-600 mt-1">Up to 30 candidate profile reveals</p>
               <p className="text-[11px] font-semibold text-indigo-800 mt-1">+ 18% GST (₹179.82) = ₹1,178.82 total</p>
@@ -1496,7 +1541,7 @@ export const RequirementDetail: React.FC = () => {
             </div>
 
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-              <span className="text-xs font-bold text-emerald-700 uppercase">Package 50</span>
+              <span className="text-xs font-bold text-emerald-700 uppercase">Professional 50</span>
               <div className="text-2xl font-black text-emerald-900 mt-1">₹1,260</div>
               <p className="text-xs text-slate-600 mt-1">Up to 50 candidate profile reveals</p>
               <p className="text-[11px] font-semibold text-emerald-800 mt-1">+ 18% GST (₹226.80) = ₹1,486.80 total</p>
@@ -1512,6 +1557,29 @@ export const RequirementDetail: React.FC = () => {
                   onClick={() => handlePurchasePackageRazorpay('pkg_50')}
                   disabled={pkgCheckoutBusy}
                   className="w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-violet-200 bg-violet-50/50 p-4">
+              <span className="text-xs font-bold text-violet-700 uppercase">Agency 100</span>
+              <div className="text-2xl font-black text-violet-900 mt-1">₹1,999</div>
+              <p className="text-xs text-slate-600 mt-1">Up to 100 candidate profile reveals</p>
+              <p className="text-[11px] font-semibold text-violet-800 mt-1">+ 18% GST (₹359.82) = ₹2,358.82 total</p>
+              <div className="mt-4 space-y-2">
+                <button
+                  onClick={() => handlePurchasePackage('pkg_100')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg border border-violet-600 py-2 text-xs font-bold text-violet-700 hover:bg-violet-100 disabled:opacity-50"
+                >
+                  {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
+                </button>
+                <button
+                  onClick={() => handlePurchasePackageRazorpay('pkg_100')}
+                  disabled={pkgCheckoutBusy}
+                  className="w-full rounded-lg bg-violet-600 py-2 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
                 </button>

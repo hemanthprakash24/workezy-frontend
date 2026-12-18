@@ -18,6 +18,10 @@ export const jobsApi = {
     api.get('/jobs/public', { params }),
   getPublicJobById: (id: string) =>
     api.get(`/jobs/public/${id}`),
-  applyForJob: (id: string, notes?: string) =>
-    api.post(`/jobs/public/${id}/apply`, { notes }),
+  applyForJob: (
+    id: string,
+    notes?: string,
+    options?: { consentScope?: 'requirement_only' | 'public_to_agencies'; referralSource?: string; utmSource?: string }
+  ) =>
+    api.post(`/jobs/public/${id}/apply`, { notes, ...options }),
 };

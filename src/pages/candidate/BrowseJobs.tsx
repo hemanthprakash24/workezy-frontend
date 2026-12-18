@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import {
   Search,
   MapPin,
@@ -53,6 +53,7 @@ interface PublicJob {
 
 export const BrowseJobs: React.FC = () => {
   const navigate = useNavigate();
+  const { id: routeJobId } = useParams<{ id?: string }>();
   const [searchParams] = useSearchParams();
   const { user, isAuthenticated } = useAuthStore();
 
@@ -80,9 +81,23 @@ export const BrowseJobs: React.FC = () => {
   const [previewJob, setPreviewJob] = useState<PublicJob | null>(null);
   const [selectedJob, setSelectedJob] = useState<PublicJob | null>(null);
   const [applicationNotes, setApplicationNotes] = useState('');
+  const [consentScope, setConsentScope] = useState<'requirement_only' | 'public_to_agencies'>('requirement_only');
   const [applying, setApplying] = useState(false);
   const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
   const [applicationSuccessMsg, setApplicationSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (routeJobId) {
+      jobsApi
+        .getPublicJobById(routeJobId)
+        .then((res) => {
+          if (res.data?.success && res.data.job) {
+            setPreviewJob(res.data.job);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [routeJobId]);
 
   useEffect(() => {
     if (isAuthenticated && user?.role === 'candidate') {
@@ -230,7 +245,8 @@ export const BrowseJobs: React.FC = () => {
     }
 
     if (!isAuthenticated) {
-      navigate('/candidate/login', { state: { returnTo: '/jobs' } });
+      const targetPath = routeJobId ? `/jobs/${routeJobId}` : `/jobs/${job.id}`;
+      navigate(`/candidate/login?redirect=${encodeURIComponent(targetPath)}`, { state: { returnTo: targetPath } });
       return;
     }
     if (user?.role !== 'candidate') {
@@ -246,7 +262,11 @@ export const BrowseJobs: React.FC = () => {
     if (!selectedJob) return;
     try {
       setApplying(true);
-      const res = await jobsApi.applyForJob(selectedJob.id, applicationNotes);
+      const res = await jobsApi.applyForJob(selectedJob.id, applicationNotes, {
+        consentScope,
+        referralSource: searchParams.get('ref') || undefined,
+        utmSource: searchParams.get('utm_source') || undefined,
+      });
       if (res.data.success) {
         setAppliedJobIds((prev) => new Set(prev).add(selectedJob.id));
         setApplicationSuccessMsg('Application submitted successfully! Recruiter has received your verified profile.');
@@ -795,6 +815,37 @@ export const BrowseJobs: React.FC = () => {
                 </div>
               ) : (
                 <>
+                  <div className="mb-4">
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Profile Visibility &amp; Consent for This Application:
+                    </label>
+                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                      <label className="flex items-start gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="consentScope"
+                          checked={consentScope === 'requirement_only'}
+                          onChange={() => setConsentScope('requirement_only')}
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <strong>This requirement only</strong> — Share my profile &amp; resume only with this hiring agency for this opening.
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="consentScope"
+                          checked={consentScope === 'public_to_agencies'}
+                          onChange={() => setConsentScope('public_to_agencies')}
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <strong>Also make searchable on Workezzy</strong> — Allow verified agencies on Workezzy to discover my profile for matching openings.
+                        </span>
+                      </label>
+                    </div>
+                  </div>
                   <div className="mb-5">
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
                       Optional Note for Hiring Recruiter:
