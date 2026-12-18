@@ -669,6 +669,15 @@ export const RequirementDetail: React.FC = () => {
                 Copy Application Link
               </button>
             )}
+            {id && (
+              <button
+                type="button"
+                onClick={() => navigate(`/agency/private-cvs?requirementId=${id}`)}
+                className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition"
+              >
+                Screen Private CVs
+              </button>
+            )}
           </div>
 
       {activeSection === 'applications' ? (

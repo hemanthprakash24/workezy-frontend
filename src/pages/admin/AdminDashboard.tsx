@@ -468,7 +468,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Active Agencies</span>
               <p className="text-3xl font-black text-slate-900 mt-2">{metrics?.totalAgencies || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">Tenant isolated accounts</p>
+              <p className="text-xs text-slate-500 mt-1">{metrics?.payingAgenciesCount || 0} paying recruiters • {metrics?.activeCandidates || 0} active candidates (30d)</p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -478,10 +478,51 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Estimated Revenue</span>
-              <p className="text-3xl font-black text-emerald-600 mt-2">₹{metrics?.totalEstimatedRevenueRupees?.toLocaleString() || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">Slots + Packages + Job Assist</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Cash Collections (Excl. Wallet Debits)</span>
+              <p className="text-3xl font-black text-emerald-600 mt-2">₹{(metrics?.totalCashCollectedRupees ?? metrics?.totalEstimatedRevenueRupees ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-slate-500 mt-1">GST: ₹{(metrics?.totalGstCollectedRupees || 0).toLocaleString()} • Refunds: ₹{(metrics?.refundedRupees || 0).toLocaleString()}</p>
             </div>
+          </div>
+
+          {/* Commercial Financial & Sales Breakdown */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-slate-900">Commercial Ledger, Wallet Liabilities &amp; Sales Velocity</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs">
+              <div className="rounded-xl bg-slate-50 p-3">
+                <span className="text-slate-500 font-semibold">Daily Sales</span>
+                <p className="text-base font-black text-slate-900 mt-1">₹{(metrics?.salesPeriods?.dailySalesRupees || 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <span className="text-slate-500 font-semibold">Weekly Sales</span>
+                <p className="text-base font-black text-slate-900 mt-1">₹{(metrics?.salesPeriods?.weeklySalesRupees || 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <span className="text-slate-500 font-semibold">Monthly Sales</span>
+                <p className="text-base font-black text-emerald-700 mt-1">₹{(metrics?.salesPeriods?.monthlySalesRupees || 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <span className="text-slate-500 font-semibold">Wallet Top-ups</span>
+                <p className="text-base font-black text-indigo-700 mt-1">₹{(metrics?.walletTopupRupees || 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <span className="text-slate-500 font-semibold">Wallet Consumed</span>
+                <p className="text-base font-black text-slate-900 mt-1">₹{(metrics?.walletConsumedRupees || 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl bg-amber-50 p-3 border border-amber-200">
+                <span className="text-amber-800 font-semibold">Wallet Liability</span>
+                <p className="text-base font-black text-amber-950 mt-1">₹{(metrics?.outstandingWalletLiabilityRupees || 0).toLocaleString()}</p>
+              </div>
+            </div>
+            {Array.isArray(metrics?.revenueByProduct) && metrics.revenueByProduct.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-1">
+                {metrics.revenueByProduct.map((p: any) => (
+                  <div key={p._id} className="rounded-lg border border-slate-200 px-3 py-2">
+                    <span className="text-[10px] font-bold uppercase text-slate-500">{String(p._id).replace(/_/g, ' ')}</span>
+                    <p className="text-sm font-extrabold text-slate-900">₹{(p.collectedRupees || 0).toLocaleString()} ({p.count})</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Unified AI Gateway & Extraction Queue Telemetry */}
@@ -554,21 +595,111 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Package 30 Price (₹):</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">CV Reveal Starter 10 Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.profilePackage30PriceRupees || 999}
+                  value={settings?.profilePackage10PriceRupees ?? 399}
+                  onChange={(e) => setSettings({ ...settings, profilePackage10PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">CV Reveal Growth 30 Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.profilePackage30PriceRupees ?? 999}
                   onChange={(e) => setSettings({ ...settings, profilePackage30PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Package 50 Price (₹):</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">CV Reveal Pro 50 Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.profilePackage50PriceRupees || 1260}
+                  value={settings?.profilePackage50PriceRupees ?? 1260}
                   onChange={(e) => setSettings({ ...settings, profilePackage50PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">CV Reveal Agency 100 Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.profilePackage100PriceRupees ?? 1999}
+                  onChange={(e) => setSettings({ ...settings, profilePackage100PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Trial Screening Credits (One-Time):</label>
+                <input
+                  type="number"
+                  value={settings?.screeningTrialCredits ?? 10}
+                  onChange={(e) => setSettings({ ...settings, screeningTrialCredits: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">External App Free Allowance / Agency:</label>
+                <input
+                  type="number"
+                  value={settings?.externalAppFreeAllowance ?? 50}
+                  onChange={(e) => setSettings({ ...settings, externalAppFreeAllowance: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Screening 50 CVs Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.screeningPackage50PriceRupees ?? 299}
+                  onChange={(e) => setSettings({ ...settings, screeningPackage50PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Screening 100 CVs Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.screeningPackage100PriceRupees ?? 499}
+                  onChange={(e) => setSettings({ ...settings, screeningPackage100PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Screening 250 CVs Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.screeningPackage250PriceRupees ?? 999}
+                  onChange={(e) => setSettings({ ...settings, screeningPackage250PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Screening 500 CVs Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.screeningPackage500PriceRupees ?? 1799}
+                  onChange={(e) => setSettings({ ...settings, screeningPackage500PriceRupees: parseInt(e.target.value) || 0 })}
+                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Screening 1,000 CVs Price (₹):</label>
+                <input
+                  type="number"
+                  value={settings?.screeningPackage1000PriceRupees ?? 2999}
+                  onChange={(e) => setSettings({ ...settings, screeningPackage1000PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
               </div>
@@ -769,36 +900,69 @@ export const AdminDashboard: React.FC = () => {
               </button>
             </div>
             {launchControls && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {[
-                  { key: 'allowResumeUploads', label: 'Allow New Resume Uploads' },
-                  { key: 'pauseResumeProcessing', label: 'Pause Resume AI Processing' },
-                  { key: 'pauseJdProcessing', label: 'Pause Agency JD AI Processing' },
-                  { key: 'pauseJobAssistProcessing', label: 'Pause Job Assist Cycle' },
-                  { key: 'pauseNewPayments', label: 'Pause New Payments' },
-                  { key: 'maintenanceMode', label: 'Maintenance Mode' },
-                ].map((item) => (
-                  <label key={item.key} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 bg-slate-50 cursor-pointer">
-                    <span className="font-semibold text-slate-800">{item.label}</span>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {[
+                    { key: 'requireSlotForRequirement', label: 'Require ₹2,500 Slot Gate for New Requirements' },
+                    { key: 'paidScreeningEnabled', label: 'Enable Paid Screening Credit Packages' },
+                    { key: 'recruitmentPaymentsEnabled', label: 'Enable Recruitment Payments' },
+                    { key: 'allowResumeUploads', label: 'Allow New Resume Uploads' },
+                    { key: 'pauseResumeProcessing', label: 'Pause Resume AI Processing' },
+                    { key: 'pauseJdProcessing', label: 'Pause Agency JD AI Processing' },
+                    { key: 'pauseJobAssistProcessing', label: 'Pause Job Assist Cycle' },
+                    { key: 'pauseNewPayments', label: 'Pause New Payments' },
+                    { key: 'maintenanceMode', label: 'Maintenance Mode' },
+                  ].map((item) => (
+                    <label key={item.key} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 bg-slate-50 cursor-pointer">
+                      <span className="font-semibold text-slate-800">{item.label}</span>
+                      <input
+                        type="checkbox"
+                        disabled={savingLaunchControls}
+                        checked={Boolean(launchControls[item.key])}
+                        onChange={async (e) => {
+                          setSavingLaunchControls(true);
+                          try {
+                            const res = await adminApi.updateLaunchControls({
+                              [item.key]: e.target.checked,
+                              reason: `Admin toggled ${item.key} to ${e.target.checked}`,
+                            });
+                            setLaunchControls(res.data.launchControls);
+                          } finally {
+                            setSavingLaunchControls(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Free Requirements / Day Limit:</label>
                     <input
-                      type="checkbox"
-                      disabled={savingLaunchControls}
-                      checked={Boolean(launchControls[item.key])}
+                      type="number"
+                      value={launchControls.freeRequirementsPerDayLimit ?? 25}
                       onChange={async (e) => {
-                        setSavingLaunchControls(true);
-                        try {
-                          const res = await adminApi.updateLaunchControls({
-                            [item.key]: e.target.checked,
-                            reason: `Admin toggled ${item.key} to ${e.target.checked}`,
-                          });
-                          setLaunchControls(res.data.launchControls);
-                        } finally {
-                          setSavingLaunchControls(false);
-                        }
+                        const val = parseInt(e.target.value) || 25;
+                        const res = await adminApi.updateLaunchControls({ freeRequirementsPerDayLimit: val });
+                        setLaunchControls(res.data.launchControls);
                       }}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-1.5"
                     />
-                  </label>
-                ))}
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Free JD Analyses / Day Limit:</label>
+                    <input
+                      type="number"
+                      value={launchControls.freeJdsPerDayLimit ?? 30}
+                      onChange={async (e) => {
+                        const val = parseInt(e.target.value) || 30;
+                        const res = await adminApi.updateLaunchControls({ freeJdsPerDayLimit: val });
+                        setLaunchControls(res.data.launchControls);
+                      }}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-1.5"
+                    />
+                  </div>
+                </div>
               </div>
             )}
           </div>

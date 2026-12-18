@@ -23,6 +23,7 @@ import { AgencyDashboard } from './pages/agency/AgencyDashboard';
 import { RequirementCreate } from './pages/agency/RequirementCreate';
 import { FreeJobPosting } from './pages/agency/FreeJobPosting';
 import { RequirementDetail } from './pages/agency/RequirementDetail';
+import { PrivateCvScreening } from './pages/agency/PrivateCvScreening';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
@@ -122,6 +123,14 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <RequirementDetail />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/private-cvs"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <PrivateCvScreening />
                 </ProtectedRoute>
               }
             />

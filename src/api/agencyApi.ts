@@ -74,3 +74,24 @@ export const agencyApi = {
   ) =>
     api.patch('/agency/notification-preferences', { applicationEmails }),
 };
+
+export const privateCvApi = {
+  getCredits: () => api.get('/agency/private-cvs/credits'),
+  claimTrial: () => api.post('/agency/private-cvs/credits/claim-trial'),
+  uploadResumes: (files: File[]) => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append('files', f));
+    return api.post('/agency/private-cvs/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+  listCandidates: (params?: { status?: string; search?: string }) =>
+    api.get('/agency/private-cvs', { params }),
+  matchRequirement: (requirementId: string) =>
+    api.post(`/agency/private-cvs/match/${requirementId}`),
+  updateStatus: (id: string, recruiterStatus: 'none' | 'shortlisted' | 'rejected', notes?: string) =>
+    api.patch(`/agency/private-cvs/${id}/status`, { recruiterStatus, notes }),
+  downloadCv: (id: string) => api.get(`/agency/private-cvs/${id}/download`),
+  retryExtraction: (id: string) => api.post(`/agency/private-cvs/${id}/retry`),
+  deleteCandidate: (id: string) => api.delete(`/agency/private-cvs/${id}`),
+};

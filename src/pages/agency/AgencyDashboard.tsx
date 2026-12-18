@@ -328,6 +328,12 @@ export const AgencyDashboard: React.FC = () => {
                   <Search className="h-4 w-4" /> Talent Search (New Req)
                 </Link>
                 <Link
+                  to="/agency/private-cvs"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
+                >
+                  <FileText className="h-4 w-4 text-indigo-600" /> Private CV Screening
+                </Link>
+                <Link
                   to="/agency/job-postings/new"
                   className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 transition"
                 >
