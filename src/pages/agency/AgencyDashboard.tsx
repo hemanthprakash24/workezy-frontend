@@ -458,19 +458,34 @@ export const AgencyDashboard: React.FC = () => {
                       Post Free Job
                     </Link>
                   </div>
-                  <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold text-[#0F172A]">HireSmart Plans</p>
-                      <p className="text-xs text-[#64748B] mt-0.5">Purchase requirement slots (₹2,500 + GST)</p>
+                  {stats?.requireSlotForRequirement ? (
+                    <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-[#0F172A]">Requirement Slots</p>
+                        <p className="text-xs text-[#64748B] mt-0.5">Purchase requirement slots (₹2,500 + GST)</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsSlotModalOpen(true)}
+                        className="rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100"
+                      >
+                        Buy Slots
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsSlotModalOpen(true)}
-                      className="rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100"
-                    >
-                      Buy Slots
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-[#0F172A]">HireSmart Services</p>
+                        <p className="text-xs text-[#64748B] mt-0.5">Talent Search (₹399+) &amp; Smart Screening (₹299+)</p>
+                      </div>
+                      <Link
+                        to="/agency/services"
+                        className="rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100"
+                      >
+                        View Services
+                      </Link>
+                    </div>
+                  )}
                   <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
                     <div>
                       <p className="text-sm font-bold text-[#0F172A]">Client Organizations</p>
