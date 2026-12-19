@@ -154,6 +154,15 @@ export const CandidateOsPanel: React.FC = () => {
           <p className="text-[11px] text-slate-600">
             Passport Skills: <strong>{passport?.skills?.length ?? 0}</strong> · Corrections: <strong>{passport?.correctionCount ?? 0}</strong>
           </p>
+          {passport?.skills?.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {passport.skills.slice(0, 8).map((sk: any) => (
+                <span key={sk.skillName} className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] text-slate-700">
+                  {sk.skillName} · {sk.totalMonths > 0 ? `${sk.years}y ${sk.months}m` : 'Unknown duration'}
+                </span>
+              ))}
+            </div>
+          )}
           {consistency?.issues?.length > 0 ? (
             <div className="space-y-2">
               {consistency.issues.slice(0, 3).map((iss: any) => (

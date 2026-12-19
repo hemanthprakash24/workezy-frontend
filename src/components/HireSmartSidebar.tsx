@@ -99,7 +99,11 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
               <FileText className="h-4 w-4" /> Private CV Screening
             </Link>
             <Link to="/agency/mailer" className={itemClass(path === '/agency/mailer')}>
-              <Mail className="h-4 w-4" /> Mailer Intelligence
+              <Mail className="h-4 w-4 shrink-0" />
+              <span className="flex-1 truncate">Mailer Intelligence</span>
+              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-800">
+                Coming Soon
+              </span>
             </Link>
             <Link to="/agency/feasibility" className={itemClass(path === '/agency/feasibility')}>
               <Target className="h-4 w-4" /> Requirement Feasibility

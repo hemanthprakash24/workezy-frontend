@@ -202,7 +202,7 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
                 <span className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
                   data.forwarding?.ingressEnabled ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
                 }`}>
-                  {data.forwarding?.ingressEnabled ? 'Live Ingress Active' : 'Live Ingress Disabled (Pending Transport Verification)'}
+                  {data.forwarding?.ingressEnabled ? 'Live Ingress Active' : 'Coming Soon · Pending Inbound Transport & AV Verification'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
