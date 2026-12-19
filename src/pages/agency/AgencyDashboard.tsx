@@ -72,17 +72,17 @@ export const AgencyDashboard: React.FC = () => {
       const [statsRes, reqsRes, slotsRes, clientsRes, walletRes, prefRes] = await Promise.all([
         agencyApi.getDashboardStats(),
         agencyApi.getRequirements(),
-        agencyApi.getSlots(),
+        agencyApi.getSlots().catch(() => null),
         agencyApi.getClients(),
-        agencyApi.getWallet(),
+        agencyApi.getWallet().catch(() => null),
         agencyApi.getNotificationPreferences().catch(() => null),
       ]);
 
       if (statsRes.data.success) setData(statsRes.data);
       if (reqsRes.data.success) setRequirements(reqsRes.data.requirements);
-      if (slotsRes.data.success) setSlots(slotsRes.data.slots);
+      if (slotsRes?.data?.success) setSlots(slotsRes.data.slots);
       if (clientsRes.data.success) setClients(clientsRes.data.clients);
-      if (walletRes.data.success) setWalletData(walletRes.data);
+      if (walletRes?.data?.success) setWalletData(walletRes.data);
       if (prefRes?.data?.success) {
         const pref =
           prefRes.data.notificationPreferences?.applicationEmails ||
