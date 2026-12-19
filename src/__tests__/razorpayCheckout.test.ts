@@ -57,6 +57,17 @@ describe('Frontend Razorpay Checkout Integration & Security Suite', () => {
     return instances;
   }
 
+  it('keeps verification pending on 202 and never grants access',async()=>{
+    const payload={orderId:'pending',paymentId:'payment',signature:'test',itemType:'profile_package'};
+    const success=vi.fn();
+    const pending=vi.fn();
+    vi.spyOn(paymentApi,'verifyPayment').mockResolvedValue({status:202,data:{pending:true,success:false}} as any);
+    await retryRazorpayVerification(payload,success,pending);
+    expect(success).not.toHaveBeenCalled();
+    expect(pending).toHaveBeenCalledWith(expect.stringContaining('pending'),payload);
+    expect(isCheckoutInFlight()).toBe(false);
+  });
+
   it.each([
     { label: 'agency slot purchase', params: { itemType: 'requirement_slots' as const, quantity: 2 }, amount: 590000 },
     { label: 'requirement profile package', params: { itemType: 'profile_package' as const, packageType: 'pkg_30' as const, requirementId: 'req_1' }, amount: 117882 },

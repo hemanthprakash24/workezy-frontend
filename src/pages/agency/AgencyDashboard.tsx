@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
 import { paymentApi, VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
@@ -270,7 +270,6 @@ export const AgencyDashboard: React.FC = () => {
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'requirements', label: `Job Requirements (${requirements.length})`, icon: <Briefcase className="h-4 w-4" /> },
     { id: 'clients', label: `Clients (${clients.length})`, icon: <Building2 className="h-4 w-4" /> },
-    { id: 'slots', label: `HireSmart Plans (${slots.length})`, icon: <Layers className="h-4 w-4" /> },
     { id: 'wallet', label: 'Wallet & Billing', icon: <Coins className="h-4 w-4" /> },
     { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
   ];
@@ -476,7 +475,7 @@ export const AgencyDashboard: React.FC = () => {
                     <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-bold text-[#0F172A]">HireSmart Services</p>
-                        <p className="text-xs text-[#64748B] mt-0.5">Talent Search (₹399+) &amp; Smart Screening (₹299+)</p>
+                        <p className="text-xs text-[#64748B] mt-0.5">Talent Search (₹399+) &amp; Smart Screening (₹499+)</p>
                       </div>
                       <Link
                         to="/agency/services"
@@ -537,7 +536,7 @@ export const AgencyDashboard: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Active Job Requirements</h2>
-              <p className="text-xs text-slate-500">Each active requirement consumes 1 requirement slot (30-day lifecycle).</p>
+              <p className="text-xs text-slate-500">Manual requirements are free within active limits.</p>
             </div>
             <Link
               to="/agency/requirements/new"
@@ -549,7 +548,7 @@ export const AgencyDashboard: React.FC = () => {
 
           {requirements.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-500">
-              No active requirements. Use your available slot to create a new requirement!
+              No active requirements. Create a requirement for free.
             </div>
           ) : (
             <div className="divide-y divide-slate-100">

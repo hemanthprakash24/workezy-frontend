@@ -1,3 +1,4 @@
+import { ScreeningResults } from '../../components/ScreeningResults';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
@@ -39,6 +40,17 @@ export const RequirementDetail: React.FC = () => {
 
   const [detail, setDetail] = useState<any>(null);
   const [matches, setMatches] = useState<any[]>([]);
+  const [unlocking,setUnlocking] = useState(false);
+  const [prices,setPrices]=useState<Record<string,number>>({});
+  const latest = React.useRef(0);
+  const [checkoutEnabled,setCheckoutEnabled] = useState(false);
+  useEffect(() => {
+    agencyApi.getCreditsSummary().then(({data}) => {
+      setPrices(Object.fromEntries((data.pricing?.revealPackages||[]).map((p:any)=>[p.packageType,p.basePrice])));
+      setCheckoutEnabled(data.pricing?.launchControls?.recruitmentPaymentsEnabled === true);
+    }).catch(() => setCheckoutEnabled(false));
+  }, []);
+  const review = () => navigate('/agency/requirements/new?review=' + id);
   const [selectedTier, setSelectedTier] = useState<string>('');
   const [matchPage, setMatchPage] = useState<number>(1);
   const [matchTotalPages, setMatchTotalPages] = useState<number>(1);
@@ -134,6 +146,8 @@ export const RequirementDetail: React.FC = () => {
   };
 
   const loadCategoryMatches = async (tier: string, pageNum: number) => {
+    const sequence=++latest.current;
+    setMatches([]);
     if (!id || !shouldDisplayMatchesList(tier)) {
       setMatches([]);
       setMatchTotal(0);
@@ -144,12 +158,14 @@ export const RequirementDetail: React.FC = () => {
       setMatchesLoading(true);
       setMatchesError(null);
       const matRes = await agencyApi.getMatches(id, tier, pageNum, 20);
+      if(sequence!==latest.current)return;
       if (matRes.data.success) {
-        setMatches(matRes.data.matches || []);
+        setMatches((matRes.data.matches || []).filter((row:any) => row.isRevealed === true && row.scoreCategory === tier));
         setMatchTotal(matRes.data.total ?? (matRes.data.matches?.length || 0));
         setMatchTotalPages(matRes.data.totalPages || 1);
       }
     } catch (err: any) {
+      if(sequence!==latest.current)return;
       const code = err?.response?.data?.code;
       setMatchesError(
         code === 'TALENT_SEARCH_ENTITLEMENT_REQUIRED'
@@ -157,7 +173,7 @@ export const RequirementDetail: React.FC = () => {
           : err?.response?.data?.message || 'Failed to load candidates for this category.'
       );
     } finally {
-      setMatchesLoading(false);
+      if(sequence===latest.current)setMatchesLoading(false);
     }
   };
 
@@ -238,8 +254,7 @@ export const RequirementDetail: React.FC = () => {
       if (res.data.success) {
         setPkgFeedback({ type: 'success', message: res.data.message || 'Profile package activated via wallet.' });
         setIsPackageModalOpen(false);
-        await agencyApi.runMatch(id).catch(() => {});
-        await loadData();
+        review();
       }
     } catch (err: any) {
       setPkgFeedback({
@@ -269,8 +284,7 @@ export const RequirementDetail: React.FC = () => {
         setPkgCheckoutBusy(false);
         setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package activated via Razorpay!' });
         setIsPackageModalOpen(false);
-        await agencyApi.runMatch(id).catch(() => {});
-        await loadData();
+        review();
       },
       onCancel: () => {
         setPkgCheckoutBusy(false);
@@ -292,7 +306,7 @@ export const RequirementDetail: React.FC = () => {
         setPkgCheckoutBusy(false);
         setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package verified and activated!' });
         setIsPackageModalOpen(false);
-        await loadData();
+        review();
       },
       (msg, retryPayload) => {
         setPkgCheckoutBusy(false);
@@ -330,7 +344,7 @@ export const RequirementDetail: React.FC = () => {
   const handleCloseRequirement = async () => {
     if (!id) return;
     const confirmed = window.confirm(
-      'Are you sure you want to close this requirement? Once closed, your requirement slot will be freed and made available for genuine reuse.'
+      'Are you sure you want to close this requirement? Closing releases active capacity.'
     );
     if (!confirmed) return;
 
@@ -427,11 +441,11 @@ export const RequirementDetail: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={handleRunMatching}
-              disabled={matchingRunning}
+              disabled={!activePackage || matchingRunning}
               className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 shadow-sm"
             >
               <RefreshCw className={`h-4 w-4 ${matchingRunning ? 'animate-spin' : ''}`} />
-              Re-run AI Match
+              Run matching
             </button>
 
             {activePackage ? (
@@ -439,22 +453,22 @@ export const RequirementDetail: React.FC = () => {
                 <span className="font-bold text-indigo-900">Active Plan: </span>
                 <span className="text-[#4F46E5] font-semibold">{remainingAllowance} reveals left</span>
               </div>
-            ) : qualifyingCount > 0 ? (
+            ) : (
               <button
                 onClick={() => setIsPackageModalOpen(true)}
                 className="flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
               >
-                <Layers className="h-4 w-4" /> Unlock Profiles (₹999)
+                <Layers className="h-4 w-4" /> Activate Talent Search
               </button>
-            ) : null}
-
+            )}
+            {activePackage && <button onClick={review} className="rounded-lg border p-2 text-sm">Review JD intelligence</button>}
             {requirement?.status === 'active' && (
               <button
                 onClick={handleCloseRequirement}
                 disabled={closing}
                 className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
               >
-                {closing ? 'Closing...' : 'Close Slot'}
+                {closing ? 'Closing...' : 'Close requirement'}
               </button>
             )}
           </div>
@@ -690,6 +704,7 @@ export const RequirementDetail: React.FC = () => {
       {activeSection === 'applications' ? (
         /* Applications Pipeline & Recruiter Status Workflow */
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          {id && <ScreeningResults key={id} id={id} source="external_app" labels={new Map(applications.map(a=>[a.candidateId?._id,a.candidateId?.fullName]))}/>}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
@@ -1084,6 +1099,20 @@ export const RequirementDetail: React.FC = () => {
             </button>
           </div>
 
+          {selectedTier && activePackage && remainingAllowance > 0 && (
+            <button className="rounded-lg bg-indigo-700 p-3 text-white disabled:opacity-50" disabled={unlocking} onClick={async () => {
+              if (!id || unlocking) return;
+              setUnlocking(true);
+              try {
+                await agencyApi.unlockCategory(id,selectedTier,1);
+                await loadData();
+                await loadCategoryMatches(selectedTier,1);
+                setMatchPage(1);
+              } catch (err:any) {
+                alert(err.response?.data?.message || 'Unable to unlock this category.');
+              } finally {setUnlocking(false);}
+            }}>Unlock one {formatMatchCategoryLabel(selectedTier)} profile · 1 reveal</button>
+          )}
           {!shouldDisplayMatchesList(selectedTier) ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
               <Users className="h-8 w-8 text-indigo-500 mx-auto mb-3" />
@@ -1490,7 +1519,7 @@ export const RequirementDetail: React.FC = () => {
             )}
             {!matchesLoading && !matchesError && filteredMatches.length === 0 && (
               <p className="mt-4 text-center text-xs text-slate-500">
-                No candidates found in this category matching your current filters.
+                No unlocked profiles are available for these filters.
               </p>
             )}
 
@@ -1529,15 +1558,15 @@ export const RequirementDetail: React.FC = () => {
       <Modal
         isOpen={isPackageModalOpen}
         onClose={() => setIsPackageModalOpen(false)}
-        title="Purchase Candidate Profile Package"
-        subtitle="Unused profile allowance cannot be transferred to another requirement"
+        title={checkoutEnabled ? 'Purchase Talent Search' : 'Talent Search • purchases currently paused'}
+        subtitle="For this requirement only. Processing may return zero qualifying results. No placement is guaranteed."
       >
         <div className="space-y-4">
           {pkgFeedback && (
             <div className={`rounded-xl p-3 text-xs ${pkgFeedback.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : pkgFeedback.type === 'info' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
               <p>{pkgFeedback.message}</p>
               {pkgFeedback.retryPayload && (
-                <button onClick={handleRetryPackageVerification} disabled={pkgCheckoutBusy} className="mt-2 font-bold underline">
+                <button onClick={handleRetryPackageVerification} disabled={pkgCheckoutBusy || !checkoutEnabled} className="mt-2 font-bold underline">
                   Retry Verification
                 </button>
               )}
@@ -1546,20 +1575,20 @@ export const RequirementDetail: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
               <span className="text-xs font-bold text-slate-700 uppercase">Starter 10</span>
-              <div className="text-2xl font-black text-slate-900 mt-1">₹399</div>
+              <div className="text-2xl font-black text-slate-900 mt-1">₹{prices.pkg_10??399}</div>
               <p className="text-xs text-slate-600 mt-1">Up to 10 candidate profile reveals</p>
               <p className="text-[11px] font-semibold text-slate-700 mt-1">+ 18% GST (₹71.82) = ₹470.82 total</p>
               <div className="mt-4 space-y-2">
                 <button
                   onClick={() => handlePurchasePackage('pkg_10')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg border border-slate-600 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
                 </button>
                 <button
                   onClick={() => handlePurchasePackageRazorpay('pkg_10')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg bg-slate-800 py-2 text-xs font-bold text-white hover:bg-slate-900 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
@@ -1569,20 +1598,20 @@ export const RequirementDetail: React.FC = () => {
 
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
               <span className="text-xs font-bold text-indigo-700 uppercase">Growth 30</span>
-              <div className="text-2xl font-black text-indigo-900 mt-1">₹999</div>
+              <div className="text-2xl font-black text-indigo-900 mt-1">₹{prices.pkg_30??999}</div>
               <p className="text-xs text-slate-600 mt-1">Up to 30 candidate profile reveals</p>
               <p className="text-[11px] font-semibold text-indigo-800 mt-1">+ 18% GST (₹179.82) = ₹1,178.82 total</p>
               <div className="mt-4 space-y-2">
                 <button
                   onClick={() => handlePurchasePackage('pkg_30')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg border border-indigo-600 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
                 </button>
                 <button
                   onClick={() => handlePurchasePackageRazorpay('pkg_30')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
@@ -1592,20 +1621,20 @@ export const RequirementDetail: React.FC = () => {
 
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
               <span className="text-xs font-bold text-emerald-700 uppercase">Professional 50</span>
-              <div className="text-2xl font-black text-emerald-900 mt-1">₹1,260</div>
+              <div className="text-2xl font-black text-emerald-900 mt-1">₹{prices.pkg_50??1249}</div>
               <p className="text-xs text-slate-600 mt-1">Up to 50 candidate profile reveals</p>
               <p className="text-[11px] font-semibold text-emerald-800 mt-1">+ 18% GST (₹226.80) = ₹1,486.80 total</p>
               <div className="mt-4 space-y-2">
                 <button
                   onClick={() => handlePurchasePackage('pkg_50')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg border border-emerald-600 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
                 </button>
                 <button
                   onClick={() => handlePurchasePackageRazorpay('pkg_50')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}
@@ -1615,20 +1644,20 @@ export const RequirementDetail: React.FC = () => {
 
             <div className="rounded-xl border border-violet-200 bg-violet-50/50 p-4">
               <span className="text-xs font-bold text-violet-700 uppercase">Agency 100</span>
-              <div className="text-2xl font-black text-violet-900 mt-1">₹1,999</div>
+              <div className="text-2xl font-black text-violet-900 mt-1">₹{prices.pkg_100??1999}</div>
               <p className="text-xs text-slate-600 mt-1">Up to 100 candidate profile reveals</p>
               <p className="text-[11px] font-semibold text-violet-800 mt-1">+ 18% GST (₹359.82) = ₹2,358.82 total</p>
               <div className="mt-4 space-y-2">
                 <button
                   onClick={() => handlePurchasePackage('pkg_100')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg border border-violet-600 py-2 text-xs font-bold text-violet-700 hover:bg-violet-100 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Wallet'}
                 </button>
                 <button
                   onClick={() => handlePurchasePackageRazorpay('pkg_100')}
-                  disabled={pkgCheckoutBusy}
+                  disabled={pkgCheckoutBusy || !checkoutEnabled}
                   className="w-full rounded-lg bg-violet-600 py-2 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-50"
                 >
                   {pkgCheckoutBusy ? 'Processing...' : 'Pay via Razorpay'}

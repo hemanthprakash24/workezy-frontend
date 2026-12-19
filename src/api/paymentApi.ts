@@ -1,6 +1,7 @@
 import api from './client';
 
 export interface CreateOrderParams {
+  scopeSource?: 'private_cv'|'external_app';
   itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'screening_package' | 'wallet_topup' | 'academy_course_purchase';
   quantity?: number;
   packageType?: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100' | 'screen_50' | 'screen_100' | 'screen_250' | 'screen_500' | 'screen_1000';

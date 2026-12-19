@@ -1189,7 +1189,7 @@ export const DemoRecruiterWorkspace: React.FC = () => {
             </p>
             <p>• Free Job Postings: ₹0 (Unlimited direct candidate applications)</p>
             <p>• AI Requirement Slot (30 days): ₹2,500 + GST</p>
-            <p>• Profile Reveal Packages: ₹999 (30 reveals) / ₹1,260 (50 reveals)</p>
+            <p>• Profile Reveal Packages: ₹999 (30 reveals) / ₹1,249 (50 reveals)</p>
           </div>
         )}
 

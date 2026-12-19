@@ -267,6 +267,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
 
         {activeTab === 'login' ? (
           <form onSubmit={handleLogin} className="space-y-4">
+            <a className="text-sm text-indigo-700 underline" href="/agency/join">Join with an invitation code</a>
             <div className="flex gap-2 p-1 bg-slate-100 rounded-lg text-xs">
               <button
                 type="button"

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   Link2,
@@ -13,14 +13,30 @@ import {
 } from 'lucide-react';
 import { agencyApi } from '../../api/agencyApi';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
-import { startRazorpayCheckout } from '../../utils/razorpayCheckout';
+import type { VerifyPaymentParams } from '../../api/paymentApi';
+import { retryRazorpayVerification, startRazorpayCheckout } from '../../utils/razorpayCheckout';
 
 export const HireSmartServices: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
   const [requirements, setRequirements] = useState<any[]>([]);
+  const [source,setSource]=useState<'external_app'|'private_cv'>('external_app');
+  const navigate = useNavigate();
   const [selectedReqId, setSelectedReqId] = useState<string>('');
   const [modalMode, setModalMode] = useState<'reveal' | 'screening' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pending,setPending]=useState<VerifyPaymentParams>();
+  const retry=async()=>{
+    if(!pending)return;
+    await retryRazorpayVerification(pending,async()=>{
+      setPending(undefined);
+      setBanner({type:'success',text:'Verified payment received.'});
+      if(pending.itemType==='profile_package')return navigate('/agency/requirements/new?review='+pending.requirementId);
+      await loadData();
+    },(text,payload)=>{
+      setPending(payload);
+      setBanner({type:'error',text});
+    });
+  };
   const [banner, setBanner] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
 
   const loadData = async () => {
@@ -49,15 +65,15 @@ export const HireSmartServices: React.FC = () => {
   const revealPkgs: any[] = pricing?.revealPackages || [
     { packageType: 'pkg_10', name: 'Starter', credits: 10, basePrice: 399 },
     { packageType: 'pkg_30', name: 'Growth', credits: 30, basePrice: 999 },
-    { packageType: 'pkg_50', name: 'Professional', credits: 50, basePrice: 1260 },
+    { packageType: 'pkg_50', name: 'Professional', credits: 50, basePrice: 1249 },
     { packageType: 'pkg_100', name: 'Agency', credits: 100, basePrice: 1999 },
   ];
   const screeningPkgs: any[] = pricing?.screeningPackages || [
-    { packageType: 'screen_50', name: 'Starter', credits: 50, basePrice: 299 },
-    { packageType: 'screen_100', name: 'Growth', credits: 100, basePrice: 499 },
-    { packageType: 'screen_250', name: 'Professional', credits: 250, basePrice: 999 },
-    { packageType: 'screen_500', name: 'Business', credits: 500, basePrice: 1799 },
-    { packageType: 'screen_1000', name: 'Agency', credits: 1000, basePrice: 2999 },
+    { packageType: 'screen_50', name: 'Starter', credits: 50, basePrice: 499 },
+    { packageType: 'screen_100', name: 'Growth', credits: 100, basePrice: 799 },
+    { packageType: 'screen_250', name: 'Professional', credits: 250, basePrice: 1499 },
+    { packageType: 'screen_500', name: 'Business', credits: 500, basePrice: 2499 },
+    { packageType: 'screen_1000', name: 'Agency', credits: 1000, basePrice: 3999 },
   ];
 
   const recruitmentEnabled = Boolean(pricing?.launchControls?.recruitmentPaymentsEnabled);
@@ -80,17 +96,26 @@ export const HireSmartServices: React.FC = () => {
       });
       return;
     }
-    if (mode === 'reveal' && !selectedReqId) {
-      setBanner({ type: 'error', text: 'Please create or select a requirement before purchasing a Talent Search reveal package.' });
+    if (!selectedReqId) {
+      setBanner({ type: 'error', text: 'Please create or select a requirement before purchasing a package.' });
       return;
     }
 
+    if (mode === 'reveal') {
+      try {
+        const {data} = await agencyApi.getRequirementDetail(selectedReqId);
+        if (data.activePackage) return navigate('/agency/requirements/'+selectedReqId);
+      } catch {
+        setBanner({type:'error',text:'Unable to verify existing rights. Please retry.'});
+        return;
+      }
+    }
     setBusy(true);
     await startRazorpayCheckout({
       orderParams:
         mode === 'reveal'
           ? { itemType: 'profile_package', packageType: pkg.packageType, requirementId: selectedReqId }
-          : { itemType: 'screening_package', packageType: pkg.packageType },
+          : { itemType: 'screening_package', packageType: pkg.packageType,scopeSource:source,requirementId:selectedReqId },
       description:
         mode === 'reveal'
           ? `Talent Search — ${pkg.name} (${pkg.credits} CV Reveals)`
@@ -99,11 +124,14 @@ export const HireSmartServices: React.FC = () => {
       onSuccess: async () => {
         setBusy(false);
         setModalMode(null);
+        if (mode === 'reveal') return navigate('/agency/requirements/new?review=' + selectedReqId);
         setBanner({ type: 'success', text: `${pkg.name} package activated and credits allocated!` });
         await loadData();
       },
       onCancel: () => setBusy(false),
-      onError: (msg) => {
+      onError: (msg,payload) => {
+        setPending(payload);
+        setModalMode(null);
         setBusy(false);
         setBanner({ type: 'error', text: msg });
       },
@@ -137,6 +165,7 @@ export const HireSmartServices: React.FC = () => {
             </div>
           </div>
 
+          {pending && <button className="rounded-lg bg-indigo-700 p-2 text-white" onClick={retry}>Retry payment verification</button>}
           {banner && (
             <div
               className={`rounded-xl border px-4 py-3 text-xs font-medium flex items-center gap-2 ${
@@ -200,7 +229,7 @@ export const HireSmartServices: React.FC = () => {
                     <Link2 className="h-5 w-5" />
                   </div>
                   <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-700">
-                    Starting ₹{screeningPkgs[0]?.basePrice ?? 299} • {screeningCredits} Credits
+                    Starting ₹{screeningPkgs[0]?.basePrice ?? 499} • {screeningCredits} Credits
                   </span>
                 </div>
                 <h2 className="text-lg font-extrabold text-slate-900">Smart Application Screening</h2>
@@ -209,8 +238,8 @@ export const HireSmartServices: React.FC = () => {
                 </p>
                 <ul className="text-xs text-slate-600 space-y-1">
                   <li>• Shareable link across portals, LinkedIn, email &amp; WhatsApp</li>
-                  <li>• Automatic JD screening &amp; free direct applicant CVs</li>
-                  <li>• Uses common Smart Screening credits (₹{screeningPkgs[0]?.basePrice ?? 299} / 50 CVs)</li>
+                  <li>• Screen eligible applications against one requirement</li>
+                  <li>• Uses common Smart Screening credits (₹{screeningPkgs[0]?.basePrice ?? 499} / 50 CVs)</li>
                 </ul>
               </div>
               <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
@@ -244,7 +273,7 @@ export const HireSmartServices: React.FC = () => {
                     <FileText className="h-5 w-5" />
                   </div>
                   <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold text-violet-700">
-                    Starting ₹{screeningPkgs[0]?.basePrice ?? 299} • {screeningCredits} Credits
+                    Starting ₹{screeningPkgs[0]?.basePrice ?? 499} • {screeningCredits} Credits
                   </span>
                 </div>
                 <h2 className="text-lg font-extrabold text-slate-900">Private CV Screening</h2>
@@ -254,7 +283,7 @@ export const HireSmartServices: React.FC = () => {
                 <ul className="text-xs text-slate-600 space-y-1">
                   <li>• Isolated agency-only PDF &amp; DOCX talent pool</li>
                   <li>• Unlimited re-matching without extra extraction charges</li>
-                  <li>• Uses common Smart Screening credits (₹0 CV reveal fees)</li>
+                  <li>• Processing and identifiable results have separate limits</li>
                 </ul>
               </div>
               <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
@@ -326,7 +355,7 @@ export const HireSmartServices: React.FC = () => {
                 <p className="text-xs text-slate-500">
                   {modalMode === 'reveal'
                     ? 'Unlock matched Workezzy candidate profiles. Valid per selected requirement.'
-                    : 'Shared across Smart Application Screening and Private CV Screening.'}
+                    : 'Applies to the selected source and requirement.'}
                 </p>
               </div>
               <button onClick={() => setModalMode(null)} className="text-slate-400 hover:text-slate-600">
@@ -334,7 +363,8 @@ export const HireSmartServices: React.FC = () => {
               </button>
             </div>
 
-            {modalMode === 'reveal' && (
+            {modalMode === 'screening' && <select className="rounded-lg border p-2" aria-label="Candidate source" value={source} onChange={e=>setSource(e.target.value==='private_cv'?'private_cv':'external_app')}><option value="external_app">Application screening</option><option value="private_cv">Private screening</option></select>}
+            {modalMode && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label className="block text-xs font-bold text-slate-700">
@@ -360,7 +390,7 @@ export const HireSmartServices: React.FC = () => {
                   ))}
                 </select>
                 <p className="text-[11px] text-slate-500">
-                  CV Reveal packages are requirement-specific and apply to the selected requirement.
+                  This package is scoped to one requirement. Processing may return zero qualifying profiles.
                 </p>
               </div>
             )}
@@ -384,6 +414,7 @@ export const HireSmartServices: React.FC = () => {
                       <p className="text-2xl font-black text-slate-900 mt-1">₹{pkg.basePrice.toLocaleString()}</p>
                       <p className="text-xs font-semibold text-slate-700 mt-0.5">
                         {pkg.credits} credits (₹{perCv}/CV)
+                        {modalMode === 'screening' && <span className="block">Up to {pkg.resultLimit ?? ({50:15,100:15,250:25,500:40,1000:75} as Record<number,number>)[pkg.credits]} identifiable results. Processing may yield zero qualifying results.</span>}
                       </p>
                       <p className="text-[11px] text-slate-500 mt-1">
                         + {gstRate}% GST (₹{gst}) = <strong>₹{total}</strong>
@@ -391,7 +422,7 @@ export const HireSmartServices: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      disabled={busy || !enabled}
+                      disabled={busy || !!pending || !enabled}
                       onClick={() => handleCheckout(modalMode, pkg)}
                       className="mt-4 w-full rounded-lg bg-[#4F46E5] py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                     >

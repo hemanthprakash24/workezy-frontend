@@ -1,3 +1,4 @@
+import { AcceptInvitation } from './components/OrganizationPanel';
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { warmupBackend } from './api/client';
@@ -80,6 +81,7 @@ export const App: React.FC = () => {
             <Route path="/hiresmart/login" element={<AgencyLogin initialTab="login" />} />
             <Route path="/hiresmart/register" element={<AgencyLogin initialTab="register" />} />
             <Route path="/candidate/login" element={<CandidateLogin />} />
+            <Route path="/agency/join" element={<AcceptInvitation />} />
             <Route path="/agency/login" element={<AgencyLogin initialTab="login" />} />
 
             {/* Private Super Admin Login */}

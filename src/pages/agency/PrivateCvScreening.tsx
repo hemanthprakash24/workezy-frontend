@@ -1,3 +1,4 @@
+import { ScreeningResults } from '../../components/ScreeningResults';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -19,7 +20,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { agencyApi, privateCvApi } from '../../api/agencyApi';
-import { startRazorpayCheckout } from '../../utils/razorpayCheckout';
+import type { VerifyPaymentParams } from '../../api/paymentApi';
+import { retryRazorpayVerification, startRazorpayCheckout } from '../../utils/razorpayCheckout';
 
 interface CreditSummary {
   availableCredits: number;
@@ -47,11 +49,11 @@ function formatYearsAndMonths(years?: number): string {
 }
 
 const SCREENING_PACKAGES = [
-  { id: 'screen_50', label: 'Starter 50', credits: 50, price: 299 },
-  { id: 'screen_100', label: 'Growth 100', credits: 100, price: 499 },
-  { id: 'screen_250', label: 'Professional 250', credits: 250, price: 999 },
-  { id: 'screen_500', label: 'Agency 500', credits: 500, price: 1799 },
-  { id: 'screen_1000', label: 'Bulk 1,000', credits: 1000, price: 2999 },
+  { id: 'screen_50', label: 'Starter 50', credits: 50, price: 499 },
+  { id: 'screen_100', label: 'Growth 100', credits: 100, price: 799 },
+  { id: 'screen_250', label: 'Professional 250', credits: 250, price: 1499 },
+  { id: 'screen_500', label: 'Agency 500', credits: 500, price: 2499 },
+  { id: 'screen_1000', label: 'Bulk 1,000', credits: 1000, price: 3999 },
 ] as const;
 
 export const PrivateCvScreening: React.FC = () => {
@@ -69,16 +71,21 @@ export const PrivateCvScreening: React.FC = () => {
   const [uploadProgressText, setUploadProgressText] = useState<string | null>(null);
   const [uploadResults, setUploadResults] = useState<UploadItemResult[]>([]);
 
-  const [matching, setMatching] = useState(false);
-  const [matchResult, setMatchResult] = useState<{
-    totalEvaluated: number;
-    distribution: { tier80Plus: number; tier70To79: number; tier50To69: number; tierBelow50: number };
-    matches: any[];
-  } | null>(null);
-  const [selectedTier, setSelectedTier] = useState<'all' | '80_plus' | '70_to_79' | '50_to_69' | 'below_50'>('all');
 
   const [showPackageModal, setShowPackageModal] = useState(false);
   const [pkgBusy, setPkgBusy] = useState(false);
+  const [pending,setPending]=useState<VerifyPaymentParams>();
+  const retry=async()=>{
+    if(!pending)return;
+    await retryRazorpayVerification(pending,async()=>{
+      setPending(undefined);
+      setBanner({type:'success',text:'Verified payment received.'});
+      await loadWorkspace();
+    },(text,payload)=>{
+      setPending(payload);
+      setBanner({type:'error',text});
+    });
+  };
   const [banner, setBanner] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -127,7 +134,7 @@ export const PrivateCvScreening: React.FC = () => {
     );
 
     try {
-      const res = await privateCvApi.uploadResumes(files);
+      const res = await privateCvApi.uploadResumes(files,selectedReqId);
       if (res.data?.success && Array.isArray(res.data.results)) {
         setUploadResults(res.data.results);
         const extractedCount = res.data.results.filter((r: any) => r.status === 'extracted').length;
@@ -157,33 +164,6 @@ export const PrivateCvScreening: React.FC = () => {
     }
   };
 
-  const handleRunPrivateMatch = async () => {
-    if (!selectedReqId) {
-      setBanner({ type: 'error', text: 'Please select an active requirement first.' });
-      return;
-    }
-    setMatching(true);
-    setBanner(null);
-    try {
-      const res = await privateCvApi.matchRequirement(selectedReqId);
-      if (res.data?.success) {
-        setMatchResult({
-          totalEvaluated: res.data.totalEvaluated,
-          distribution: res.data.distribution,
-          matches: res.data.matches || [],
-        });
-        setSelectedTier('all');
-        setBanner({
-          type: 'success',
-          text: `Matched ${res.data.totalEvaluated} private CV(s) against requirement (0 LLM calls, 0 extraction/reveal credits).`,
-        });
-      }
-    } catch (err: any) {
-      setBanner({ type: 'error', text: err.response?.data?.message || 'Matching failed.' });
-    } finally {
-      setMatching(false);
-    }
-  };
 
   const handleDownloadCv = async (candidateId: string) => {
     try {
@@ -200,12 +180,6 @@ export const PrivateCvScreening: React.FC = () => {
     try {
       await privateCvApi.updateStatus(candidateId, recruiterStatus);
       setCandidates((prev) => prev.map((c) => (c._id === candidateId ? { ...c, recruiterStatus } : c)));
-      if (matchResult) {
-        setMatchResult({
-          ...matchResult,
-          matches: matchResult.matches.map((m) => (m.candidateId === candidateId ? { ...m, recruiterStatus } : m)),
-        });
-      }
     } catch (err: any) {
       setBanner({ type: 'error', text: err.response?.data?.message || 'Failed to update status.' });
     }
@@ -217,12 +191,6 @@ export const PrivateCvScreening: React.FC = () => {
       setConfirmDeleteId(null);
       setBanner({ type: 'success', text: 'Private CV permanently deleted from pool and storage.' });
       await loadWorkspace();
-      if (matchResult) {
-        setMatchResult({
-          ...matchResult,
-          matches: matchResult.matches.filter((m) => m.candidateId !== candidateId),
-        });
-      }
     } catch (err: any) {
       setBanner({ type: 'error', text: err.response?.data?.message || 'Delete failed.' });
     }
@@ -238,7 +206,7 @@ export const PrivateCvScreening: React.FC = () => {
     }
     setPkgBusy(true);
     await startRazorpayCheckout({
-      orderParams: { itemType: 'screening_package', packageType: pkgId as any },
+      orderParams: { itemType: 'screening_package', packageType: pkgId as any,requirementId:selectedReqId,scopeSource:'private_cv' },
       description: `HireSmart Screening Credits — ${label}`,
       themeColor: '#4F46E5',
       onSuccess: async () => {
@@ -250,18 +218,15 @@ export const PrivateCvScreening: React.FC = () => {
       onCancel: () => {
         setPkgBusy(false);
       },
-      onError: (msg) => {
+      onError: (msg,payload) => {
+        setPending(payload);
+        setShowPackageModal(false);
         setPkgBusy(false);
         setBanner({ type: 'error', text: msg });
       },
     });
   };
 
-  const displayedMatches = matchResult
-    ? selectedTier === 'all'
-      ? matchResult.matches
-      : matchResult.matches.filter((m) => m.scoreCategory === selectedTier)
-    : [];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-6 px-4 sm:px-6 lg:px-8">
@@ -280,7 +245,7 @@ export const PrivateCvScreening: React.FC = () => {
               Private Agency CV Pool &amp; JD Screening
             </h1>
             <p className="text-xs text-[#64748B] mt-1">
-              Upload your agency&apos;s CVs once, match privately against any requirement with zero CV reveal fees.
+              Upload your agency&apos;s CVs once, and manage authorized original documents.
             </p>
           </div>
 
@@ -303,12 +268,12 @@ export const PrivateCvScreening: React.FC = () => {
           <ShieldCheck className="h-4 w-4 text-emerald-700 mt-0.5 shrink-0" />
           <div>
             <strong>Strict Private Pool Isolation:</strong> Resumes uploaded here belong exclusively to your agency and are{' '}
-            <strong>never</strong> added to the public Workezzy candidate database or Job Assist. Re-matching previously extracted CVs consumes{' '}
-            <strong>0 credits</strong> and incurs <strong>₹0 reveal charges</strong>.
+            <strong>never</strong> added to the public Workezzy candidate database or Job Assist. Private rematching is unavailable pending pricing approval.
           </div>
         </div>
 
-        {banner && (
+        {pending && <button className="rounded-lg bg-indigo-700 p-2 text-white" onClick={retry}>Retry payment verification</button>}
+          {banner && (
           <div
             className={`rounded-xl border px-4 py-3 text-xs font-medium flex items-center gap-2 ${
               banner.type === 'success'
@@ -402,7 +367,7 @@ export const PrivateCvScreening: React.FC = () => {
                 <Sparkles className="h-4 w-4 text-violet-600" /> Screen Private CVs Against Requirement
               </h2>
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                0 Credits to Match
+                Requires screening credits
               </span>
             </div>
 
@@ -422,136 +387,11 @@ export const PrivateCvScreening: React.FC = () => {
               </select>
             </div>
 
-            <button
-              onClick={handleRunPrivateMatch}
-              disabled={matching || !selectedReqId || candidates.length === 0}
-              className="w-full rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#2563EB] py-3 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
-            >
-              {matching ? 'Screening Private CV Pool...' : `Match Against ${candidates.length} Private CV(s)`}
-            </button>
+            <ScreeningResults key={selectedReqId} id={selectedReqId} source="private_cv" labels={new Map(candidates.map(c=>[c._id,c.fullName]))}/>
 
-            {/* 4 Match Percentage Cards */}
-            {matchResult && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                {[
-                  { key: '80_plus', label: '80%+ Match', count: matchResult.distribution.tier80Plus, style: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
-                  { key: '70_to_79', label: '70–79%', count: matchResult.distribution.tier70To79, style: 'border-indigo-200 bg-indigo-50 text-indigo-800' },
-                  { key: '50_to_69', label: '50–69%', count: matchResult.distribution.tier50To69, style: 'border-amber-200 bg-amber-50 text-amber-800' },
-                  { key: 'below_50', label: 'Below 50%', count: matchResult.distribution.tierBelow50, style: 'border-slate-200 bg-slate-50 text-slate-700' },
-                ].map((card) => (
-                  <button
-                    key={card.key}
-                    type="button"
-                    onClick={() => setSelectedTier(selectedTier === card.key ? 'all' : (card.key as any))}
-                    className={`rounded-xl border p-3 text-left transition ${card.style} ${
-                      selectedTier === card.key ? 'ring-2 ring-indigo-600' : ''
-                    }`}
-                  >
-                    <p className="text-[11px] font-bold">{card.label}</p>
-                    <p className="text-xl font-black mt-0.5">{card.count}</p>
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Matched Results View (when requirement match ran) */}
-        {matchResult && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <h2 className="text-base font-bold text-[#0F172A]">
-                Private Pool Match Results ({displayedMatches.length} shown{selectedTier !== 'all' ? ` in ${selectedTier.replace(/_/g, ' ')}` : ''})
-              </h2>
-              {selectedTier !== 'all' && (
-                <button
-                  onClick={() => setSelectedTier('all')}
-                  className="text-xs font-bold text-indigo-600 hover:underline"
-                >
-                  Show All Tiers
-                </button>
-              )}
-            </div>
-
-            {displayedMatches.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4 text-center">No candidates in this match percentage tier.</p>
-            ) : (
-              <div className="space-y-3">
-                {displayedMatches.map((m) => (
-                  <div key={m.candidateId} className="rounded-xl border border-slate-200 p-4 space-y-2.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-bold text-slate-900">{m.fullName}</h3>
-                          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-800">
-                            {m.overallScore}% Match
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              m.mandatoryPassed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-                            }`}
-                          >
-                            {m.mandatoryPassed ? 'Mandatory Met' : 'Mandatory Missing'}
-                          </span>
-                          {m.recruiterStatus === 'shortlisted' && (
-                            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                              Shortlisted
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-600 mt-0.5">
-                          {m.currentTitle || 'Profile'} • {formatYearsAndMonths(m.totalExperienceYears)} • {m.currentCity || 'Location N/A'}
-                          {m.email ? ` • ${m.email}` : ''}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          onClick={() => handleStatusChange(m.candidateId, m.recruiterStatus === 'shortlisted' ? 'none' : 'shortlisted')}
-                          className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold ${
-                            m.recruiterStatus === 'shortlisted'
-                              ? 'bg-emerald-600 text-white'
-                              : 'border border-emerald-300 text-emerald-700 hover:bg-emerald-50'
-                          }`}
-                        >
-                          <Check className="h-3.5 w-3.5" /> {m.recruiterStatus === 'shortlisted' ? 'Shortlisted' : 'Shortlist'}
-                        </button>
-                        <button
-                          onClick={() => handleDownloadCv(m.candidateId)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                        >
-                          <Download className="h-3.5 w-3.5" /> View / Download CV
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Matched skills & alternate keywords */}
-                    {Array.isArray(m.skillMatches) && m.skillMatches.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {m.skillMatches.slice(0, 12).map((sm: any, idx: number) => (
-                          <span
-                            key={idx}
-                            className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                              sm.ruleSatisfied ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
-                            }`}
-                          >
-                            {sm.skillName}
-                            {sm.actualCandidateKeyword && sm.actualCandidateKeyword !== sm.skillName
-                              ? ` (via "${sm.actualCandidateKeyword}")`
-                              : ''}
-                            {typeof sm.candidateExperienceYears === 'number' && sm.candidateExperienceYears > 0
-                              ? ` • ${formatYearsAndMonths(sm.candidateExperienceYears)}`
-                              : ''}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Private CV Pool Listing & Management */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
@@ -669,7 +509,7 @@ export const PrivateCvScreening: React.FC = () => {
               <div>
                 <h3 className="text-lg font-extrabold text-slate-900">Screening Credit Packages</h3>
                 <p className="text-xs text-slate-500">
-                  Common credits for private CV uploads &amp; future inbound channels (+18% GST).
+                  Processing may yield zero qualifying results. GST is additional.
                 </p>
               </div>
               <button onClick={() => setShowPackageModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -689,11 +529,11 @@ export const PrivateCvScreening: React.FC = () => {
                   <div>
                     <p className="text-xs font-bold text-indigo-700 uppercase">{pkg.label}</p>
                     <p className="text-2xl font-black text-slate-900 mt-1">₹{pkg.price}</p>
-                    <p className="text-[11px] text-slate-500 mt-1">{pkg.credits} CV screening credits</p>
+                    <p className="text-[11px] text-slate-500 mt-1">{pkg.credits} CVs · up to {({50:15,100:15,250:25,500:40,1000:75} as Record<number,number>)[pkg.credits]} results</p>
                   </div>
                   <button
                     onClick={() => handleBuyScreeningPackage(pkg.id, pkg.label)}
-                    disabled={pkgBusy || !credits?.paidScreeningEnabled}
+                    disabled={pkgBusy || !!pending || !selectedReqId || !credits?.paidScreeningEnabled}
                     className="mt-4 w-full rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                   >
                     {credits?.paidScreeningEnabled ? 'Buy with Razorpay' : 'Coming Soon'}

@@ -91,9 +91,8 @@ export const APPROVED_PRICING = {
     },
   ],
   recruitment: [
-    { name: 'Job Requirement Slot', basePrice: 2500, unit: 'per slot (30 days validity)', gstApplicable: true },
     { name: 'Profile Reveal Package (30 Profiles)', basePrice: 999, unit: 'per requirement', gstApplicable: true },
-    { name: 'Profile Reveal Package (50 Profiles)', basePrice: 1260, unit: 'per requirement', gstApplicable: true },
+    { name: 'Profile Reveal Package (50 Profiles)', basePrice: 1249, unit: 'per requirement', gstApplicable: true },
     { name: 'Candidate Job Assist (Optional)', basePrice: 200, unit: '6 months validity', gstApplicable: true },
   ],
 };

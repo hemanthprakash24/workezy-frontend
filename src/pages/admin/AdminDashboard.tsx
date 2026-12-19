@@ -618,7 +618,7 @@ export const AdminDashboard: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">CV Reveal Pro 50 Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.profilePackage50PriceRupees ?? 1260}
+                  value={settings?.profilePackage50PriceRupees ?? 1249}
                   onChange={(e) => setSettings({ ...settings, profilePackage50PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
@@ -635,30 +635,10 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Trial Screening Credits (One-Time):</label>
-                <input
-                  type="number"
-                  value={settings?.screeningTrialCredits ?? 10}
-                  onChange={(e) => setSettings({ ...settings, screeningTrialCredits: parseInt(e.target.value) || 0 })}
-                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">External App Free Allowance / Agency:</label>
-                <input
-                  type="number"
-                  value={settings?.externalAppFreeAllowance ?? 50}
-                  onChange={(e) => setSettings({ ...settings, externalAppFreeAllowance: parseInt(e.target.value) || 0 })}
-                  className="w-full rounded-xl border border-slate-300 p-2 text-sm"
-                />
-              </div>
-
-              <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Screening 50 CVs Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.screeningPackage50PriceRupees ?? 299}
+                  value={settings?.screeningPackage50PriceRupees ?? 499}
                   onChange={(e) => setSettings({ ...settings, screeningPackage50PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
@@ -668,7 +648,7 @@ export const AdminDashboard: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Screening 100 CVs Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.screeningPackage100PriceRupees ?? 499}
+                  value={settings?.screeningPackage100PriceRupees ?? 799}
                   onChange={(e) => setSettings({ ...settings, screeningPackage100PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
@@ -678,7 +658,7 @@ export const AdminDashboard: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Screening 250 CVs Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.screeningPackage250PriceRupees ?? 999}
+                  value={settings?.screeningPackage250PriceRupees ?? 1499}
                   onChange={(e) => setSettings({ ...settings, screeningPackage250PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
@@ -688,7 +668,7 @@ export const AdminDashboard: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Screening 500 CVs Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.screeningPackage500PriceRupees ?? 1799}
+                  value={settings?.screeningPackage500PriceRupees ?? 2499}
                   onChange={(e) => setSettings({ ...settings, screeningPackage500PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
@@ -698,7 +678,7 @@ export const AdminDashboard: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Screening 1,000 CVs Price (₹):</label>
                 <input
                   type="number"
-                  value={settings?.screeningPackage1000PriceRupees ?? 2999}
+                  value={settings?.screeningPackage1000PriceRupees ?? 3999}
                   onChange={(e) => setSettings({ ...settings, screeningPackage1000PriceRupees: parseInt(e.target.value) || 0 })}
                   className="w-full rounded-xl border border-slate-300 p-2 text-sm"
                 />
@@ -924,7 +904,6 @@ export const AdminDashboard: React.FC = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {[
-                    { key: 'requireSlotForRequirement', label: 'Require ₹2,500 Slot Gate for New Requirements' },
                     { key: 'paidScreeningEnabled', label: 'Enable Paid Screening Credit Packages' },
                     { key: 'recruitmentPaymentsEnabled', label: 'Enable Recruitment Payments' },
                     { key: 'allowResumeUploads', label: 'Allow New Resume Uploads' },

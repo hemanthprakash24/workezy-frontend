@@ -63,6 +63,10 @@ export async function retryRazorpayVerification(
   checkoutInFlight = true;
   try {
     const verifyRes = await paymentApi.verifyPayment(payload);
+    if (verifyRes.status === 202 || verifyRes.data?.pending) {
+      onError?.('Payment capture is pending. Retry verification for this order without paying again.', payload);
+      return;
+    }
     if (!verifyRes.data?.success) {
       throw new Error(verifyRes.data?.message || 'Payment verification failed.');
     }
@@ -138,6 +142,10 @@ export async function startRazorpayCheckout(opts: CheckoutExecutionOptions): Pro
 
         try {
           const verifyRes = await paymentApi.verifyPayment(verifyPayload);
+          if (verifyRes.status === 202 || verifyRes.data?.pending) {
+            opts.onError?.('Payment capture is pending. Retry verification for this order without paying again.', verifyPayload);
+            return;
+          }
           if (!verifyRes.data?.success) {
             throw new Error(verifyRes.data?.message || 'Payment verification failed.');
           }

@@ -1,3 +1,4 @@
+import { OrganizationPanel } from '../../components/OrganizationPanel';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CreditCard, Wallet, Receipt, ShieldCheck, ArrowRight } from 'lucide-react';
@@ -38,6 +39,7 @@ export const CreditsAndBilling: React.FC = () => {
             </Link>
           </div>
 
+          <OrganizationPanel />
           {loading ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
               Loading credit entitlements and billing ledger...

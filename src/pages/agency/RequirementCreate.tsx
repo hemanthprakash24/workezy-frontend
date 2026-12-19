@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
 import { LocationCombobox } from '../../components/LocationCombobox';
 import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
@@ -162,19 +162,33 @@ export const RequirementCreate: React.FC = () => {
 
   // Skills start empty until AI analysis extracts from JD or recruiter adds manually
   const [skills, setSkills] = useState<SkillRow[]>([]);
-  const [availableSlots, setAvailableSlots] = useState<number | null>(null);
-
+  const [search] = useSearchParams();
+  const reviewId = search.get('review') || '';
+  const [ready,setReady] = useState(!reviewId);
+  const [loadError,setLoadError] = useState('');
+  const started = useRef(false);
   useEffect(() => {
+    let current = true;
     loadClients();
-    agencyApi
-      .getDashboardStats()
-      .then((res: any) => {
-        if (res.data?.success && typeof res.data?.agency?.availableSlots === 'number') {
-          setAvailableSlots(res.data.agency.availableSlots);
-        }
-      })
-      .catch(() => {});
-  }, []);
+    if (reviewId) agencyApi.getRequirementDetail(reviewId).then(({data}) => {
+      if (!current) return;
+      if (!data.activePackage) throw new Error('Talent Search activation is required.');
+      const r = data.requirement;
+      setTitle(r.title);
+      setDescription(r.description);
+      setClientMode(r.isConfidential ? 'confidential' : 'existing');
+      setClientId(r.clientId?._id || r.clientId || '');
+      setSkills((data.skills || []).map((s:any) => ({...s, synonyms:s.synonyms || [], acceptableAlternatives:s.acceptableAlternatives || [], compositeSkills:s.compositeSkills || []})));
+      setReady(true);
+    }).catch(e => { if (current) setLoadError(e.response?.data?.message || e.message); });
+    return () => {current=false;};
+  }, [reviewId]);
+  useEffect(() => {
+    if (ready && reviewId && !started.current) {
+      started.current = true;
+      void handleAnalyzeJD();
+    }
+  },[ready,reviewId]);
 
   const [clientsError, setClientsError] = useState<string | null>(null);
 
@@ -185,7 +199,7 @@ export const RequirementCreate: React.FC = () => {
       .then((res) => {
         if (res.data.success && Array.isArray(res.data.clients)) {
           setClients(res.data.clients);
-          if (!clientId && res.data.clients.length > 0) {
+          if (!reviewId && !clientId && res.data.clients.length > 0) {
             setClientId(res.data.clients[0]._id);
           }
         }
@@ -329,7 +343,15 @@ export const RequirementCreate: React.FC = () => {
         );
       }, 350);
 
-      const res = await agencyApi.analyzeJd(title.trim(), description, true);
+      let res = await agencyApi.analyzeJd(title.trim(), description, true, reviewId);
+      if (res.data.async) {
+        const jobId = res.data.jobId;
+        for(let i=0; i<60 && !res.data.analysis; i++) {
+          await new Promise(done=>setTimeout(done,2000));
+          res = await agencyApi.getJdAnalyzeStatus(jobId);
+          if (res.data.errorMessage) throw new Error(res.data.errorMessage);
+        }
+      }
       if (res.data.success && res.data.analysis) {
         setAnalysisStage('Validating extracted schema and conflict rules...');
         applyAnalysisToForm(res.data.analysis);
@@ -359,7 +381,7 @@ export const RequirementCreate: React.FC = () => {
     if (analysis.alternateDesignations && Array.isArray(analysis.alternateDesignations)) {
       setAlternateDesignations(analysis.alternateDesignations);
     } else if (title.trim() || analysis.title) {
-      agencyApi.resolveSynonyms(undefined, title.trim() || analysis.title).then((r) => {
+      agencyApi.resolveSynonyms(reviewId, undefined, title.trim() || analysis.title).then((r) => {
         if (r.data.designationSynonyms) {
           setAlternateDesignations(r.data.designationSynonyms);
         }
@@ -515,10 +537,7 @@ export const RequirementCreate: React.FC = () => {
         addSingleSkill(baseItem);
       }
 
-      setSkills(flattenedSkills);
-
-      // Generate context-aware AI Suggestions (Section 3)
-      generateAISuggestions(flattenedSkills, analysis.domain);
+      setSkills(previous => [...previous, ...flattenedSkills.filter(s => !previous.some(p => toCompactKey(p.skillName)===toCompactKey(s.skillName)))]);
     }
   };
 
@@ -678,7 +697,12 @@ export const RequirementCreate: React.FC = () => {
     if (tokens.length === 0) return;
 
     try {
-      const res = await agencyApi.normalizeSkills({ skills: tokens });
+      if (!reviewId) {
+        fallbackLocalAdd(tokens);
+        setInlineInput('');
+        return;
+      }
+      const res = await agencyApi.normalizeSkills({requirementId:reviewId, skills: tokens });
       if (res.data.success && Array.isArray(res.data.normalizedSkills)) {
         const newItems: SkillRow[] = [];
         const existingCompact = new Set(skills.map((s) => toCompactKey(s.skillName)));
@@ -771,7 +795,7 @@ export const RequirementCreate: React.FC = () => {
   const acceptTypoSuggestion = (sug: { canonicalName: string; enteredPhrase: string }) => {
     const compact = toCompactKey(sug.canonicalName);
     if (!skills.some((s) => toCompactKey(s.skillName) === compact)) {
-      agencyApi.resolveSynonyms(sug.canonicalName).then((res) => {
+      agencyApi.resolveSynonyms(reviewId, sug.canonicalName).then((res) => {
         const syns = res.data.skillSynonyms || [];
         const alts = res.data.alternatives || [];
         setSkills((prev) => [
@@ -875,7 +899,7 @@ export const RequirementCreate: React.FC = () => {
 
     try {
       updateSkill(idx, 'resolvingSynonyms', true);
-      const res = await agencyApi.resolveSynonyms(skill.skillName.trim());
+      const res = await agencyApi.resolveSynonyms(reviewId, skill.skillName.trim());
       if (res.data.success && res.data.skillSynonyms) {
         const merged = Array.from(new Set([...skill.synonyms, ...res.data.skillSynonyms])).filter(
           (s) => s.toLowerCase() !== skill.skillName.trim().toLowerCase()
@@ -951,7 +975,7 @@ export const RequirementCreate: React.FC = () => {
     setSuggestingDesignations(true);
     setDesignationFeedback(null);
     try {
-      const res = await agencyApi.resolveSynonyms(undefined, title.trim());
+      const res = await agencyApi.resolveSynonyms(reviewId, undefined, title.trim());
       if (res.data.success && Array.isArray(res.data.designationSynonyms)) {
         const existingLower = new Set([
           title.trim().toLowerCase(),
@@ -1017,6 +1041,8 @@ export const RequirementCreate: React.FC = () => {
   const mandatoryCount = skills.filter((s) => s.matchRule.startsWith('mandatory')).length;
   const optionalCount = skills.filter((s) => !s.matchRule.startsWith('mandatory')).length;
   const totalCount = skills.length;
+
+  if (!ready) return <p role="status" className="p-8">{loadError || 'Checking Talent Search access…'}</p>;
 
   // Form Submission
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1120,15 +1146,15 @@ export const RequirementCreate: React.FC = () => {
           })),
       };
 
-      const res = await agencyApi.createRequirement(payload);
-
+      const res = reviewId
+        ? await agencyApi.updateRequirement(reviewId, {skills:payload.skills})
+        : await agencyApi.createRequirement(payload);
       if (res.data.success) {
-        alert(
-          isConfidential
-            ? 'Requirement activated successfully as Confidential Client! Candidates will only see your agency name.'
-            : 'Requirement activated successfully using 1 requirement slot!'
-        );
-        navigate(`/agency/requirements/${res.data.requirement._id}`);
+        if (reviewId) {
+          try { await agencyApi.runMatch(reviewId); }
+          catch { alert('Skills saved. Matching was not completed. Check your entitlement before retrying.'); }
+        }
+        navigate('/agency/requirements/' + (reviewId || res.data.requirement._id));
       }
     } catch (err: any) {
       alert(`Error creating requirement: ${err.response?.data?.message || err.message}`);
@@ -1492,13 +1518,13 @@ export const RequirementCreate: React.FC = () => {
                   3. AI Analysis
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Analyses your Primary Job Designation together with the uploaded Job Description.
+                  {reviewId ? 'Review suggested skills alongside your manual rules.' : 'Available after activation with a Talent Search package.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAnalyzeJD}
-                disabled={analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
+                disabled={!reviewId || analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
@@ -1584,7 +1610,7 @@ export const RequirementCreate: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  onClick={autoSuggestDesignations}
+                  onClick={reviewId ? autoSuggestDesignations : undefined} hidden={!reviewId}
                   disabled={!title.trim() || suggestingDesignations}
                   className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 disabled:opacity-50 cursor-pointer"
                 >
@@ -2804,7 +2830,7 @@ export const RequirementCreate: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => resolveSkillSynonyms(activeConfigIndex)}
-                      disabled={skills[activeConfigIndex].resolvingSynonyms}
+                      disabled={!reviewId || skills[activeConfigIndex].resolvingSynonyms}
                       className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
                     >
                       <RefreshCw className={`h-3 w-3 ${skills[activeConfigIndex].resolvingSynonyms ? 'animate-spin' : ''}`} />
@@ -3027,27 +3053,7 @@ export const RequirementCreate: React.FC = () => {
 
           {/* Section 8: Activate Requirement */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
-            <div className="flex items-center gap-2 text-xs">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold border ${
-                  availableSlots === 0
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-indigo-200 bg-indigo-50 text-indigo-800'
-                }`}
-              >
-                Available Slots: {availableSlots !== null ? availableSlots : '—'}
-              </span>
-              {availableSlots === 0 && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/agency')}
-                  className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
-                >
-                  + Buy Slots
-                </button>
-              )}
-            </div>
-
+            <p className="text-xs text-slate-600">{reviewId ? 'Confirm the skill rules before matching. Only skill edits will be saved.' : 'Manual preparation is free. Choose a service on the next screen.'}</p>
             <div className="flex items-center justify-end gap-3">
               <button
                 type="button"
@@ -3062,13 +3068,13 @@ export const RequirementCreate: React.FC = () => {
                   submitting ||
                   !title.trim() ||
                   (!jdDocument && !description.trim()) ||
-                  analysisStatus !== 'completed' ||
+                  (!!reviewId && analysisStatus !== 'completed') ||
                   (requiresRecruiterReview && !recruiterReviewConfirmed)
                 }
                 className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                {submitting ? 'Activating Requirement...' : 'Activate Requirement (1 Slot)'}
+                {submitting ? 'Activating Requirement...' : reviewId ? 'Confirm skills and match' : 'Activate Requirement'}
               </button>
             </div>
           </div>

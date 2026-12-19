@@ -24,12 +24,12 @@ export const agencyApi = {
         }
       },
     }),
-  analyzeJd: (title: string, description: string, preserveManualTitle: boolean = false) =>
-    api.post('/requirements/analyze-jd', { title, description, preserveManualTitle }),
+  analyzeJd: (title: string, description: string, preserveManualTitle: boolean, requirementId: string) =>
+    api.post('/requirements/analyze-jd', { title, description, preserveManualTitle, requirementId }),
   getJdAnalyzeStatus: (jobId: string) => api.get(`/requirements/analyze-status/${jobId}`),
-  resolveSynonyms: (skill?: string, title?: string) =>
-    api.get('/requirements/resolve-synonyms', { params: { skill, title } }),
-  normalizeSkills: (payload: { rawText?: string; skills?: string[] }) =>
+  resolveSynonyms: (requirementId: string, skill?: string, title?: string) =>
+    api.get('/requirements/resolve-synonyms', { params: { skill, title, requirementId } }),
+  normalizeSkills: (payload: { requirementId: string; rawText?: string; skills?: string[] }) =>
     api.post('/requirements/normalize-skills', payload),
   createRequirement: (data: any) => api.post('/requirements', data),
   createFreePosting: (data: any) => api.post('/requirements/free-posting', data),
@@ -55,6 +55,8 @@ export const agencyApi = {
     api.get(`/requirements/${id}/matches`, { params: { tier, page, limit, ...filters } }),
   purchasePackage: (id: string, packageType: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100', paymentMethod: 'wallet' = 'wallet') =>
     api.post(`/requirements/${id}/purchase-package`, { packageType, paymentMethod }),
+  unlockCategory: (id: string, scoreCategory: string, count: number) =>
+    api.post('/requirements/' + id + '/reveal-profiles', {scoreCategory, count}),
   revealProfiles: (id: string, matchIds: string[]) =>
     api.post(`/requirements/${id}/reveal-profiles`, { matchIds }),
   getRequirementApplications: (id: string) =>
@@ -79,8 +81,9 @@ export const agencyApi = {
 
 export const privateCvApi = {
   getCredits: () => api.get('/agency/private-cvs/credits'),
-  uploadResumes: (files: File[]) => {
+  uploadResumes: (files: File[], requirementId?:string) => {
     const formData = new FormData();
+    if(requirementId) formData.append('requirementId',requirementId);
     files.forEach((f) => formData.append('files', f));
     return api.post('/agency/private-cvs/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
