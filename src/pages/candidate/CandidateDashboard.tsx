@@ -9,6 +9,7 @@ import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
 import { AuthModal } from '../../components/AuthModal';
 import { CandidateRedesignedShell } from '../../components/candidate/CandidateRedesignedShell';
+import { CandidateOsPanel } from '../../components/CandidateOsPanel';
 import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
   Upload,
@@ -533,6 +534,11 @@ export const CandidateDashboard: React.FC = () => {
               onNavigateAcademy={() => navigate('/academy')}
               onReloadProfile={loadProfile}
             />
+
+            {/* Workezzy 2.0 Candidate Skill Passport, Intent & Consistency */}
+            <div className="mx-auto max-w-6xl px-4 pb-6">
+              <CandidateOsPanel />
+            </div>
 
             {/* My Learning (Workezzy Academy) */}
             <div className="mx-auto max-w-6xl px-4 pb-10">

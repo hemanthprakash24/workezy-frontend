@@ -12,6 +12,13 @@ import {
   CreditCard,
   Settings,
   HelpCircle,
+  Mail,
+  Target,
+  GitBranch,
+  BarChart3,
+  Dna,
+  IndianRupee,
+  Users,
 } from 'lucide-react';
 
 interface HireSmartSidebarProps {
@@ -76,10 +83,10 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
           </nav>
         </div>
 
-        {/* RECRUITMENT SERVICES */}
+        {/* RECRUITMENT INTELLIGENCE */}
         <div>
           <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Recruitment Services
+            Recruitment Intelligence
           </p>
           <nav className="space-y-1">
             <Link to="/agency/requirements/new" className={itemClass(path === '/agency/requirements/new')}>
@@ -91,16 +98,43 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
             <Link to="/agency/private-cvs" className={itemClass(path === '/agency/private-cvs')}>
               <FileText className="h-4 w-4" /> Private CV Screening
             </Link>
+            <Link to="/agency/mailer" className={itemClass(path === '/agency/mailer')}>
+              <Mail className="h-4 w-4" /> Mailer Intelligence
+            </Link>
+            <Link to="/agency/feasibility" className={itemClass(path === '/agency/feasibility')}>
+              <Target className="h-4 w-4" /> Requirement Feasibility
+            </Link>
             <Link to="/agency/job-postings/new" className={itemClass(path === '/agency/job-postings/new')}>
               <Megaphone className="h-4 w-4 text-emerald-600" /> Free Job Posting
             </Link>
           </nav>
         </div>
 
-        {/* ACCOUNT MANAGEMENT */}
+        {/* HIRING MANAGEMENT */}
         <div>
           <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Account Management
+            Hiring Management
+          </p>
+          <nav className="space-y-1">
+            <Link to="/agency/pipeline" className={itemClass(path === '/agency/pipeline')}>
+              <GitBranch className="h-4 w-4" /> Hiring Pipeline
+            </Link>
+            <Link to="/agency/outcomes" className={itemClass(path === '/agency/outcomes')}>
+              <BarChart3 className="h-4 w-4" /> Hiring Outcomes
+            </Link>
+            <Link to="/agency/client-dna" className={itemClass(path === '/agency/client-dna')}>
+              <Dna className="h-4 w-4" /> Client Hiring DNA
+            </Link>
+            <Link to="/agency/revenue" className={itemClass(path === '/agency/revenue')}>
+              <IndianRupee className="h-4 w-4" /> Revenue Intelligence
+            </Link>
+          </nav>
+        </div>
+
+        {/* ORGANIZATION */}
+        <div>
+          <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Organization
           </p>
           <nav className="space-y-1">
             {onSelectDashboardTab ? (
@@ -117,26 +151,20 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
               </Link>
             )}
 
+            <Link to="/agency/team" className={itemClass(path === '/agency/team')}>
+              <Users className="h-4 w-4" /> Team Management
+            </Link>
+
             <Link to="/agency/billing" className={itemClass(path === '/agency/billing')}>
               <CreditCard className="h-4 w-4" /> Credits &amp; Billing
             </Link>
 
-            {onSelectDashboardTab ? (
-              <button
-                type="button"
-                onClick={() => onSelectDashboardTab('settings')}
-                className={itemClass(activeSection === 'settings')}
-              >
-                <Settings className="h-4 w-4" /> Settings
-              </button>
-            ) : (
-              <Link to="/agency?tab=settings" className={itemClass(false)}>
-                <Settings className="h-4 w-4" /> Settings
-              </Link>
-            )}
+            <Link to="/agency/settings/pipeline" className={itemClass(path === '/agency/settings/pipeline')}>
+              <Settings className="h-4 w-4" /> Pipeline Settings
+            </Link>
 
             <Link to="/contact" className={itemClass(path === '/contact')}>
-              <HelpCircle className="h-4 w-4" /> HireSmart Support
+              <HelpCircle className="h-4 w-4" /> Support
             </Link>
           </nav>
         </div>

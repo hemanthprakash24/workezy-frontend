@@ -27,6 +27,9 @@ import { RequirementDetail } from './pages/agency/RequirementDetail';
 import { PrivateCvScreening } from './pages/agency/PrivateCvScreening';
 import { HireSmartServices } from './pages/agency/HireSmartServices';
 import { CreditsAndBilling } from './pages/agency/CreditsAndBilling';
+import { HiringPipelinePage } from './pages/agency/HiringPipelinePage';
+import { PipelineSettingsPage } from './pages/agency/PipelineSettingsPage';
+import { HiringIntelligenceHub } from './pages/agency/HiringIntelligenceHub';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
@@ -151,6 +154,70 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <CreditsAndBilling />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/pipeline"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringPipelinePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/settings/pipeline"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <PipelineSettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/outcomes"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringIntelligenceHub mode="outcomes" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/client-dna"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringIntelligenceHub mode="client-dna" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/revenue"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringIntelligenceHub mode="revenue" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/feasibility"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringIntelligenceHub mode="feasibility" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/mailer"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringIntelligenceHub mode="mailer" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/team"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <HiringIntelligenceHub mode="team" />
                 </ProtectedRoute>
               }
             />
