@@ -3,6 +3,8 @@ import api from './client';
 export const agencyApi = {
   registerAgency: (data: any) => api.post('/agency/register', data),
   getDashboardStats: () => api.get('/agency/dashboard-stats'),
+  getCreditsSummary: () => api.get('/agency/credits-summary'),
+  screenPendingApplications: (id: string) => api.post(`/requirements/${id}/screen-pending`),
   getClients: () => api.get('/agency/clients'),
   getClientDetail: (id: string) => api.get(`/agency/clients/${id}`),
   createClient: (data: any) => api.post('/agency/clients', data),
@@ -77,7 +79,6 @@ export const agencyApi = {
 
 export const privateCvApi = {
   getCredits: () => api.get('/agency/private-cvs/credits'),
-  claimTrial: () => api.post('/agency/private-cvs/credits/claim-trial'),
   uploadResumes: (files: File[]) => {
     const formData = new FormData();
     files.forEach((f) => formData.append('files', f));

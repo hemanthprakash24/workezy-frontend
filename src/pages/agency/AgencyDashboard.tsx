@@ -9,6 +9,7 @@ import { Modal } from '../../components/Modal';
 import { AuthModal } from '../../components/AuthModal';
 import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import { HireSmartBrand } from '../../components/hiresmart/HireSmartBrand';
+import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import { HireSmartLoader } from '../../components/hiresmart/HireSmartLoader';
 import {
   Briefcase,
@@ -297,60 +298,12 @@ export const AgencyDashboard: React.FC = () => {
 
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Sidebar Navigation */}
-          <aside className="lg:col-span-3">
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sticky top-20 space-y-5">
-              <div className="border-b border-slate-100 pb-4">
-                <HireSmartBrand size="sm" showPoweredBy />
-                <p className="mt-2 text-xs font-semibold text-[#0F172A] truncate">{agency?.name || 'HireSmart Workspace'}</p>
-                <p className="text-[11px] text-[#64748B] truncate">{agency?.city || 'Tenant Isolated'}</p>
-              </div>
-
-              <nav aria-label="HireSmart Workspace navigation" className="space-y-1">
-                {sidebarItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      activeTab === item.id
-                        ? 'bg-indigo-50 text-[#4F46E5]'
-                        : 'text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]'
-                    }`}
-                  >
-                    {item.icon}
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                ))}
-                <Link
-                  to="/agency/requirements/new"
-                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
-                >
-                  <Search className="h-4 w-4" /> Talent Search (New Req)
-                </Link>
-                <Link
-                  to="/agency/private-cvs"
-                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
-                >
-                  <FileText className="h-4 w-4 text-indigo-600" /> Private CV Screening
-                </Link>
-                <Link
-                  to="/agency/job-postings/new"
-                  className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 transition"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <FileText className="h-4 w-4 text-emerald-600" /> Post Free Job
-                  </span>
-                  <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">FREE</span>
-                </Link>
-                <Link
-                  to="/contact"
-                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] transition"
-                >
-                  <HelpCircle className="h-4 w-4" /> HireSmart Support
-                </Link>
-              </nav>
-            </div>
-          </aside>
+          <div className="lg:col-span-3">
+            <HireSmartSidebar
+              activeSection={activeTab}
+              onSelectDashboardTab={(t) => setActiveTab(t)}
+            />
+          </div>
 
           {/* Main Workspace Area */}
           <div className="lg:col-span-9 space-y-6">
@@ -385,37 +338,63 @@ export const AgencyDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Compact Real-Data Metric Cards */}
+            {/* Commercial & Recruitment Activity Metric Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Active Requirements</span>
                 <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{stats?.activeRequirements || 0}</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">{stats?.availableSlots || 0} slots available</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  {stats?.requireSlotForRequirement ? `${stats?.availableSlots || 0} slots available` : `${stats?.shortlistedCandidates || 0} shortlisted`}
+                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Clients</span>
-                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{clients.length || 0}</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">Isolated client accounts</p>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">CV Reveal Credits</span>
+                <p className="text-2xl font-extrabold text-[#4F46E5] mt-2">{stats?.availableRevealCredits || 0}</p>
+                <Link to="/agency/services" className="text-[11px] font-semibold text-[#4F46E5] hover:underline mt-0.5 inline-block">
+                  Explore Talent Search →
+                </Link>
               </div>
 
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Occupied Slots</span>
-                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{stats?.occupiedSlots || 0}</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">30-day active lifecycle</p>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Smart Screening Credits</span>
+                <p className="text-2xl font-extrabold text-emerald-700 mt-2">{stats?.availableScreeningCredits || 0}</p>
+                <Link to="/agency/billing" className="text-[11px] font-semibold text-emerald-700 hover:underline mt-0.5 inline-block">
+                  Credits &amp; Billing →
+                </Link>
               </div>
 
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">HireSmart Wallet</span>
-                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">₹{agency?.walletBalanceRupees || 0}</p>
-                <button
-                  type="button"
-                  onClick={() => setIsWalletModalOpen(true)}
-                  className="text-[11px] font-semibold text-[#4F46E5] hover:underline mt-0.5"
-                >
-                  Top up wallet →
-                </button>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Applications &amp; Private Pool</span>
+                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">
+                  {stats?.applicationsReceived || 0} / {stats?.privateCvPoolCount || 0}
+                </p>
+                <p className="text-[11px] text-amber-700 mt-0.5">
+                  {stats?.pendingScreeningApplications || 0} pending screening
+                </p>
               </div>
+            </div>
+
+            {/* Quick Commercial Actions */}
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                to="/agency/services"
+                className="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+              >
+                Explore HireSmart Services
+              </Link>
+              <Link
+                to="/agency/private-cvs"
+                className="rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Upload Private CVs
+              </Link>
+              <Link
+                to="/agency/billing"
+                className="rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Purchase Credits
+              </Link>
             </div>
 
             {/* Overview Quick Actions & Recent Requirements */}

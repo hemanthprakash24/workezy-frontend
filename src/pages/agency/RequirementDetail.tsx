@@ -150,7 +150,12 @@ export const RequirementDetail: React.FC = () => {
         setMatchTotalPages(matRes.data.totalPages || 1);
       }
     } catch (err: any) {
-      setMatchesError(err?.response?.data?.message || 'Failed to load candidates for this category.');
+      const code = err?.response?.data?.code;
+      setMatchesError(
+        code === 'TALENT_SEARCH_ENTITLEMENT_REQUIRED'
+          ? 'TALENT_SEARCH_ENTITLEMENT_REQUIRED'
+          : err?.response?.data?.message || 'Failed to load candidates for this category.'
+      );
     } finally {
       setMatchesLoading(false);
     }
@@ -692,6 +697,24 @@ export const RequirementDetail: React.FC = () => {
                 Direct applications and auto-applied candidates with privacy-protected profile/CV access and pipeline actions
               </p>
             </div>
+            {applications.some((a: any) => a.screeningStatus === 'pending_screening') && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!id) return;
+                  try {
+                    const res = await agencyApi.screenPendingApplications(id);
+                    alert(res.data?.message || 'Screening completed.');
+                    await loadData();
+                  } catch (err: any) {
+                    alert(err.response?.data?.message || 'Insufficient screening credits.');
+                  }
+                }}
+                className="shrink-0 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+              >
+                Screen Pending ({applications.filter((a: any) => a.screeningStatus === 'pending_screening').length})
+              </button>
+            )}
           </div>
 
           {/* Summary KPI Strip */}
@@ -1442,7 +1465,23 @@ export const RequirementDetail: React.FC = () => {
                 Loading category candidates...
               </p>
             )}
-            {matchesError && (
+            {matchesError === 'TALENT_SEARCH_ENTITLEMENT_REQUIRED' ? (
+              <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-5 text-center space-y-2">
+                <p className="text-xs font-bold text-indigo-900">
+                  Talent Search CV Reveal Package Required
+                </p>
+                <p className="text-[11px] text-indigo-700">
+                  Purchase a Talent Search CV Reveal package (starting ₹399 for 10 reveals) to run Workezzy database matching for this requirement.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsPackageModalOpen(true)}
+                  className="rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                >
+                  View CV Reveal Packages
+                </button>
+              </div>
+            ) : matchesError && (
               <p className="mt-4 text-center text-xs font-semibold text-rose-600">
                 {matchesError}
               </p>

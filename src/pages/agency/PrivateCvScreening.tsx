@@ -77,7 +77,6 @@ export const PrivateCvScreening: React.FC = () => {
   } | null>(null);
   const [selectedTier, setSelectedTier] = useState<'all' | '80_plus' | '70_to_79' | '50_to_69' | 'below_50'>('all');
 
-  const [claimingTrial, setClaimingTrial] = useState(false);
   const [showPackageModal, setShowPackageModal] = useState(false);
   const [pkgBusy, setPkgBusy] = useState(false);
   const [banner, setBanner] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
@@ -107,20 +106,6 @@ export const PrivateCvScreening: React.FC = () => {
   useEffect(() => {
     loadWorkspace();
   }, [loadWorkspace]);
-
-  const handleClaimTrial = async () => {
-    setClaimingTrial(true);
-    setBanner(null);
-    try {
-      const res = await privateCvApi.claimTrial();
-      setBanner({ type: 'success', text: res.data?.message || '10 free trial screening credits activated!' });
-      await loadWorkspace();
-    } catch (err: any) {
-      setBanner({ type: 'error', text: err.response?.data?.message || 'Unable to claim free trial.' });
-    } finally {
-      setClaimingTrial(false);
-    }
-  };
 
   const handleFilesSelected = async (fileList: FileList | File[]) => {
     const files = Array.from(fileList).filter((f) => /\.(pdf|docx)$/i.test(f.name));
@@ -247,7 +232,7 @@ export const PrivateCvScreening: React.FC = () => {
     if (!credits?.paidScreeningEnabled) {
       setBanner({
         type: 'info',
-        text: 'Paid screening packages are currently disabled pending production capacity cutover. Use your 10 free trial credits.',
+        text: 'Paid screening packages are currently disabled pending production capacity cutover.',
       });
       return;
     }
@@ -304,20 +289,11 @@ export const PrivateCvScreening: React.FC = () => {
               <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Screening Credits</p>
               <p className="text-xl font-black text-indigo-950">{credits?.availableCredits ?? 0}</p>
             </div>
-            {!credits?.trialClaimed && (
-              <button
-                onClick={handleClaimTrial}
-                disabled={claimingTrial}
-                className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {claimingTrial ? 'Activating...' : 'Claim 10 Free Trial Credits'}
-              </button>
-            )}
             <button
               onClick={() => setShowPackageModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
             >
-              <CreditCard className="h-4 w-4 text-indigo-600" /> Screening Packages
+              <CreditCard className="h-4 w-4" /> Purchase Screening Credits
             </button>
           </div>
         </div>
@@ -703,7 +679,7 @@ export const PrivateCvScreening: React.FC = () => {
 
             {!credits?.paidScreeningEnabled && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                Paid screening packages are currently disabled pending live capacity cutover. Claim your 10 free trial credits to test Private CV Screening now.
+                Paid screening packages are currently disabled pending live capacity cutover.
               </div>
             )}
 

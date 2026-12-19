@@ -453,7 +453,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
             </div>
 
             <div className="rounded-lg bg-indigo-50 p-2.5 text-[11px] text-indigo-700 border border-indigo-100">
-              Includes <strong>1 complimentary trial slot</strong> (30-day lifecycle) to test client requirement intelligence immediately.
+              Free recruiter registration • Publish jobs for free or purchase Talent Search &amp; Smart Screening packages anytime.
             </div>
 
             <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
@@ -484,7 +484,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
 
           <div className="pt-4 border-t border-slate-100 text-center">
             <p className="text-[11px] text-[#64748B]">
-              HireSmart by Workezzy • Includes 1 complimentary 30-day requirement slot.
+              HireSmart by Workezzy • Intelligence behind every hire.
             </p>
           </div>
         </div>
