@@ -335,10 +335,18 @@ export const HireSmartServices: React.FC = () => {
             </div>
 
             {modalMode === 'reveal' && (
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Apply Package to Requirement:
-                </label>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Apply Package to Requirement:
+                  </label>
+                  <Link
+                    to="/agency/requirements/new"
+                    className="text-xs font-bold text-indigo-600 hover:underline"
+                  >
+                    + Create New Requirement
+                  </Link>
+                </div>
                 <select
                   value={selectedReqId}
                   onChange={(e) => setSelectedReqId(e.target.value)}
@@ -351,6 +359,9 @@ export const HireSmartServices: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                <p className="text-[11px] text-slate-500">
+                  CV Reveal packages are requirement-specific and apply to the selected requirement.
+                </p>
               </div>
             )}
 

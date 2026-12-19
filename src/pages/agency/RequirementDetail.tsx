@@ -238,6 +238,7 @@ export const RequirementDetail: React.FC = () => {
       if (res.data.success) {
         setPkgFeedback({ type: 'success', message: res.data.message || 'Profile package activated via wallet.' });
         setIsPackageModalOpen(false);
+        await agencyApi.runMatch(id).catch(() => {});
         await loadData();
       }
     } catch (err: any) {
@@ -268,6 +269,7 @@ export const RequirementDetail: React.FC = () => {
         setPkgCheckoutBusy(false);
         setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package activated via Razorpay!' });
         setIsPackageModalOpen(false);
+        await agencyApi.runMatch(id).catch(() => {});
         await loadData();
       },
       onCancel: () => {
