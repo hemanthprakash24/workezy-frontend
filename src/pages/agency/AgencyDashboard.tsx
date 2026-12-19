@@ -11,6 +11,7 @@ import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import { HireSmartBrand } from '../../components/hiresmart/HireSmartBrand';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import { HireSmartLoader } from '../../components/hiresmart/HireSmartLoader';
+import { OwnerCommandCentrePanel } from '../../components/OwnerCommandCentrePanel';
 import {
   Briefcase,
   Layers,
@@ -399,6 +400,7 @@ export const AgencyDashboard: React.FC = () => {
             {/* Overview Quick Actions & Recent Requirements */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
+                <OwnerCommandCentrePanel />
                 <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
                     <div>

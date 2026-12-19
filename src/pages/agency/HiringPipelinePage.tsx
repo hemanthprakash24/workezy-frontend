@@ -1,29 +1,65 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import { osApi } from '../../api/osApi';
+import { agencyApi } from '../../api/agencyApi';
 import { GitBranch, Filter, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
+function groupStageName(semanticCategory: string): string {
+  if (['new', 'screening', 'shortlisted'].includes(semanticCategory)) return 'Screening';
+  if (['submitted'].includes(semanticCategory)) return 'Client Submission';
+  if (['interview_pending', 'interview_scheduled', 'interview_in_progress', 'interview_passed'].includes(semanticCategory)) {
+    return 'Interviews';
+  }
+  if (['final_selected', 'offered', 'offer_accepted', 'offer_declined'].includes(semanticCategory)) {
+    return 'Offer Management';
+  }
+  if (['onboarding_pending', 'joined'].includes(semanticCategory)) return 'Onboarding';
+  return 'Closed and Other Outcomes';
+}
+
 export const HiringPipelinePage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [statuses, setStatuses] = useState<any[]>([]);
   const [countsByCode, setCountsByCode] = useState<Record<string, number>>({});
   const [records, setRecords] = useState<any[]>([]);
-  const [selectedStatus, setSelectedStatus] = useState<string>('');
+  const [clients, setClients] = useState<any[]>([]);
+  const [requirements, setRequirements] = useState<any[]>([]);
+  const [selectedStatus, setSelectedStatus] = useState<string>(searchParams.get('status') || '');
   const [sourceFilter, setSourceFilter] = useState<string>('');
+  const [clientFilter, setClientFilter] = useState<string>('');
+  const [requirementFilter, setRequirementFilter] = useState<string>('');
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [transitionTarget, setTransitionTarget] = useState<any>(null);
   const [nextStatusCode, setNextStatusCode] = useState('');
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
+  const [interviewRound, setInterviewRound] = useState('');
+  const [interviewDate, setInterviewDate] = useState('');
+  const [offeredCtcRupees, setOfferedCtcRupees] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const loadDashboard = async (statusFilter = selectedStatus, src = sourceFilter) => {
+  const loadDashboard = async (overrides?: Partial<{ status: string; source: string; clientId: string; requirementId: string; start: string; end: string }>) => {
+    const st = overrides?.status !== undefined ? overrides.status : selectedStatus;
+    const src = overrides?.source !== undefined ? overrides.source : sourceFilter;
+    const cid = overrides?.clientId !== undefined ? overrides.clientId : clientFilter;
+    const rid = overrides?.requirementId !== undefined ? overrides.requirementId : requirementFilter;
+    const sDate = overrides?.start !== undefined ? overrides.start : startDate;
+    const eDate = overrides?.end !== undefined ? overrides.end : endDate;
+
     setLoading(true);
     setError(null);
     try {
       const res = await osApi.getPipelineDashboard({
-        ...(statusFilter ? { statusCode: statusFilter } : {}),
+        ...(st ? { statusCode: st } : {}),
         ...(src ? { sourceType: src } : {}),
+        ...(cid ? { clientId: cid } : {}),
+        ...(rid ? { requirementId: rid } : {}),
+        ...(sDate ? { startDate: sDate } : {}),
+        ...(eDate ? { endDate: eDate } : {}),
       });
       setStatuses(res.data.statuses || []);
       setCountsByCode(res.data.countsByCode || {});
@@ -37,6 +73,8 @@ export const HiringPipelinePage: React.FC = () => {
 
   useEffect(() => {
     loadDashboard();
+    agencyApi.getClients().then((r) => setClients(r.data.clients || [])).catch(() => {});
+    agencyApi.getRequirements().then((r) => setRequirements(r.data.requirements || [])).catch(() => {});
   }, []);
 
   const handleTransition = async (e: React.FormEvent) => {
@@ -52,10 +90,16 @@ export const HiringPipelinePage: React.FC = () => {
         newStatusCode: nextStatusCode,
         reason: reason || undefined,
         notes: notes || undefined,
+        ...(interviewRound ? { interviewRound } : {}),
+        ...(interviewDate ? { interviewDate } : {}),
+        ...(offeredCtcRupees ? { offeredCtcRupees: Number(offeredCtcRupees) } : {}),
       });
       setTransitionTarget(null);
       setReason('');
       setNotes('');
+      setInterviewRound('');
+      setInterviewDate('');
+      setOfferedCtcRupees('');
       await loadDashboard();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Status transition failed.');
@@ -63,6 +107,14 @@ export const HiringPipelinePage: React.FC = () => {
       setSaving(false);
     }
   };
+
+  const grouped = new Map<string, any[]>();
+  for (const s of statuses) {
+    const g = groupStageName(s.semanticCategory);
+    const list = grouped.get(g) || [];
+    list.push(s);
+    grouped.set(g, list);
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
@@ -76,32 +128,74 @@ export const HiringPipelinePage: React.FC = () => {
                 Hiring Pipeline
               </h1>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Requirement-scoped candidate stages across Talent Search, Applications, Private CVs &amp; Mailer.
+                Grouped recruitment stages across Talent Search, Applications, Private CVs &amp; Mailer.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={sourceFilter}
-                onChange={(e) => {
-                  setSourceFilter(e.target.value);
-                  loadDashboard(selectedStatus, e.target.value);
-                }}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700"
-              >
-                <option value="">All Sources</option>
-                <option value="talent_search">Talent Search</option>
-                <option value="job_application">Job Applications</option>
-                <option value="private_cv">Private CVs</option>
-                <option value="mailer_attachment">Mailer</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => loadDashboard()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Refresh
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => loadDashboard()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+          </div>
+
+          {/* Multi-Dimension Filters */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm grid grid-cols-2 md:grid-cols-5 gap-2.5">
+            <select
+              value={clientFilter}
+              onChange={(e) => {
+                setClientFilter(e.target.value);
+                loadDashboard({ clientId: e.target.value });
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            >
+              <option value="">All Clients</option>
+              {clients.map((c) => <option key={c._id} value={c._id}>{c.clientName}</option>)}
+            </select>
+            <select
+              value={requirementFilter}
+              onChange={(e) => {
+                setRequirementFilter(e.target.value);
+                loadDashboard({ requirementId: e.target.value });
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            >
+              <option value="">All Requirements</option>
+              {requirements.map((r) => <option key={r._id} value={r._id}>{r.title}</option>)}
+            </select>
+            <select
+              value={sourceFilter}
+              onChange={(e) => {
+                setSourceFilter(e.target.value);
+                loadDashboard({ source: e.target.value });
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            >
+              <option value="">All Sources</option>
+              <option value="talent_search">Talent Search</option>
+              <option value="job_application">Job Applications</option>
+              <option value="private_cv">Private CVs</option>
+              <option value="mailer_attachment">Mailer</option>
+            </select>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                loadDashboard({ start: e.target.value });
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            />
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                loadDashboard({ end: e.target.value });
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            />
           </div>
 
           {error && (
@@ -110,45 +204,50 @@ export const HiringPipelinePage: React.FC = () => {
             </div>
           )}
 
-          {/* Clickable Status Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedStatus('');
-                loadDashboard('', sourceFilter);
-              }}
-              className={`rounded-2xl border p-3 text-left transition ${
-                selectedStatus === ''
-                  ? 'border-[#4F46E5] bg-indigo-50/60 shadow-sm'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <p className="text-[11px] font-semibold text-[#64748B]">All Active Stages</p>
-              <p className="mt-1 text-lg font-bold text-[#0F172A]">
-                {Object.values(countsByCode).reduce((a, b) => a + b, 0)}
-              </p>
-            </button>
-            {statuses.map((s) => (
+          {/* Grouped Status Sections (No Truncation) */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
               <button
-                key={s.code}
                 type="button"
                 onClick={() => {
-                  setSelectedStatus(s.code);
-                  loadDashboard(s.code, sourceFilter);
+                  setSelectedStatus('');
+                  loadDashboard({ status: '' });
                 }}
-                className={`rounded-2xl border p-3 text-left transition ${
-                  selectedStatus === s.code
-                    ? 'border-[#4F46E5] bg-indigo-50/60 shadow-sm'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  selectedStatus === '' ? 'border-[#4F46E5] bg-indigo-50 text-[#4F46E5]' : 'border-slate-200 bg-white text-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: s.color || '#4F46E5' }} />
-                  <p className="text-[11px] font-semibold text-[#64748B] truncate">{s.displayName}</p>
-                </div>
-                <p className="mt-1 text-lg font-bold text-[#0F172A]">{countsByCode[s.code] || 0}</p>
+                All Active Stages ({Object.values(countsByCode).reduce((a, b) => a + b, 0)})
               </button>
+            </div>
+
+            {Array.from(grouped.entries()).map(([groupTitle, groupItems]) => (
+              <div key={groupTitle} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{groupTitle}</h2>
+                <div className="flex flex-wrap gap-2">
+                  {groupItems.map((s) => (
+                    <button
+                      key={s.code}
+                      type="button"
+                      onClick={() => {
+                        setSelectedStatus(s.code);
+                        loadDashboard({ status: s.code });
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition ${
+                        selectedStatus === s.code
+                          ? 'border-[#4F46E5] bg-indigo-50 shadow-sm'
+                          : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
+                      }`}
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color || '#4F46E5' }} />
+                      <span className="font-semibold text-slate-700">{s.displayName}</span>
+                      <span className="rounded-md bg-white px-1.5 py-0.5 font-bold text-slate-900 border border-slate-200">
+                        {countsByCode[s.code] || 0}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
 
@@ -253,6 +352,34 @@ export const HiringPipelinePage: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Private recruiter note"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Interview Round</label>
+                  <input
+                    value={interviewRound}
+                    onChange={(e) => setInterviewRound(e.target.value)}
+                    placeholder="e.g. L1 Technical"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Interview Date</label>
+                  <input
+                    type="datetime-local"
+                    value={interviewDate}
+                    onChange={(e) => setInterviewDate(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Offered Annual CTC (₹)</label>
+                  <input
+                    type="number"
+                    value={offeredCtcRupees}
+                    onChange={(e) => setOfferedCtcRupees(e.target.value)}
+                    placeholder="e.g. 1200000"
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
                   />
                 </div>

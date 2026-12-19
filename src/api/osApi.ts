@@ -48,6 +48,10 @@ export const osApi = {
   getRevenueSummary: () => apiClient.get('/os/revenue/summary'),
   createFeeAgreement: (data: Record<string, any>) => apiClient.post('/os/revenue/agreements', data),
   recordCollection: (data: Record<string, any>) => apiClient.post('/os/revenue/collections', data),
+  getCommandCentre: (params?: Record<string, any>) => apiClient.get('/os/command-centre', { params }),
+  upsertRevenueTarget: (data: Record<string, any>) => apiClient.put('/os/revenue/targets', data),
+  createOrFinalizeInvoice: (data: Record<string, any>) => apiClient.post('/os/revenue/invoices', data),
+  markInvoiceSent: (invoiceId: string) => apiClient.patch(`/os/revenue/invoices/${invoiceId}/send`),
 
   // Super Admin Global Status Master
   getAdminGlobalStatuses: () => apiClient.get('/os/admin/statuses'),
