@@ -299,8 +299,8 @@ export const AgencyDashboard: React.FC<{ initialTab?: DashboardTab }> = ({ initi
   ];
 
   return (
-    <div className="min-h-[85vh] bg-[#F8FAFC]">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
         {!isAuthenticated && (
           <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 shadow-sm">
             <div className="flex items-center gap-2.5">
@@ -319,17 +319,15 @@ export const AgencyDashboard: React.FC<{ initialTab?: DashboardTab }> = ({ initi
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar Navigation */}
-          <div className="lg:col-span-3">
-            <HireSmartSidebar
-              activeSection={activeTab}
-              onSelectDashboardTab={(t) => selectTab(t)}
-            />
-          </div>
+          <HireSmartSidebar
+            activeSection={activeTab}
+            onSelectDashboardTab={(t) => selectTab(t)}
+          />
 
           {/* Main Workspace Area */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="flex-1 min-w-0 space-y-6">
             {/* Dashboard Header */}
             <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

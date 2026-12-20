@@ -31,7 +31,8 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
   const [invAssocId, setInvAssocId] = useState('');
   const [invNumber, setInvNumber] = useState('');
   const [invBase, setInvBase] = useState('');
-  const [invGst, setInvGst] = useState('');
+  const [invGst, setInvGst] = useState('0');
+  const [invApplyGst, setInvApplyGst] = useState(false);
   const [colInvoiceId, setColInvoiceId] = useState('');
   const [colRef, setColRef] = useState('');
   const [colAmount, setColAmount] = useState('');
@@ -53,6 +54,9 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
         setClients(cls);
         setRequirements(rqs);
         setPipelineCandidates(pipeRes?.data?.records || []);
+        const gstRegistered = Boolean(revRes?.data?.agencyTaxProfile?.gstRegistered);
+        setInvApplyGst(gstRegistered);
+        if (!gstRegistered) setInvGst('0');
         if (!agrClientId && cls[0]?._id) setAgrClientId(cls[0]._id);
         if (!invReqId && rqs[0]?._id) setInvReqId(rqs[0]._id);
       })
@@ -157,10 +161,11 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
       await osApi.createOrFinalizeInvoice({
         clientId: agrClientId || undefined,
         requirementId: invReqId,
-        candidateAssociationId: invAssocId || `assoc-${Date.now()}`,
+        candidateAssociationId: invAssocId || undefined,
         invoiceNumber: invNumber.trim(),
         baseAmountRupees: Number(invBase),
-        gstAmountRupees: Number(invGst),
+        applyGst: invApplyGst,
+        gstAmountRupees: invApplyGst ? Number(invGst || 0) : 0,
       });
       setInvNumber('');
       setNotice('Agency placement invoice generated.');
@@ -201,7 +206,7 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
+      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
         <HireSmartSidebar />
         <main className="flex-1 min-w-0 space-y-6">
           <div>
@@ -399,7 +404,11 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
                 <form onSubmit={handleCreateInvoice} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">Generate Agency Placement Invoice</h3>
-                    <p className="text-xs text-slate-500">GST (18%) auto-calculates when you enter the Base Fee.</p>
+                    <p className="text-xs text-slate-500">
+                      {data.agencyTaxProfile?.gstRegistered
+                        ? `GSTIN ${data.agencyTaxProfile.gstNumber} verified — apply GST only when taxable.`
+                        : 'Agency GSTIN not registered — 0% GST applies to client placement invoices.'}
+                    </p>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3 text-xs">
                     <div>
@@ -426,7 +435,7 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
                           setInvBase(val);
                           const n = Number(val);
                           if (Number.isFinite(n) && n >= 0) {
-                            setInvGst(val ? String(Math.round(n * 0.18)) : '');
+                            setInvGst(invApplyGst && val ? String(Math.round(n * 0.18)) : '0');
                           }
                         }}
                         placeholder="e.g. 50000"
@@ -434,8 +443,35 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="inv-gst" className="mb-1 block font-semibold text-slate-700">GST 18% (₹)</label>
-                      <input id="inv-gst" type="number" min={0} required value={invGst} onChange={(e) => setInvGst(e.target.value)} placeholder="Auto-calculated 18%" className="w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label htmlFor="inv-gst" className="font-semibold text-slate-700">
+                          {invApplyGst ? 'GST 18% (₹)' : 'GST (Not Applied)'}
+                        </label>
+                        <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={invApplyGst}
+                            disabled={!data.agencyTaxProfile?.gstRegistered}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setInvApplyGst(checked);
+                              const n = Number(invBase || 0);
+                              setInvGst(checked && invBase ? String(Math.round(n * 0.18)) : '0');
+                            }}
+                          />
+                          Apply 18% GST
+                        </label>
+                      </div>
+                      <input
+                        id="inv-gst"
+                        type="number"
+                        min={0}
+                        disabled={!invApplyGst}
+                        value={invApplyGst ? invGst : '0'}
+                        onChange={(e) => setInvGst(e.target.value)}
+                        placeholder="0"
+                        className="w-full rounded-xl border border-slate-200 px-2.5 py-2 disabled:bg-slate-100 disabled:text-slate-500"
+                      />
                     </div>
                     <div className="sm:col-span-2">
                       <label htmlFor="inv-candidate" className="mb-1 block font-semibold text-slate-700">Candidate / Placement (Optional)</label>
@@ -546,15 +582,30 @@ export const HiringIntelligenceHub: React.FC<HubProps> = ({ mode }) => {
                 {(data.funnel || []).map((f: any) => (
                   <div key={f.stage} className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                     <p className="text-[11px] font-semibold text-slate-600">{f.label}</p>
-                    <p className="text-lg font-bold text-slate-900 mt-0.5">{f.count}</p>
-                    {f.unknownCount > 0 && <p className="text-[10px] text-amber-600">{f.unknownCount} unknown/unconfirmed</p>}
+                    <p className="text-lg font-bold text-slate-900 mt-0.5">{f.count} verified</p>
+                    {f.unknownCount > 0 ? (
+                      <p className="text-[11px] text-amber-700 mt-0.5">
+                        {f.unknownCount} unconfirmed / missing profile data (not counted as compliant)
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 mt-0.5">Verified against requirement rules</p>
+                    )}
                   </div>
                 ))}
               </div>
+              {(data.contradictions || []).length > 0 && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 space-y-1">
+                  <div className="font-bold">Requirement Rule Conflicts</div>
+                  {data.contradictions.map((c: string, idx: number) => <div key={idx}>• {c}</div>)}
+                </div>
+              )}
               {(data.recommendations || []).length > 0 && (
-                <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
-                  {data.recommendations.map((r: string, idx: number) => <li key={idx}>{r}</li>)}
-                </ul>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-slate-800">Actionable Constraint Recommendations</p>
+                  <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                    {data.recommendations.map((r: string, idx: number) => <li key={idx}>{r}</li>)}
+                  </ul>
+                </div>
               )}
             </div>
           )}

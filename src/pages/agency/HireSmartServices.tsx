@@ -139,8 +139,8 @@ export const HireSmartServices: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-8 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl flex flex-col lg:flex-row gap-6">
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
         <HireSmartSidebar />
 
         <div className="flex-1 min-w-0 space-y-6">

@@ -195,7 +195,7 @@ export const OrganizationPanel: React.FC = () => {
     inviteBlockReason = 'Only the workspace owner or administrator can invite or manage team members.';
   } else if (isSolo) {
     inviteBlockReason =
-      'Your workspace is on the Solo membership (1 occupied seat of 1). Upgrade to Starter, Growth, or Scale to invite additional team members.';
+      'Your workspace is on the Solo membership (1 occupied seat of 1). Upgrade to Starter, Business, or Growth to invite additional team members.';
   } else if (!teamsEnabled) {
     inviteBlockReason =
       'Multi-seat invitations are currently paused at workspace configuration level. Contact support or Super Admin to enable team invitations.';

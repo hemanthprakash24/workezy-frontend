@@ -55,9 +55,15 @@ export const OwnerCommandCentrePanel: React.FC = () => {
     permissions = {},
   } = cmd;
 
+  const funnelGroups = pipelineGroups.filter(
+    (g: any) => !g.isOutcome && g.group !== 'Closed and Other Outcomes' && g.group !== 'Closed & Other Outcomes'
+  );
+  const outcomeGroups = pipelineGroups.filter(
+    (g: any) => g.isOutcome || g.group === 'Closed and Other Outcomes' || g.group === 'Closed & Other Outcomes'
+  );
   const maxFunnelTotal = Math.max(
     1,
-    ...pipelineGroups.map((g: any) => Number(g.total || 0))
+    ...funnelGroups.map((g: any) => Number(g.total || 0))
   );
 
   const targetPct =
@@ -288,12 +294,12 @@ export const OwnerCommandCentrePanel: React.FC = () => {
           </Link>
         </div>
 
-        {/* Compact Funnel Bars */}
+        {/* Compact Successful Recruitment Funnel Bars */}
         <div className="space-y-2.5">
-          {pipelineGroups.map((grp: any) => {
+          {funnelGroups.map((grp: any) => {
             const widthPct = Math.round((Number(grp.total || 0) / maxFunnelTotal) * 100);
             return (
-              <div key={grp.group} className="grid grid-cols-[180px_1fr_44px] items-center gap-3 text-xs">
+              <div key={grp.group} className="grid grid-cols-[150px_1fr_44px] sm:grid-cols-[180px_1fr_44px] items-center gap-3 text-xs">
                 <span className="font-semibold text-slate-700">{grp.group}</span>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
@@ -306,6 +312,34 @@ export const OwnerCommandCentrePanel: React.FC = () => {
             );
           })}
         </div>
+
+        {/* Unsuccessful / Closed Outcomes Separated from Funnel */}
+        {outcomeGroups.length > 0 && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-900">
+                Closed &amp; Unsuccessful Outcomes
+              </span>
+              <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">
+                {outcomeGroups.reduce((acc: number, g: any) => acc + Number(g.total || 0), 0)}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {outcomeGroups.flatMap((g: any) => g.items || []).map((st: any) => (
+                <button
+                  key={st.code}
+                  type="button"
+                  onClick={() => navigate(`/agency/pipeline?status=${encodeURIComponent(st.code)}`)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs hover:border-rose-400 transition"
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: st.color }} />
+                  <span className="text-slate-700">{st.displayName}</span>
+                  <strong className="text-slate-900">{st.count}</strong>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Clickable Stage Chips */}
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3 pt-2 border-t border-slate-100">

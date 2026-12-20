@@ -135,7 +135,7 @@ export const HiringPipelinePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
+      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
         <HireSmartSidebar />
         <main className="flex-1 min-w-0 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
