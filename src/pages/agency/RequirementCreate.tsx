@@ -1518,13 +1518,13 @@ export const RequirementCreate: React.FC = () => {
                   3. AI Analysis
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  {reviewId ? 'Review suggested skills alongside your manual rules.' : 'Available after activation with a Talent Search package.'}
+                  {reviewId ? 'Review suggested skills alongside your manual rules.' : 'Run AI designation and skill intelligence on your uploaded JD (free during testing).'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAnalyzeJD}
-                disabled={!reviewId || analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
+                disabled={analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
