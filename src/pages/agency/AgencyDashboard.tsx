@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
 import { paymentApi, VerifyPaymentParams } from '../../api/paymentApi';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
@@ -35,15 +35,38 @@ import {
   FileText,
 } from 'lucide-react';
 
-export const AgencyDashboard: React.FC = () => {
+type DashboardTab = 'overview' | 'requirements' | 'clients' | 'slots' | 'wallet' | 'settings';
+
+export const AgencyDashboard: React.FC<{ initialTab?: DashboardTab }> = ({ initialTab }) => {
   const { isAuthenticated, user } = useAuthStore();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const [data, setData] = useState<any>(null);
   const [requirements, setRequirements] = useState<any[]>([]);
   const [slots, setSlots] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [walletData, setWalletData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'requirements' | 'clients' | 'slots' | 'wallet' | 'settings'>('overview');
+  const resolveTab = (): DashboardTab => {
+    const param = searchParams.get('tab') as DashboardTab | null;
+    if (param && ['overview', 'requirements', 'clients', 'slots', 'wallet', 'settings'].includes(param)) {
+      return param;
+    }
+    if (location.pathname === '/agency/clients') return 'clients';
+    return initialTab || 'overview';
+  };
+  const [activeTab, setActiveTab] = useState<DashboardTab>(resolveTab);
+
+  useEffect(() => {
+    setActiveTab(resolveTab());
+  }, [searchParams, location.pathname, initialTab]);
+
+  const selectTab = (t: DashboardTab) => {
+    setActiveTab(t);
+    if (location.pathname === '/agency') {
+      setSearchParams(t === 'overview' ? {} : { tab: t });
+    }
+  };
   const [emailPref, setEmailPref] = useState<'immediate' | 'daily_summary' | 'disabled'>('immediate');
   const [savingEmailPref, setSavingEmailPref] = useState(false);
 
@@ -301,7 +324,7 @@ export const AgencyDashboard: React.FC = () => {
           <div className="lg:col-span-3">
             <HireSmartSidebar
               activeSection={activeTab}
-              onSelectDashboardTab={(t) => setActiveTab(t)}
+              onSelectDashboardTab={(t) => selectTab(t)}
             />
           </div>
 
@@ -338,69 +361,76 @@ export const AgencyDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Commercial & Recruitment Activity Metric Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Active Requirements</span>
-                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">{stats?.activeRequirements || 0}</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
-                  {stats?.requireSlotForRequirement ? `${stats?.availableSlots || 0} slots available` : `${stats?.shortlistedCandidates || 0} shortlisted`}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">CV Reveal Credits</span>
-                <p className="text-2xl font-extrabold text-[#4F46E5] mt-2">{stats?.availableRevealCredits || 0}</p>
-                <Link to="/agency/services" className="text-[11px] font-semibold text-[#4F46E5] hover:underline mt-0.5 inline-block">
-                  Explore Talent Search →
-                </Link>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Smart Screening Credits</span>
-                <p className="text-2xl font-extrabold text-emerald-700 mt-2">{stats?.availableScreeningCredits || 0}</p>
-                <Link to="/agency/billing" className="text-[11px] font-semibold text-emerald-700 hover:underline mt-0.5 inline-block">
-                  Credits &amp; Billing →
-                </Link>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Applications &amp; Private Pool</span>
-                <p className="text-2xl font-extrabold text-[#0F172A] mt-2">
-                  {stats?.applicationsReceived || 0} / {stats?.privateCvPoolCount || 0}
-                </p>
-                <p className="text-[11px] text-amber-700 mt-0.5">
-                  {stats?.pendingScreeningApplications || 0} pending screening
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Commercial Actions */}
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                to="/agency/services"
-                className="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
-              >
-                Explore HireSmart Services
-              </Link>
-              <Link
-                to="/agency/private-cvs"
-                className="rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Upload Private CVs
-              </Link>
-              <Link
-                to="/agency/billing"
-                className="rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Purchase Credits
-              </Link>
-            </div>
-
             {/* Overview Quick Actions & Recent Requirements */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
                 <OwnerCommandCentrePanel />
+
+                {/* Secondary Service Balances & Credits Summary */}
+                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-bold text-[#0F172A]">Service Balances &amp; RaaS Credits</h2>
+                      <p className="text-xs text-[#64748B]">Available reveal credits, screening pool, and quick actions.</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        to="/agency/services"
+                        className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+                      >
+                        Explore HireSmart Services
+                      </Link>
+                      <Link
+                        to="/agency/private-cvs"
+                        className="rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                      >
+                        Upload Private CVs
+                      </Link>
+                      <Link
+                        to="/agency/billing"
+                        className="rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                      >
+                        Purchase Credits
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Active Requirements</span>
+                      <p className="text-xl font-extrabold text-[#0F172A] mt-1">{stats?.activeRequirements || 0}</p>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">
+                        {stats?.requireSlotForRequirement ? `${stats?.availableSlots || 0} slots available` : `${stats?.shortlistedCandidates || 0} shortlisted`}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">CV Reveal Credits</span>
+                      <p className="text-xl font-extrabold text-[#4F46E5] mt-1">{stats?.availableRevealCredits || 0}</p>
+                      <Link to="/agency/services" className="text-[11px] font-semibold text-[#4F46E5] hover:underline mt-0.5 inline-block">
+                        Explore Talent Search →
+                      </Link>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Smart Screening Credits</span>
+                      <p className="text-xl font-extrabold text-emerald-700 mt-1">{stats?.availableScreeningCredits || 0}</p>
+                      <Link to="/agency/billing" className="text-[11px] font-semibold text-emerald-700 hover:underline mt-0.5 inline-block">
+                        Credits &amp; Billing →
+                      </Link>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Applications &amp; Private Pool</span>
+                      <p className="text-xl font-extrabold text-[#0F172A] mt-1">
+                        {stats?.applicationsReceived || 0} / {stats?.privateCvPoolCount || 0}
+                      </p>
+                      <p className="text-[11px] text-amber-700 mt-0.5">
+                        {stats?.pendingScreeningApplications || 0} pending screening
+                      </p>
+                    </div>
+                  </div>
+                </div>
                 <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
                     <div>

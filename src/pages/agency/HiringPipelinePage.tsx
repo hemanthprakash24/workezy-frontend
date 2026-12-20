@@ -5,13 +5,27 @@ import { osApi } from '../../api/osApi';
 import { agencyApi } from '../../api/agencyApi';
 import { GitBranch, Filter, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
-function groupStageName(semanticCategory: string): string {
+const PIPELINE_GROUP_ORDER = [
+  'Screening',
+  'Client Submission',
+  'Interviews',
+  'Offer Management',
+  'Onboarding',
+  'Closed and Other Outcomes',
+] as const;
+
+function groupStageName(semanticCategory: string, code?: string): string {
+  const normalizedCode = String(code || '').toLowerCase();
+  if (normalizedCode === 'client_shortlisted') return 'Client Submission';
+  if (normalizedCode === 'offer_declined' || semanticCategory === 'offer_declined') {
+    return 'Closed and Other Outcomes';
+  }
   if (['new', 'screening', 'shortlisted'].includes(semanticCategory)) return 'Screening';
   if (['submitted'].includes(semanticCategory)) return 'Client Submission';
   if (['interview_pending', 'interview_scheduled', 'interview_in_progress', 'interview_passed'].includes(semanticCategory)) {
     return 'Interviews';
   }
-  if (['final_selected', 'offered', 'offer_accepted', 'offer_declined'].includes(semanticCategory)) {
+  if (['final_selected', 'offered', 'offer_accepted'].includes(semanticCategory)) {
     return 'Offer Management';
   }
   if (['onboarding_pending', 'joined'].includes(semanticCategory)) return 'Onboarding';
@@ -109,8 +123,11 @@ export const HiringPipelinePage: React.FC = () => {
   };
 
   const grouped = new Map<string, any[]>();
+  for (const title of PIPELINE_GROUP_ORDER) {
+    grouped.set(title, []);
+  }
   for (const s of statuses) {
-    const g = groupStageName(s.semanticCategory);
+    const g = groupStageName(s.semanticCategory, s.code);
     const list = grouped.get(g) || [];
     list.push(s);
     grouped.set(g, list);
@@ -221,34 +238,53 @@ export const HiringPipelinePage: React.FC = () => {
               </button>
             </div>
 
-            {Array.from(grouped.entries()).map(([groupTitle, groupItems]) => (
-              <div key={groupTitle} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{groupTitle}</h2>
-                <div className="flex flex-wrap gap-2">
-                  {groupItems.map((s) => (
-                    <button
-                      key={s.code}
-                      type="button"
-                      onClick={() => {
-                        setSelectedStatus(s.code);
-                        loadDashboard({ status: s.code });
-                      }}
-                      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition ${
-                        selectedStatus === s.code
-                          ? 'border-[#4F46E5] bg-indigo-50 shadow-sm'
-                          : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
-                      }`}
-                    >
-                      <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color || '#4F46E5' }} />
-                      <span className="font-semibold text-slate-700">{s.displayName}</span>
-                      <span className="rounded-md bg-white px-1.5 py-0.5 font-bold text-slate-900 border border-slate-200">
-                        {countsByCode[s.code] || 0}
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {Array.from(grouped.entries()).map(([groupTitle, groupItems]) => {
+                const groupCount = groupItems.reduce(
+                  (acc, item) => acc + (countsByCode[item.code] || 0),
+                  0
+                );
+                return (
+                  <div key={groupTitle} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        {groupTitle}
+                      </h2>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                        {groupCount}
                       </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+                    </div>
+                    {groupItems.length === 0 ? (
+                      <p className="text-xs text-slate-400">No stages configured.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {groupItems.map((s) => (
+                          <button
+                            key={s.code}
+                            type="button"
+                            onClick={() => {
+                              setSelectedStatus(s.code);
+                              loadDashboard({ status: s.code });
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                              selectedStatus === s.code
+                                ? 'border-[#4F46E5] bg-indigo-50 shadow-sm'
+                                : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
+                            }`}
+                          >
+                            <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: s.color || '#4F46E5' }} />
+                            <span className="font-semibold text-slate-700">{s.displayName}</span>
+                            <span className="rounded bg-white px-1.5 py-0.5 font-bold text-slate-900 border border-slate-200">
+                              {countsByCode[s.code] || 0}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {/* Pipeline Table */}

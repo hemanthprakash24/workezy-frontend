@@ -30,6 +30,7 @@ import { CreditsAndBilling } from './pages/agency/CreditsAndBilling';
 import { HiringPipelinePage } from './pages/agency/HiringPipelinePage';
 import { PipelineSettingsPage } from './pages/agency/PipelineSettingsPage';
 import { HiringIntelligenceHub } from './pages/agency/HiringIntelligenceHub';
+import { ApplicationScreeningPage } from './pages/agency/ApplicationScreeningPage';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
@@ -221,6 +222,22 @@ export const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/agency/application-screening"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <ApplicationScreeningPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/clients"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <AgencyDashboard initialTab="clients" />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Super Admin Console: Strictly super_admin only */}
             <Route
@@ -235,49 +252,77 @@ export const App: React.FC = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <footer className="border-t border-slate-200 bg-white py-10 px-4 sm:px-6 lg:px-8 text-xs text-slate-600">
-          <div className="mx-auto max-w-6xl grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <p className="text-sm font-bold text-slate-900">Workezzy</p>
-              <p className="mt-2 leading-relaxed text-slate-500">
-                Career Development &amp; Verified Project-Evidence Recruitment Technology Platform.
-              </p>
-              <p className="mt-3 text-slate-400">© 2026 Workezzy. All rights reserved.</p>
-            </div>
-            <div>
-              <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Company</p>
-              <ul className="mt-2.5 space-y-1.5">
-                <li><Link to="/about" className="hover:text-indigo-600 transition">About Us</Link></li>
-                <li><Link to="/contact" className="hover:text-indigo-600 transition">Contact Us</Link></li>
-                <li><Link to="/hiresmart" className="hover:text-indigo-600 transition">HireSmart (For Recruiters)</Link></li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Services</p>
-              <ul className="mt-2.5 space-y-1.5">
-                <li><Link to="/jobs" className="hover:text-indigo-600 transition">Find Jobs</Link></li>
-                <li><Link to="/academy" className="hover:text-indigo-600 transition">Workezzy Academy</Link></li>
-                <li><Link to="/academy" className="hover:text-indigo-600 transition">Career Development Courses</Link></li>
-                <li><Link to="/demo" className="hover:text-indigo-600 transition">Recruitment Solutions</Link></li>
-                <li><Link to="/pricing" className="hover:text-indigo-600 transition">Pricing</Link></li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Legal &amp; Support</p>
-              <ul className="mt-2.5 space-y-1.5">
-                <li><Link to="/terms-and-conditions" className="hover:text-indigo-600 transition">Terms and Conditions</Link></li>
-                <li><Link to="/privacy-policy" className="hover:text-indigo-600 transition">Privacy Policy</Link></li>
-                <li><Link to="/refund-policy" className="hover:text-indigo-600 transition">Refund Policy</Link></li>
-                <li><Link to="/cancellation-policy" className="hover:text-indigo-600 transition">Cancellation Policy</Link></li>
-                <li><Link to="/shipping-and-delivery-policy" className="hover:text-indigo-600 transition">Shipping &amp; Digital Delivery</Link></li>
-                <li><Link to="/contact" className="hover:text-indigo-600 transition">Customer Support</Link></li>
-                <li><Link to="/grievance-redressal" className="hover:text-indigo-600 transition">Grievance Redressal</Link></li>
-              </ul>
-            </div>
-          </div>
-        </footer>
+        <AppFooter />
       </div>
     </Router>
+  );
+};
+
+const AppFooter: React.FC = () => {
+  const { pathname } = useLocation();
+  const isWorkspaceRoute =
+    pathname.startsWith('/agency') ||
+    pathname.startsWith('/candidate') ||
+    pathname.startsWith('/admin');
+
+  if (isWorkspaceRoute) {
+    return (
+      <footer className="border-t border-slate-200 bg-white py-3 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+        <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-2">
+          <span>© 2026 Workezzy · HireSmart RaaS Workspace</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/terms-and-conditions" className="hover:text-indigo-600 transition">Terms</Link>
+            <Link to="/privacy-policy" className="hover:text-indigo-600 transition">Privacy</Link>
+            <Link to="/refund-policy" className="hover:text-indigo-600 transition">Refunds</Link>
+            <Link to="/contact" className="hover:text-indigo-600 transition">Support</Link>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="border-t border-slate-200 bg-white py-10 px-4 sm:px-6 lg:px-8 text-xs text-slate-600">
+      <div className="mx-auto max-w-6xl grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <p className="text-sm font-bold text-slate-900">Workezzy</p>
+          <p className="mt-2 leading-relaxed text-slate-500">
+            Career Development &amp; Verified Project-Evidence Recruitment Technology Platform.
+          </p>
+          <p className="mt-3 text-slate-400">© 2026 Workezzy. All rights reserved.</p>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Company</p>
+          <ul className="mt-2.5 space-y-1.5">
+            <li><Link to="/about" className="hover:text-indigo-600 transition">About Us</Link></li>
+            <li><Link to="/contact" className="hover:text-indigo-600 transition">Contact Us</Link></li>
+            <li><Link to="/hiresmart" className="hover:text-indigo-600 transition">HireSmart (For Recruiters)</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Services</p>
+          <ul className="mt-2.5 space-y-1.5">
+            <li><Link to="/jobs" className="hover:text-indigo-600 transition">Find Jobs</Link></li>
+            <li><Link to="/academy" className="hover:text-indigo-600 transition">Workezzy Academy</Link></li>
+            <li><Link to="/academy" className="hover:text-indigo-600 transition">Career Development Courses</Link></li>
+            <li><Link to="/demo" className="hover:text-indigo-600 transition">Recruitment Solutions</Link></li>
+            <li><Link to="/pricing" className="hover:text-indigo-600 transition">Pricing</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Legal &amp; Support</p>
+          <ul className="mt-2.5 space-y-1.5">
+            <li><Link to="/terms-and-conditions" className="hover:text-indigo-600 transition">Terms and Conditions</Link></li>
+            <li><Link to="/privacy-policy" className="hover:text-indigo-600 transition">Privacy Policy</Link></li>
+            <li><Link to="/refund-policy" className="hover:text-indigo-600 transition">Refund Policy</Link></li>
+            <li><Link to="/cancellation-policy" className="hover:text-indigo-600 transition">Cancellation Policy</Link></li>
+            <li><Link to="/shipping-and-delivery-policy" className="hover:text-indigo-600 transition">Shipping &amp; Digital Delivery</Link></li>
+            <li><Link to="/contact" className="hover:text-indigo-600 transition">Customer Support</Link></li>
+            <li><Link to="/grievance-redressal" className="hover:text-indigo-600 transition">Grievance Redressal</Link></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
   );
 };
 
