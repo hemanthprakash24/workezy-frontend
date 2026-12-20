@@ -169,11 +169,18 @@ export const RequirementCreate: React.FC = () => {
   const [search] = useSearchParams();
   const reviewId = search.get('review') || '';
   const [ready,setReady] = useState(!reviewId);
+  const [paymentsEnabled, setPaymentsEnabled] = useState<boolean>(true);
   const [loadError,setLoadError] = useState('');
   const started = useRef(false);
   useEffect(() => {
     let current = true;
     loadClients();
+    agencyApi.getDashboardStats()
+      .then((res: any) => {
+        if (!current) return;
+        setPaymentsEnabled(Boolean(res.data?.stats?.recruitmentPaymentsEnabled));
+      })
+      .catch(() => {});
     if (reviewId) agencyApi.getRequirementDetail(reviewId).then(({data}) => {
       if (!current) return;
       if (!data.activePackage) throw new Error('Talent Search activation is required.');
@@ -1532,13 +1539,15 @@ export const RequirementCreate: React.FC = () => {
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {reviewId
                     ? 'Review AI-extracted priorities, recommendations, and evidence alongside your manual rules.'
-                    : 'Available after activation with a Talent Search package. Manual skill and designation configuration below is free.'}
+                    : !paymentsEnabled
+                      ? 'Payment mode is paused for testing — click Analyse Job Description to extract skills and designations.'
+                      : 'Available after activation with a Talent Search package. Manual skill and designation configuration below is free.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAnalyzeJD}
-                disabled={!reviewId || analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
+                disabled={(!reviewId && paymentsEnabled) || analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
