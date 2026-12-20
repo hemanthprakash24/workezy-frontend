@@ -20,6 +20,7 @@ import {
 import { jobsApi } from '../../api/jobsApi';
 import { candidateApi } from '../../api/candidateApi';
 import { useAuthStore } from '../../store/authStore';
+import { SeoHead, PREFERRED_ORIGIN } from '../../components/SeoHead';
 
 interface JobSkill {
   skillName: string;
@@ -284,8 +285,80 @@ export const BrowseJobs: React.FC = () => {
 
   const totalPages = Math.max(1, Math.ceil(total / 12));
 
+  const activeJsonLd: Array<Record<string, unknown>> = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${PREFERRED_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'Jobs', item: `${PREFERRED_ORIGIN}/jobs` },
+      ],
+    },
+    ...(previewJob
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'JobPosting',
+            title: previewJob.title,
+            description: previewJob.description || `${previewJob.title} opening on Workezzy`,
+            datePosted: previewJob.postedAt,
+            employmentType: previewJob.employmentType === 'contract' ? 'CONTRACTOR' : 'FULL_TIME',
+            hiringOrganization: {
+              '@type': 'Organization',
+              name: previewJob.isConfidential
+                ? 'Confidential Employer on Workezzy'
+                : previewJob.companyName || 'Verified Employer on Workezzy',
+            },
+            jobLocationType: previewJob.openToRemote ? 'TELECOMMUTE' : undefined,
+            jobLocation: {
+              '@type': 'Place',
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: previewJob.location || 'India',
+                addressCountry: 'IN',
+              },
+            },
+            url: `${PREFERRED_ORIGIN}/jobs/${previewJob.id}`,
+          },
+        ]
+      : jobs.slice(0, 10).map((j) => ({
+          '@context': 'https://schema.org',
+          '@type': 'JobPosting',
+          title: j.title,
+          description: j.description || `${j.title} opening on Workezzy`,
+          datePosted: j.postedAt,
+          employmentType: j.employmentType === 'contract' ? 'CONTRACTOR' : 'FULL_TIME',
+          hiringOrganization: {
+            '@type': 'Organization',
+            name: j.isConfidential
+              ? 'Confidential Employer on Workezzy'
+              : j.companyName || 'Verified Employer on Workezzy',
+          },
+          jobLocationType: j.openToRemote ? 'TELECOMMUTE' : undefined,
+          jobLocation: {
+            '@type': 'Place',
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: j.location || 'India',
+              addressCountry: 'IN',
+            },
+          },
+          url: `${PREFERRED_ORIGIN}/jobs/${j.id}`,
+        }))),
+  ];
+
   return (
     <div className="min-h-screen bg-slate-50">
+      <SeoHead
+        title={previewJob ? `${previewJob.title} — Job Opening | Workezzy` : 'Explore Active Jobs in India | Workezzy'}
+        description={
+          previewJob
+            ? `Apply for ${previewJob.title}${previewJob.location ? ` in ${previewJob.location}` : ''} with verified project-evidence matching on Workezzy.`
+            : 'Search active IT and non-IT job openings across India by designation, skill, and location and apply directly with project-evidence matching.'
+        }
+        canonicalPath={routeJobId ? `/jobs/${routeJobId}` : '/jobs'}
+        jsonLd={activeJsonLd}
+      />
       {/* Futuristic Dark Search Header */}
       <div className="relative overflow-hidden bg-[#04091e] py-10 px-4 sm:px-6 lg:px-8 text-white">
         <div className="pointer-events-none absolute -top-20 left-1/3 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock, Globe, ShieldAlert, CheckCircle2, Send, AlertCircle } from 'lucide-react';
 import { MERCHANT_IDENTITY } from '../config/merchantConfig';
 import api from '../api/client';
+import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 
 const CATEGORIES = [
   { value: 'course_access', label: 'Course Access' },
@@ -60,8 +61,31 @@ export const ContactPage: React.FC<{ defaultGrievance?: boolean }> = ({ defaultG
     }
   };
 
+  const pageTitle = defaultGrievance
+    ? 'Grievance Redressal & Support | Workezzy'
+    : 'Contact Workezzy — Support & Grievance Redressal';
+  const pagePath = defaultGrievance ? '/grievance' : '/contact';
+
   return (
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title={pageTitle}
+        description="Contact Workezzy support for HireSmart recruitment intelligence, Job Assist, Workezzy Academy access, billing, GST invoices, or grievance redressal."
+        canonicalPath={pagePath}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${PREFERRED_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: defaultGrievance ? 'Grievance Redressal' : 'Contact',
+              item: `${PREFERRED_ORIGIN}${pagePath}`,
+            },
+          ],
+        }}
+      />
       <div className="mx-auto max-w-5xl grid gap-8 lg:grid-cols-5">
         {/* Left: Verified Business & Contact Information */}
         <div className="lg:col-span-2 space-y-6">

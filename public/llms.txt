@@ -1,16 +1,18 @@
-# Workezzy
+# Workezzy — Hiring Intelligence OS
 
-> Workezzy (https://www.workezzy.co.in) is India's AI-powered **Project-to-Requirement Intelligence & Recruitment Automation** platform that matches candidates and recruiters using verified project evidence instead of keyword stuffing.
+> Workezzy (https://www.workezzy.co.in) is a Hiring Intelligence OS powered by Result as a Service (RaaS). One Intelligence Engine powers HireSmart recruiter workflows, project-evidence candidate matching, Candidate Skill Passports, and Job Assist.
 
-## Core Capabilities
-- **3-Category Project-Evidence Skill Scoring:** Separates candidate skills into Current Project Skills (verified in active deliverables), Previous Project Skills, and General Skills, eliminating false matches from resume keyword stuffing.
-- **Multi-Track Career & Consultant Intelligence:** Separates unrelated career switches (e.g., Sales to Software Development) while combining related domain + consulting experience for ERP/SAP/Cloud Consultants and scoring **Technical % vs Client-Facing %** (Technical Consultant, Techno-Functional Consultant, Functional Consultant).
-- **For Job Seekers / Candidates:** Free resume parsing, structured project-evidence profile, open job discovery (`/jobs`), and optional **Workezzy Job Assist** (auto-matching and applying to eligible openings).
-- **For Recruitment Agencies & Employers:** Free job postings, AI Job Description (JD) extraction, deterministic project-evidence candidate ranking, confidential/masked profile unlocking, and automated slot/wallet billing.
-
-## Public Pages
-- [Home](https://www.workezzy.co.in/): Platform overview for candidates and recruitment agencies.
-- [Browse Open Jobs](https://www.workezzy.co.in/jobs): Search and apply to active job openings.
-- [Candidate Portal](https://www.workezzy.co.in/candidate/login): Free candidate registration, resume upload, and skill evidence verification.
-- [Agency Recruiter Portal](https://www.workezzy.co.in/agency/login): Recruitment agency sign-in, free job posting, and AI candidate matching.
-- [Full Platform Reference](https://www.workezzy.co.in/llms-full.txt): Detailed capabilities, FAQs, and matching methodology.
+## Public Platform & Product Documentation
+- [Home](https://www.workezzy.co.in/): Overview of Workezzy Hiring Intelligence OS and RaaS.
+- [HireSmart](https://www.workezzy.co.in/hiresmart): Recruiter intelligence workspace — Intelligence behind every hire.
+- [Talent Search](https://www.workezzy.co.in/talent-search): Contextual keyword search and project-evidence matching over the authorized Workezzy pool.
+- [Smart Application Screening](https://www.workezzy.co.in/application-screening): Shareable free job links and deterministic screening of external applicants.
+- [Private CV Screening](https://www.workezzy.co.in/private-cv-screening): Isolated agency CV parsing and reusable requirement matching.
+- [Requirement Feasibility](https://www.workezzy.co.in/requirement-feasibility): Constraint-by-constraint pool diagnostics and leave-one-out recommendations.
+- [Candidate Skill Passport](https://www.workezzy.co.in/skill-passport): 3-category skill evidence (Current Project, Previous Project, General) and multi-track career profiles.
+- [Job Assist](https://www.workezzy.co.in/job-assist): Optional candidate job-matching automation (no placement guarantees).
+- [Find Jobs](https://www.workezzy.co.in/jobs): Public active job openings.
+- [Workezzy Academy](https://www.workezzy.co.in/academy): Self-paced career development courses.
+- [Pricing](https://www.workezzy.co.in/pricing): Transparent INR pricing and GST disclosures.
+- [About Workezzy](https://www.workezzy.co.in/about): Company background, mission, and RaaS principles.
+- [Contact & Support](https://www.workezzy.co.in/contact): Support channels and grievance redressal.

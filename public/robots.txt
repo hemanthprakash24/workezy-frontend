@@ -1,5 +1,12 @@
-# Workezzy Robots & AI Search Crawler Policy
-# Explicitly welcomes Search & Generative AI Engines (ChatGPT, Gemini, Perplexity, Claude)
+# Workezzy Robots & Search Crawler Policy
+# Welcomes public search and AI retrieval crawlers while blocking all private portals and APIs.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: GPTBot
 Allow: /
@@ -11,48 +18,29 @@ Disallow: /api
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin
-
-User-agent: anthropic-ai
-Allow: /
-Disallow: /admin
+Disallow: /candidate
+Disallow: /agency
+Disallow: /api
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin
-
-User-agent: Googlebot
-Allow: /
-Disallow: /admin
 Disallow: /candidate
 Disallow: /agency
 Disallow: /api
-
-User-agent: Bingbot
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-Allow: /
-Disallow: /admin
 
 Sitemap: https://www.workezzy.co.in/sitemap.xml

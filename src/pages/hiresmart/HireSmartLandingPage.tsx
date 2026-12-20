@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { HireSmartBrand } from '../../components/hiresmart/HireSmartBrand';
 import { HSCard, HSMatchTierBadge } from '../../components/hiresmart/HireSmartUI';
+import { SeoHead, PREFERRED_ORIGIN } from '../../components/SeoHead';
 
 const SYNTHETIC_PREVIEW = [
   {
@@ -111,6 +112,31 @@ const FAQS = [
 export const HireSmartLandingPage: React.FC = () => {
   return (
     <div className="bg-[#F8FAFC] text-[#0F172A]">
+      <SeoHead
+        title="HireSmart by Workezzy — Intelligence Behind Every Hire (RaaS)"
+        description="HireSmart is Workezzy's Hiring Intelligence OS workspace for recruitment agencies and HR teams—AI JD intelligence, project-evidence matching, Smart Screening, and RaaS delivery."
+        canonicalPath="/hiresmart"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: 'HireSmart by Workezzy',
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            url: `${PREFERRED_ORIGIN}/hiresmart`,
+            description:
+              'Recruiter workspace for Talent Search, Smart Application Screening, Private CV Screening, Requirement Feasibility, and Customizable Hiring Pipelines.',
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${PREFERRED_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'HireSmart', item: `${PREFERRED_ORIGIN}/hiresmart` },
+            ],
+          },
+        ]}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">

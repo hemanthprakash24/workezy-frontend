@@ -1,10 +1,12 @@
 import { AcceptInvitation } from './components/OrganizationPanel';
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { warmupBackend } from './api/client';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
+import { PublicSolutionPage } from './pages/PublicSolutionPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import {
   PrivacyPolicyPage,
   TermsPage,
@@ -17,28 +19,38 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PricingPage } from './pages/PricingPage';
 import { CandidateLogin } from './pages/candidate/CandidateLogin';
-import { CandidateDashboard } from './pages/candidate/CandidateDashboard';
 import { BrowseJobs } from './pages/candidate/BrowseJobs';
 import { AgencyLogin } from './pages/agency/AgencyLogin';
-import { AgencyDashboard } from './pages/agency/AgencyDashboard';
-import { RequirementCreate } from './pages/agency/RequirementCreate';
 import { FreeJobPosting } from './pages/agency/FreeJobPosting';
-import { RequirementDetail } from './pages/agency/RequirementDetail';
-import { PrivateCvScreening } from './pages/agency/PrivateCvScreening';
-import { HireSmartServices } from './pages/agency/HireSmartServices';
-import { CreditsAndBilling } from './pages/agency/CreditsAndBilling';
-import { HiringPipelinePage } from './pages/agency/HiringPipelinePage';
-import { PipelineSettingsPage } from './pages/agency/PipelineSettingsPage';
-import { HiringIntelligenceHub } from './pages/agency/HiringIntelligenceHub';
-import { ApplicationScreeningPage } from './pages/agency/ApplicationScreeningPage';
 import { AdminLogin } from './pages/admin/AdminLogin';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
 import { HireSmartLandingPage } from './pages/hiresmart/HireSmartLandingPage';
 import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
 import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
-import { AcademyPlayerPage } from './pages/academy/AcademyPlayerPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
+
+const CandidateDashboard = lazy(() => import('./pages/candidate/CandidateDashboard').then((m) => ({ default: m.CandidateDashboard })));
+const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard').then((m) => ({ default: m.AgencyDashboard })));
+const RequirementCreate = lazy(() => import('./pages/agency/RequirementCreate').then((m) => ({ default: m.RequirementCreate })));
+const RequirementDetail = lazy(() => import('./pages/agency/RequirementDetail').then((m) => ({ default: m.RequirementDetail })));
+const PrivateCvScreening = lazy(() => import('./pages/agency/PrivateCvScreening').then((m) => ({ default: m.PrivateCvScreening })));
+const HireSmartServices = lazy(() => import('./pages/agency/HireSmartServices').then((m) => ({ default: m.HireSmartServices })));
+const CreditsAndBilling = lazy(() => import('./pages/agency/CreditsAndBilling').then((m) => ({ default: m.CreditsAndBilling })));
+const HiringPipelinePage = lazy(() => import('./pages/agency/HiringPipelinePage').then((m) => ({ default: m.HiringPipelinePage })));
+const PipelineSettingsPage = lazy(() => import('./pages/agency/PipelineSettingsPage').then((m) => ({ default: m.PipelineSettingsPage })));
+const HiringIntelligenceHub = lazy(() => import('./pages/agency/HiringIntelligenceHub').then((m) => ({ default: m.HiringIntelligenceHub })));
+const ApplicationScreeningPage = lazy(() => import('./pages/agency/ApplicationScreeningPage').then((m) => ({ default: m.ApplicationScreeningPage })));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const AcademyPlayerPage = lazy(() => import('./pages/academy/AcademyPlayerPage').then((m) => ({ default: m.AcademyPlayerPage })));
+
+const PageLoader: React.FC = () => (
+  <div className="min-h-[60vh] flex items-center justify-center bg-slate-50">
+    <div className="flex flex-col items-center gap-3 text-slate-500">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+      <p className="text-xs font-medium">Loading workspace...</p>
+    </div>
+  </div>
+);
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -59,8 +71,15 @@ export const App: React.FC = () => {
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
         <main className="flex-1">
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/talent-search" element={<PublicSolutionPage slug="talent-search" />} />
+            <Route path="/application-screening" element={<PublicSolutionPage slug="application-screening" />} />
+            <Route path="/private-cv-screening" element={<PublicSolutionPage slug="private-cv-screening" />} />
+            <Route path="/requirement-feasibility" element={<PublicSolutionPage slug="requirement-feasibility" />} />
+            <Route path="/skill-passport" element={<PublicSolutionPage slug="skill-passport" />} />
+            <Route path="/job-assist" element={<PublicSolutionPage slug="job-assist" />} />
             <Route path="/demo" element={<DemoRecruiterWorkspace />} />
             <Route path="/jobs" element={<BrowseJobs />} />
             <Route path="/jobs/:id" element={<BrowseJobs />} />
@@ -71,9 +90,9 @@ export const App: React.FC = () => {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
             <Route path="/terms-and-conditions" element={<TermsPage />} />
             <Route path="/refund-policy" element={<RefundPolicyPage />} />
             <Route path="/cancellation-policy" element={<CancellationPolicyPage />} />
@@ -249,8 +268,9 @@ export const App: React.FC = () => {
               }
             />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </Suspense>
         </main>
         <AppFooter />
       </div>

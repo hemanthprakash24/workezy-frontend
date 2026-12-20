@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { GraduationCap, Briefcase, Info, ArrowRight } from 'lucide-react';
 import { APPROVED_PRICING } from '../config/merchantConfig';
+import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 
 const calcTotal = (base: number, gstRate: number) => {
   const gst = Math.round(base * (gstRate / 100) * 100) / 100;
@@ -13,6 +14,19 @@ export const PricingPage: React.FC = () => {
 
   return (
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Workezzy Pricing — Transparent INR Plans for HireSmart, Job Assist & Academy"
+        description="Compare transparent Indian Rupee (INR) pricing for Workezzy Talent Search reveals, Smart Screening RaaS packages, Job Assist, and Workezzy Academy courses plus 18% GST."
+        canonicalPath="/pricing"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${PREFERRED_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Pricing', item: `${PREFERRED_ORIGIN}/pricing` },
+          ],
+        }}
+      />
       <div className="mx-auto max-w-5xl space-y-8">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-slate-900">Transparent Pricing &amp; Taxes</h1>

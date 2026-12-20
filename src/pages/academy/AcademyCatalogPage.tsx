@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Clock, Layers, ArrowRight, GraduationCap } from 'lucide-react';
 import { academyApi } from '../../api/academyApi';
 import { APPROVED_PRICING } from '../../config/merchantConfig';
+import { SeoHead, PREFERRED_ORIGIN } from '../../components/SeoHead';
 
 const FALLBACK_COURSES = APPROVED_PRICING.academyCourses.map((c) => ({
   _id: c.slug,
@@ -44,6 +45,19 @@ export const AcademyCatalogPage: React.FC = () => {
 
   return (
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Workezzy Academy — Career Development & Recruitment Courses"
+        description="Self-paced online career development and HR recruitment courses with practical exercises, assessments, and verifiable digital completion certificates."
+        canonicalPath="/academy"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${PREFERRED_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Workezzy Academy', item: `${PREFERRED_ORIGIN}/academy` },
+          ],
+        }}
+      />
       <div className="mx-auto max-w-7xl">
         <div className="rounded-3xl bg-slate-900 px-6 py-12 sm:px-12 text-white shadow-sm mb-10">
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300 mb-4">

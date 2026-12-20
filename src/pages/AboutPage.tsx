@@ -2,10 +2,24 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Briefcase, GraduationCap, ShieldCheck, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
 import { MERCHANT_IDENTITY } from '../config/merchantConfig';
+import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 
 export const AboutPage: React.FC = () => {
   return (
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title="About Workezzy — Hiring Intelligence OS & Career Development Platform"
+        description="Learn how Workezzy combines HireSmart Hiring Intelligence OS powered by RaaS, Job Assist, and Workezzy Academy to connect verified project skills with hiring teams."
+        canonicalPath="/about"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${PREFERRED_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'About', item: `${PREFERRED_ORIGIN}/about` },
+          ],
+        }}
+      />
       <div className="mx-auto max-w-4xl space-y-8">
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
