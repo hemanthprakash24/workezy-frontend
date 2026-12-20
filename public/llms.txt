@@ -1,6 +1,6 @@
 # Workezzy — Hiring Intelligence OS
 
-> Workezzy (https://www.workezzy.co.in) is a Hiring Intelligence OS powered by Result as a Service (RaaS). One Intelligence Engine powers HireSmart recruiter workflows, project-evidence candidate matching, Candidate Skill Passports, and Job Assist.
+> Workezzy (https://www.workezzy.co.in) is a Hiring Intelligence OS with RaaS — Result as a Service as its service delivery model. One Intelligence Engine drives HireSmart recruiter workflows, project-evidence candidate matching, Candidate Skill Passports, and Job Assist.
 
 ## Public Platform & Product Documentation
 - [Home](https://www.workezzy.co.in/): Overview of Workezzy Hiring Intelligence OS and RaaS.

@@ -9,7 +9,7 @@ export const AboutPage: React.FC = () => {
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
       <SeoHead
         title="About Workezzy — Hiring Intelligence OS & Career Development Platform"
-        description="Learn how Workezzy combines HireSmart Hiring Intelligence OS powered by RaaS, Job Assist, and Workezzy Academy to connect verified project skills with hiring teams."
+        description="Learn how Workezzy combines HireSmart Hiring Intelligence OS, our Result as a Service (RaaS) delivery model, Job Assist, and Workezzy Academy to connect verified project skills with hiring teams."
         canonicalPath="/about"
         jsonLd={{
           '@context': 'https://schema.org',

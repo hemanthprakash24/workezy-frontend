@@ -34,7 +34,7 @@ const SOLUTIONS: Record<SolutionSlug, SolutionConfig> = {
     path: '/talent-search',
     badge: 'HireSmart · RaaS Talent Search',
     title: 'Workezzy Talent Search',
-    h1: 'Evidence-Backed Talent Search Powered by RaaS',
+    h1: 'Evidence-Backed Talent Search — Result as a Service',
     subtitle:
       'Upload a job description, confirm mandatory and recommended skills, and evaluate matched Workezzy candidate profiles by current-project execution.',
     seoTitle: 'Talent Search | HireSmart by Workezzy — Hiring Intelligence OS',

@@ -1,106 +1,172 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  CheckCircle2,
+  ChevronDown,
+  Cpu,
+  FileText,
+  Layers,
+  Lock,
+  MapPin,
+  Search,
+  Shield,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  UserCheck,
+  Wallet,
+} from 'lucide-react';
 import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 import {
-  Sparkles,
-  Search,
-  MapPin,
-  CheckCircle2,
-  ShieldCheck,
-  ArrowRight,
-  UserCheck,
-  Building2,
-  Layers,
-  Target,
-  BarChart3,
-  Lock,
-  FileSearch,
-  Briefcase,
-  Play,
-  Mail,
-} from 'lucide-react';
+  BusinessCommandPreview,
+  ComparisonCategoryVisual,
+  HeroEcosystemVisual,
+  IntelligenceOsHubDiagram,
+  ServiceBentoIllustration,
+} from '../components/LandingVisuals';
 
-const HOMEPAGE_FAQS = [
+const RAAS_STEPS = [
+  { num: '01', title: 'Create Requirement', sub: 'Free JD upload & rule setup', icon: FileText, tone: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
+  { num: '02', title: 'Choose Recruitment Service', sub: 'Talent Search or Screening', icon: Layers, tone: 'bg-blue-50 text-blue-600 border-blue-100' },
+  { num: '03', title: 'Intelligent Processing', sub: 'Evidence & synonym engine', icon: Cpu, tone: 'bg-violet-50 text-violet-600 border-violet-100' },
+  { num: '04', title: 'Access Actionable Results', sub: 'Ranked shortlists & unlocks', icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+];
+
+const SERVICES_BENTO: Array<{
+  kind: 'talent' | 'application' | 'private' | 'feasibility' | 'mailer' | 'posting';
+  name: string;
+  benefit: string;
+  status: string;
+  statusTone: string;
+  to: string;
+}> = [
   {
-    q: 'What is Workezzy Hiring Intelligence OS?',
-    a: 'Workezzy (www.workezzy.co.in) is a Hiring Intelligence OS powered by Result as a Service (RaaS). One intelligence engine powers candidate Skill Passports, JD intelligence, Talent Search, Smart Application Screening, Private CV Screening, Requirement Feasibility, and agency business analytics.',
+    kind: 'talent',
+    name: 'Talent Search',
+    benefit: 'Discover Workezzy candidates by confirmed skills and project evidence.',
+    status: 'Available · Paid RaaS',
+    statusTone: 'bg-indigo-50 text-indigo-700',
+    to: '/talent-search',
   },
   {
-    q: 'How does Result as a Service (RaaS) work for recruiters?',
-    a: 'Creating requirements, uploading JDs, and configuring hiring rules is free. Commercial packages unlock AI-powered matching and candidate result reveals—never charging for empty workspace setup.',
+    kind: 'application',
+    name: 'Smart Application Screening',
+    benefit: 'Rank incoming applicants automatically against your JD rules.',
+    status: 'Available · RaaS Credits',
+    statusTone: 'bg-teal-50 text-teal-700',
+    to: '/application-screening',
   },
   {
-    q: 'How does Workezzy evaluate project-level skill evidence?',
-    a: 'Workezzy separates skills into Current Project Skills, Previous Project Skills, and General Skills, verifying whether a skill appears in active project deliverables rather than treating unsubstantiated keyword lists equally.',
+    kind: 'private',
+    name: 'Private CV Screening',
+    benefit: 'Screen your agency’s private CVs in an isolated tenant workspace.',
+    status: 'Available · RaaS Credits',
+    statusTone: 'bg-violet-50 text-violet-700',
+    to: '/private-cv-screening',
   },
   {
-    q: 'Is Workezzy free for candidates and job postings?',
-    a: 'Yes. Candidate registration, resume parsing, Skill Passport creation, job discovery, and posting free agency job openings are free. Optional Candidate Job Assist automation is available at ₹99 + GST for 30 days.',
+    kind: 'feasibility',
+    name: 'Requirement Feasibility',
+    benefit: 'Inspect constraint drop-offs and pool depth before sourcing.',
+    status: 'Available · Talent Search',
+    statusTone: 'bg-amber-50 text-amber-800',
+    to: '/requirement-feasibility',
+  },
+  {
+    kind: 'mailer',
+    name: 'Mailer Intelligence',
+    benefit: 'Route inbound email CV attachments directly into structured screening.',
+    status: 'Coming Soon',
+    statusTone: 'bg-amber-100 text-amber-800',
+    to: '/hiresmart',
+  },
+  {
+    kind: 'posting',
+    name: 'Free Job Posting',
+    benefit: 'Publish open roles and collect candidate applications with a shareable link.',
+    status: 'Free & Live',
+    statusTone: 'bg-emerald-50 text-emerald-700',
+    to: '/agency/job-postings/new',
   },
 ];
 
-const SYNTHETIC_DEMO_PROFILES = [
+const DEMO_SCENARIOS = {
+  backend: {
+    label: 'Senior Java + Azure Engineer',
+    mandatory: ['Java (Current Project)', 'Microservices (3+ yrs)'],
+    recommended: ['Azure', 'Spring Boot', 'REST APIs'],
+    buckets: [
+      { label: '80%+ Strong Match', count: 2, tone: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+      { label: '70–79% Good Match', count: 3, tone: 'bg-teal-50 border-teal-200 text-teal-800' },
+      { label: '50–69% Partial Match', count: 4, tone: 'bg-amber-50 border-amber-200 text-amber-800' },
+    ],
+    sampleTitle: 'Sample Candidate #SYN-104 (Synthetic Data)',
+    sampleEvidence: 'Current Project: Java 17, Spring Boot, Azure AKS (3y 4m) · Mandatory 2/2 met',
+  },
+  jira: {
+    label: 'Atlassian Jira Administrator',
+    mandatory: ['Atlassian Jira (Current/Prev)', 'Jira Administration'],
+    recommended: ['Jira Service Management', 'ScriptRunner', 'Groovy'],
+    buckets: [
+      { label: '80%+ Strong Match', count: 1, tone: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+      { label: '70–79% Good Match', count: 2, tone: 'bg-teal-50 border-teal-200 text-teal-800' },
+      { label: '50–69% Partial Match', count: 3, tone: 'bg-amber-50 border-amber-200 text-amber-800' },
+    ],
+    sampleTitle: 'Sample Candidate #SYN-208 (Synthetic Data)',
+    sampleEvidence: 'Current Project: Jira Cloud Admin, JSM workflows, Groovy (4y 2m) · Mandatory 2/2 met',
+  },
+};
+
+const HOMEPAGE_FAQS = [
   {
-    label: 'Senior Java Engineer (Sample Synthetic Data)',
-    score: '88% Exceptional',
-    evidence: 'Current project: Java 17, Spring Boot, PostgreSQL • 4/4 Mandatory Confirmed',
+    q: 'What is RaaS — Result as a Service in Workezzy?',
+    a: 'RaaS is Workezzy’s own service delivery model. Workspaces and requirement preparation are free; recruiters purchase flexible Talent Search or Smart Screening packages to run intelligent processing and unlock authorized results. RaaS does not guarantee hires or operate on pay-only-on-joining fees.',
   },
   {
-    label: 'Platform Backend Developer (Sample Synthetic Data)',
-    score: '76% Strong',
-    evidence: 'Previous project: Java, Kafka, Docker • 3/4 Mandatory + Transferable',
+    q: 'How is Workezzy Hiring Intelligence OS different from job portals, ATS, or standalone AI matchers?',
+    a: 'Job portals focus on search, ATS tools focus on workflow tracking, and standalone AI tools match resumes. Workezzy connects Talent Discovery, JD Intelligence, 3-category Skill Evidence, Candidate Intent, Client Hiring DNA, Pipeline Outcomes, and Revenue Intelligence in one operating system.',
   },
   {
-    label: 'Cloud Systems Engineer (Sample Synthetic Data)',
-    score: '63% Potential',
-    evidence: 'General skills + Kubernetes deliverables • 2/4 Mandatory',
+    q: 'How does project-evidence-based matching work?',
+    a: 'Workezzy separates skills into Current Project Skills, Previous Project Skills, and General & Additional Skills using resume structure and candidate confirmation. It does not claim independent third-party employment verification.',
+  },
+  {
+    q: 'Are private agency CVs isolated from the public Workezzy candidate database?',
+    a: 'Yes. Private CV Screening keeps agency-uploaded resumes strictly isolated within that agency’s authorized tenant workspace.',
   },
 ];
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuthStore();
-  const [heroSearch, setHeroSearch] = useState('');
-  const [heroLocation, setHeroLocation] = useState('');
+  const [roleQuery, setRoleQuery] = useState('');
+  const [skillQuery, setSkillQuery] = useState('');
+  const [locationQuery, setLocationQuery] = useState('');
+  const [activeDemo, setActiveDemo] = useState<'backend' | 'jira'>('backend');
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (heroSearch.trim()) params.set('search', heroSearch.trim());
-    if (heroLocation.trim()) params.set('location', heroLocation.trim());
-    const qs = params.toString();
-    navigate(qs ? `/jobs?${qs}` : '/jobs');
+    const combinedSearch = [roleQuery.trim(), skillQuery.trim()].filter(Boolean).join(' ');
+    if (combinedSearch) params.set('search', combinedSearch);
+    if (locationQuery.trim()) params.set('location', locationQuery.trim());
+    navigate(`/jobs${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
-  const handleCandidatePortal = () => {
-    if (isAuthenticated && user?.role === 'candidate') {
-      navigate('/candidate');
-    } else {
-      navigate('/candidate/login');
-    }
-  };
-
-  const handleAgencyPortal = () => {
-    if (isAuthenticated && (user?.role === 'agency_admin' || user?.role === 'recruiter')) {
-      navigate('/agency');
-    } else {
-      navigate('/agency/login');
-    }
-  };
-
-  const homeJsonLd = [
+  const homepageJsonLd = [
     {
       '@type': 'Organization',
       name: 'Workezzy',
       url: PREFERRED_ORIGIN,
       logo: `${PREFERRED_ORIGIN}/workezzy-logo.png`,
       description:
-        'Workezzy is a Hiring Intelligence OS powered by Result as a Service (RaaS), matching candidates and recruitment teams using project-level skill evidence.',
+        'Workezzy is a Hiring Intelligence OS delivering recruitment intelligence and career assistance through RaaS — Result as a Service.',
     },
     {
       '@type': 'WebSite',
-      name: 'Workezzy',
+      name: 'Workezzy — Hiring Intelligence OS',
       url: PREFERRED_ORIGIN,
       potentialAction: {
         '@type': 'SearchAction',
@@ -110,12 +176,12 @@ export const LandingPage: React.FC = () => {
     },
     {
       '@type': 'SoftwareApplication',
-      name: 'Workezzy — Hiring Intelligence OS & HireSmart',
+      name: 'Workezzy Hiring Intelligence OS & HireSmart',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
       url: PREFERRED_ORIGIN,
       description:
-        'One Intelligence Engine. Every Hiring Decision. Evidence-backed JD analysis, Talent Search, Application Screening, Private CV Screening, and Candidate Skill Passport.',
+        'Hiring Intelligence OS with RaaS service delivery for Talent Search, Smart Application Screening, Private CV Screening, Requirement Feasibility, Skill Passport, and Job Assist.',
     },
     {
       '@type': 'FAQPage',
@@ -127,456 +193,532 @@ export const LandingPage: React.FC = () => {
     },
   ];
 
+  const scenario = DEMO_SCENARIOS[activeDemo];
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
-        title="Workezzy — Hiring Intelligence OS Powered by RaaS | HireSmart & Job Assist"
-        description="One Intelligence Engine. Every Hiring Decision. Workezzy is India’s Hiring Intelligence OS powered by Result as a Service (RaaS)—combining HireSmart recruiter intelligence, project-evidence matching, Skill Passport, and Job Assist."
+        title="Workezzy — Hiring Intelligence OS | RaaS, HireSmart & Job Assist"
+        description="One Intelligence Engine. Every Hiring Decision. Workezzy is a Hiring Intelligence OS with RaaS (Result as a Service), HireSmart recruiter intelligence, Skill Passport, and Job Assist."
         canonicalPath="/"
-        jsonLd={homeJsonLd}
+        jsonLd={homepageJsonLd}
       />
 
-      {/* 1, 2, 3. Hero Section: Brand Positioning + Conversion CTAs + Job Search */}
-      <section className="relative overflow-hidden bg-[#04091e] py-16 sm:py-22 text-white">
-        <div className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
+      {/* 1. VISUAL HERO SECTION */}
+      <section className="relative overflow-hidden bg-[#04091e] text-white">
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-teal-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1 text-xs font-semibold text-cyan-300">
-                  <Sparkles className="h-3.5 w-3.5" /> Workezzy — Hiring Intelligence OS
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200">
-                  Powered by RaaS — Result as a Service
-                </span>
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-teal-400/35 bg-teal-500/10 px-3.5 py-1.5 text-xs font-bold text-teal-300">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>RaaS — Result as a Service</span>
+                <span className="text-slate-400 font-medium">· Our Service Model</span>
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl xl:text-6xl leading-[1.08]">
-                One Intelligence Engine.{' '}
-                <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-indigo-400 bg-clip-text text-transparent">
-                  Every Hiring Decision.
-                </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
+                Workezzy — Hiring Intelligence OS
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                Evaluate candidates and job descriptions through verified project-level skill evidence—distinguishing current-project execution from past roles and general knowledge across IT and non-IT hiring.
+              <p className="text-base sm:text-lg font-semibold text-teal-300">
+                One Intelligence Engine. Every Hiring Decision.
               </p>
 
-              {/* Candidate & Recruiter Conversion Buttons */}
+              <p className="text-sm sm:text-base text-slate-300 max-w-xl">
+                Discover talent, validate skills and turn recruitment intelligence into actionable results.
+              </p>
+
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={handleAgencyPortal}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition"
-                >
-                  <Building2 className="h-4 w-4" /> Explore HireSmart (Recruiters) <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCandidatePortal}
-                  className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-5 py-3 text-sm font-bold text-cyan-200 hover:bg-cyan-500/20 transition"
-                >
-                  <UserCheck className="h-4 w-4" /> Build Free Skill Passport
-                </button>
                 <Link
-                  to="/demo"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10 transition"
+                  to="/candidate/login?mode=register"
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-teal-400 transition"
                 >
-                  <Play className="h-4 w-4 text-emerald-400" /> Interactive Demo
+                  Create Free Profile <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/hiresmart"
+                  className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/40 bg-indigo-500/20 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500/30 transition"
+                >
+                  Explore HireSmart <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
 
-              {/* 3. Job Search Bar */}
+              {/* Compact Role / Skill / Location Job Search */}
               <form
                 onSubmit={handleHeroSearch}
-                aria-label="Search open jobs by designation, skill, or location"
-                className="mt-4 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-md flex flex-col sm:flex-row gap-2 max-w-2xl"
+                className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-2 rounded-2xl border border-white/15 bg-white/5 p-2 backdrop-blur-sm"
+                aria-label="Search open jobs by role, skill, and location"
               >
-                <label className="flex-1 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-slate-900">
-                  <Search className="h-4 w-4 text-slate-400 shrink-0" />
+                <div className="sm:col-span-4 flex items-center gap-2 rounded-xl bg-slate-950/60 px-3 py-2">
+                  <Briefcase className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
                   <input
                     type="text"
-                    value={heroSearch}
-                    onChange={(e) => setHeroSearch(e.target.value)}
-                    placeholder="Designation or skill (e.g. Jira Admin, Java, HR)"
-                    className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+                    value={roleQuery}
+                    onChange={(e) => setRoleQuery(e.target.value)}
+                    placeholder="Role"
+                    aria-label="Job role"
+                    className="w-full bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
                   />
-                </label>
-                <label className="sm:w-44 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-slate-900">
-                  <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
+                </div>
+                <div className="sm:col-span-3 flex items-center gap-2 rounded-xl bg-slate-950/60 px-3 py-2">
+                  <Search className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
                   <input
                     type="text"
-                    value={heroLocation}
-                    onChange={(e) => setHeroLocation(e.target.value)}
+                    value={skillQuery}
+                    onChange={(e) => setSkillQuery(e.target.value)}
+                    placeholder="Skill"
+                    aria-label="Skill"
+                    className="w-full bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-3 flex items-center gap-2 rounded-xl bg-slate-950/60 px-3 py-2">
+                  <MapPin className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={locationQuery}
+                    onChange={(e) => setLocationQuery(e.target.value)}
                     placeholder="Location"
-                    className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+                    aria-label="Location"
+                    className="w-full bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
                   />
-                </label>
+                </div>
                 <button
                   type="submit"
-                  className="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition shrink-0"
+                  className="sm:col-span-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition cursor-pointer"
                 >
-                  Find Jobs
+                  Search
                 </button>
               </form>
             </div>
 
-            {/* 8. Interactive Synthetic Recruiter Demo Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-white/15 bg-slate-900/80 p-5 shadow-2xl backdrop-blur space-y-4">
-                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                      HireSmart Evidence Preview
-                    </p>
-                    <p className="text-sm font-bold text-white mt-0.5">
-                      Sample Synthetic Candidate Ranking
-                    </p>
+            <div className="lg:col-span-6">
+              <HeroEcosystemVisual />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. COMPETITIVE DIFFERENTIATION — VISUAL FIRST */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Recruitment, Reimagined</p>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Beyond Job Portals. Beyond ATS. Beyond Resume Matching.
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xs">
+            <p className="text-sm font-bold text-slate-900">Traditional Job Portals</p>
+            <p className="text-xs font-semibold text-indigo-600 mt-0.5">Discover Talent</p>
+            <ComparisonCategoryVisual kind="portal" />
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xs">
+            <p className="text-sm font-bold text-slate-900">Traditional ATS</p>
+            <p className="text-xs font-semibold text-indigo-600 mt-0.5">Manage Hiring</p>
+            <ComparisonCategoryVisual kind="ats" />
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xs">
+            <p className="text-sm font-bold text-slate-900">AI Hiring Platforms</p>
+            <p className="text-xs font-semibold text-indigo-600 mt-0.5">Automate Recruitment</p>
+            <ComparisonCategoryVisual kind="ai" />
+          </div>
+        </div>
+
+        <IntelligenceOsHubDiagram />
+
+        <details className="mt-5 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm">
+          <summary className="cursor-pointer font-semibold text-slate-800 flex items-center justify-between list-none">
+            <span>Compare Hiring Intelligence OS vs Job Portals, ATS &amp; AI Matchers</span>
+            <ChevronDown className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          </summary>
+          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-100 pt-3 text-xs text-slate-600">
+            <div>
+              <p className="font-bold text-slate-900">vs Traditional Job Portals</p>
+              <p className="mt-1">Combines open talent discovery with JD intelligence, skill-evidence grouping, and private CV workflows.</p>
+            </div>
+            <div>
+              <p className="font-bold text-slate-900">vs Traditional ATS</p>
+              <p className="mt-1">Connects customizable hiring stages directly to client hiring DNA, outcome analytics, and revenue tracking.</p>
+            </div>
+            <div>
+              <p className="font-bold text-slate-900">vs Standalone AI Matchers</p>
+              <p className="mt-1">Separates current-project, previous-project, and general skills with deterministic, explainable match buckets.</p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      {/* 3. DEDICATED RAAS SERVICE MODEL SECTION */}
+      <section className="border-y border-slate-200 bg-white py-14 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl rounded-3xl border border-slate-200 bg-slate-50/60 p-6 sm:p-10 shadow-xs">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">RaaS</h2>
+            <p className="mt-1 text-lg font-bold text-indigo-600">Result as a Service</p>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Workezzy&apos;s Recruitment Service Model · From hiring requirement to actionable results
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {RAAS_STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div key={step.num} className="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-2xs">
+                  <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border ${step.tone}`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span className="rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
-                    Synthetic Sample Data
+                  <p className="mt-3 text-[11px] font-bold text-slate-400">STEP {step.num}</p>
+                  <p className="mt-0.5 text-sm font-bold text-slate-900">{step.title}</p>
+                  <p className="mt-1 text-xs text-slate-600">{step.sub}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-200 pt-6 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-emerald-800">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Free Solo Workspace
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-emerald-800">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Free Requirement Creation
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-indigo-800">
+              <Wallet className="h-3.5 w-3.5" aria-hidden="true" /> Flexible Service Packages
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-indigo-800">
+              <Target className="h-3.5 w-3.5" aria-hidden="true" /> Credit-Backed Team Membership
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 border border-violet-200 px-3 py-1 text-violet-800">
+              <Award className="h-3.5 w-3.5" aria-hidden="true" /> Result Entitlements
+            </span>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/hiresmart"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition"
+            >
+              Explore Services <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
+            >
+              View Pricing
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. RECRUITMENT SERVICES — VISUAL BENTO GRID */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">HireSmart Workspace</p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Intelligence behind every hire.
+            </h2>
+          </div>
+          <Link to="/pricing" className="text-xs font-bold text-indigo-600 hover:underline inline-flex items-center gap-1">
+            Compare INR Packages <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {SERVICES_BENTO.map((svc) => (
+            <div key={svc.name} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:shadow-md transition">
+              <div>
+                <ServiceBentoIllustration kind={svc.kind} />
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-slate-900">{svc.name}</h3>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${svc.statusTone}`}>
+                    {svc.status}
                   </span>
                 </div>
+                <p className="mt-2 text-xs text-slate-600 leading-relaxed">{svc.benefit}</p>
+              </div>
+              <Link
+                to={svc.to}
+                className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-700"
+              >
+                Explore Service <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
 
-                <div className="space-y-2.5">
-                  {SYNTHETIC_DEMO_PROFILES.map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-xl border border-white/10 bg-white/5 p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white">{item.label}</span>
-                        <span className="rounded-full bg-indigo-500/30 px-2 py-0.5 text-[11px] font-bold text-indigo-200">
-                          {item.score}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-300">{item.evidence}</p>
-                    </div>
+      {/* 5. PROJECT EVIDENCE INTELLIGENCE (SYNTHETIC SKILL PASSPORT) */}
+      <section className="border-y border-slate-200 bg-white py-14 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-teal-600">Project Evidence Intelligence</p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Three Evidence Layers. Zero Guesswork.
+              </h2>
+            </div>
+            <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-semibold text-amber-800">
+              Synthetic Sample Data — Illustrative Skill Passport
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-5">
+              <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                Current Project Skills
+              </span>
+              <h3 className="mt-3 text-base font-bold text-slate-900">Active Project Execution</h3>
+              <p className="mt-1 text-xs text-slate-600">Skills actively applied in the candidate&apos;s current assignment.</p>
+              <div className="mt-4 rounded-xl bg-white border border-emerald-100 p-3 text-xs space-y-1">
+                <div className="flex justify-between font-bold text-slate-900"><span>Java 17 &amp; Spring Boot</span><span className="text-emerald-700">3y 4m</span></div>
+                <p className="text-[11px] text-slate-500">Last used: Current (2026) · Candidate-confirmed</p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
+              <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                Previous Project Skills
+              </span>
+              <h3 className="mt-3 text-base font-bold text-slate-900">Historical Project Experience</h3>
+              <p className="mt-1 text-xs text-slate-600">Skills proven in earlier projects with tracked duration.</p>
+              <div className="mt-4 rounded-xl bg-white border border-indigo-100 p-3 text-xs space-y-1">
+                <div className="flex justify-between font-bold text-slate-900"><span>Docker &amp; Kubernetes</span><span className="text-indigo-700">2y 0m</span></div>
+                <p className="text-[11px] text-slate-500">Last used: 2024 · Resume project section</p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <span className="rounded-full bg-slate-700 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                General &amp; Additional Skills
+              </span>
+              <h3 className="mt-3 text-base font-bold text-slate-900">Listed Without Project Proof</h3>
+              <p className="mt-1 text-xs text-slate-600">Kept visible separately so unsubstantiated skills do not inflate mandatory scores.</p>
+              <div className="mt-4 rounded-xl bg-white border border-slate-200 p-3 text-xs space-y-1">
+                <div className="flex justify-between font-bold text-slate-900"><span>GraphQL</span><span className="text-slate-500">Listed only</span></div>
+                <p className="text-[11px] text-slate-500">No linked project evidence</p>
+              </div>
+            </div>
+          </div>
+          <p className="mt-4 text-[11px] text-slate-500 text-center">
+            Evidence categories reflect resume structure and candidate confirmation, not independent third-party employment verification.
+          </p>
+        </div>
+      </section>
+
+      {/* 6. CANDIDATE EXPERIENCE SECTION */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-[#071127] p-6 sm:p-10 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-teal-300">Candidate Platform</p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold">Your Career, Backed by Skill Evidence</h2>
+            </div>
+            <Link
+              to="/candidate/login?mode=register"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-teal-400 transition"
+            >
+              Create Free Profile <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-teal-200 mb-6">
+            {['Upload Resume', 'Build Skill Passport', 'Discover Relevant Jobs', 'Apply', 'Track Opportunities'].map((step, i, arr) => (
+              <React.Fragment key={step}>
+                <span className="rounded-lg border border-teal-400/30 bg-teal-500/10 px-3 py-1.5">{step}</span>
+                {i < arr.length - 1 && <span className="text-slate-400">→</span>}
+              </React.Fragment>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {[
+              { title: 'Candidate Skill Passport', sub: 'Structured project-skill profile', to: '/skill-passport' },
+              { title: 'Career Preferences', sub: 'Roles, cities, remote & notice', to: '/candidate/login?mode=register' },
+              { title: 'Active Confirmation', sub: 'Confirm skills & availability', to: '/skill-passport' },
+              { title: 'Relevant Jobs', sub: 'Direct 1-click applications', to: '/jobs' },
+              { title: 'Job Assist', sub: 'Optional matching assistance', to: '/job-assist' },
+            ].map((item) => (
+              <Link
+                key={item.title}
+                to={item.to}
+                className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition"
+              >
+                <p className="text-xs font-bold text-white">{item.title}</p>
+                <p className="mt-1 text-[11px] text-slate-300">{item.sub}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. RECRUITMENT BUSINESS INTELLIGENCE SECTION */}
+      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Owner Command Centre</p>
+          <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Pipeline, Client DNA &amp; Revenue in One View
+          </h2>
+        </div>
+        <BusinessCommandPreview />
+      </section>
+
+      {/* 8. INTERACTIVE RECRUITER DEMONSTRATION (SYNTHETIC) */}
+      <section className="border-y border-slate-200 bg-white py-14 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Interactive Preview</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                See JD Intelligence &amp; Match Grouping in Action
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveDemo('backend')}
+                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                  activeDemo === 'backend' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Java + Azure JD
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveDemo('jira')}
+                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                  activeDemo === 'jira' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Atlassian Jira JD
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
+            <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-900">{scenario.label}</span>
+                <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+                  Synthetic Sample
+                </span>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-slate-500 uppercase">Mandatory Competencies</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {scenario.mandatory.map((s) => (
+                    <span key={s} className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                      ★ {s}
+                    </span>
                   ))}
                 </div>
-
-                <div className="flex items-center justify-between pt-1 text-xs">
-                  <span className="text-slate-400">Zero real candidate PII shown</span>
-                  <Link to="/demo" className="font-bold text-cyan-300 hover:underline inline-flex items-center gap-1">
-                    Launch Interactive Demo <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-slate-500 uppercase">AI-Recommended / Preferred</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {scenario.recommended.map((s) => (
+                    <span key={s} className="rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-[11px] font-semibold text-indigo-800">
+                      {s}
+                    </span>
+                  ))}
                 </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-4 space-y-4">
+              <div className="grid grid-cols-3 gap-2.5">
+                {scenario.buckets.map((b) => (
+                  <div key={b.label} className={`rounded-xl border p-3 text-center ${b.tone}`}>
+                    <p className="text-xl font-extrabold">{b.count}</p>
+                    <p className="text-[10px] font-bold mt-0.5">{b.label}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">{scenario.sampleTitle}</p>
+                  <p className="text-[11px] text-slate-600 mt-0.5">{scenario.sampleEvidence}</p>
+                </div>
+                <Link
+                  to="/demo"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition"
+                >
+                  Launch Full Demo <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-16">
-        {/* 4. Two Connected Platforms: HireSmart + Candidate OS */}
-        <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-indigo-200 bg-white p-7 shadow-sm flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-                <Building2 className="h-3.5 w-3.5" /> HireSmart — Intelligence behind every hire
-              </span>
-              <h2 className="text-2xl font-extrabold text-slate-900">
-                For Recruitment Agencies &amp; Hiring Teams
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Analyze job descriptions with contextual skill prioritization, search internal candidates with automatic synonyms and quoted Boolean rules, screen incoming applicants and private CVs, and manage client pipelines and revenue from one workspace.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/hiresmart" className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">
-                Explore HireSmart <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link to="/talent-search" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                Talent Search
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-cyan-200 bg-white p-7 shadow-sm flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800">
-                <UserCheck className="h-3.5 w-3.5" /> Candidate OS · Skill Passport &amp; Job Assist
-              </span>
-              <h2 className="text-2xl font-extrabold text-slate-900">
-                For Job Seekers &amp; Working Professionals
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Turn your resume into a structured Skill Passport that highlights real project execution, multi-track career clarity, and availability—plus optional Job Assist automation and career-readiness courses in Workezzy Academy.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/skill-passport" className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800">
-                Skill Passport <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link to="/job-assist" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                Job Assist
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Workezzy Recruitment Intelligence Capabilities */}
-        <section className="space-y-6">
-          <div className="max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-              One Intelligence Engine
-            </p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Every Recruitment Intelligence Workflow Connected
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Consistent JD extraction, mandatory vs recommended skill priorities, contextual keyword expansion, and deterministic scoring across every service.
-            </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                icon: Search,
-                title: 'Talent Search',
-                to: '/talent-search',
-                desc: 'Contextual synonym & quoted-phrase search over the authorized Workezzy candidate pool with masked pre-reveal proof.',
-                badge: 'Available',
-              },
-              {
-                icon: Briefcase,
-                title: 'Smart Application Screening',
-                to: '/application-screening',
-                desc: 'Publish free job openings with shareable apply links and rank external applicants against confirmed JD rules.',
-                badge: 'Available',
-              },
-              {
-                icon: FileSearch,
-                title: 'Private CV Screening',
-                to: '/private-cv-screening',
-                desc: 'Upload your agency’s private resumes into an isolated pool, parse once, and re-match across requirements with zero reveal fees.',
-                badge: 'Available',
-              },
-              {
-                icon: Target,
-                title: 'Requirement Feasibility',
-                to: '/requirement-feasibility',
-                desc: 'Constraint-by-constraint pool diagnostics distinguishing verified attributes from unconfirmed candidate data.',
-                badge: 'Available',
-              },
-              {
-                icon: Mail,
-                title: 'Mailer Intelligence',
-                to: '/hiresmart',
-                desc: 'Forward applicant resume emails into a quarantined requirement inbox for automated screening.',
-                badge: 'Coming Soon',
-              },
-              {
-                icon: BarChart3,
-                title: 'Business Command Centre',
-                to: '/hiresmart',
-                desc: 'Track grouped pipeline stages, outcome conversion rates, Client Hiring DNA, and placement invoices.',
-                badge: 'Available',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              const isComingSoon = item.badge === 'Coming Soon';
-              return (
-                <Link
-                  key={item.title}
-                  to={item.to}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-indigo-300 transition flex flex-col justify-between space-y-3"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          isComingSoon
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-50 text-emerald-700'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
-                  </div>
-                  <span className="text-xs font-semibold text-indigo-600 inline-flex items-center gap-1">
-                    Learn more <ArrowRight className="h-3 w-3" />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 6. How Result as a Service (RaaS) Works + 7. Three Skill Categories */}
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm space-y-4">
-            <h2 className="text-xl font-extrabold text-slate-900">How Result as a Service (RaaS) Works</h2>
-            <p className="text-sm text-slate-600">
-              Pay for actionable hiring intelligence and authorized candidate results—not empty workspace access.
-            </p>
-            <ol className="space-y-3 text-sm">
-              {[
-                ['1. Free Requirement & JD Setup', 'Create requirements, post free jobs, and configure filters at ₹0.'],
-                ['2. Contextual Skill Prioritization', 'Review explicit mandatory skills alongside AI-recommended core competencies before locking filters.'],
-                ['3. Deterministic Evidence Matching', 'Score candidates across Exceptional (80%+), Strong (70–79%), and Potential (50–69%) groups.'],
-                ['4. Authorized Result Reveal', 'Inspect masked project proof first; reveal contact details and full resumes with transparent credits.'],
-              ].map(([step, detail]) => (
-                <li key={step} className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                  <p className="font-bold text-slate-900">{step}</p>
-                  <p className="text-xs text-slate-600 mt-0.5">{detail}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <Layers className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-xl font-extrabold text-slate-900">
-                Three Skill Categories &amp; Evidence Strength
-              </h2>
-            </div>
-            <p className="text-sm text-slate-600">
-              Evidence-backed project scoring evaluates where and how recently a candidate demonstrated each skill:
-            </p>
-            <div className="space-y-3">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-                <p className="text-sm font-bold text-emerald-950">1. Current Project Skills (Highest Weight)</p>
-                <p className="text-xs text-emerald-900 mt-1">
-                  Skills proven inside active, ongoing project responsibilities and deliverables.
-                </p>
+      {/* 9. TRUST, PRIVACY & SECURITY */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { label: 'Candidate Privacy', icon: UserCheck },
+            { label: 'Private CV Isolation', icon: Lock },
+            { label: 'Secure Authentication', icon: Shield },
+            { label: 'Protected Results', icon: ShieldCheck },
+            { label: 'Controlled Access', icon: Layers },
+            { label: 'Razorpay Checkout (When Active)', icon: Wallet },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.label} className="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-2xs">
+                <Icon className="mx-auto h-5 w-5 text-indigo-600" aria-hidden="true" />
+                <p className="mt-2 text-xs font-bold text-slate-800">{item.label}</p>
               </div>
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
-                <p className="text-sm font-bold text-indigo-950">2. Previous Project Skills</p>
-                <p className="text-xs text-indigo-900 mt-1">
-                  Skills backed by earlier project deliverables, with duration tracked in years and months.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-sm font-bold text-slate-900">3. General Skills (Supporting Only)</p>
-                <p className="text-xs text-slate-600 mt-1">
-                  Resume summary or keyword-list skills without project proof—never allowed to satisfy project-mandatory requirements silently.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+            );
+          })}
+        </div>
+        <div className="mt-4 flex flex-wrap justify-center gap-5 text-xs font-semibold text-indigo-600">
+          <Link to="/privacy-policy" className="hover:underline">Privacy Policy</Link>
+          <Link to="/terms-and-conditions" className="hover:underline">Terms &amp; Conditions</Link>
+          <Link to="/contact" className="hover:underline">Support &amp; Grievance</Link>
+        </div>
+      </section>
 
-        {/* 9 & 10. Agency Business Intelligence & Candidate Skill Passport / Job Assist */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm grid gap-8 lg:grid-cols-2 items-center">
-          <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-              Agency Business Command Centre
-            </p>
-            <h2 className="text-2xl font-extrabold text-slate-900">
-              Run Your Recruitment Organization With Complete Operational Visibility
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Monitor active requirements vs open positions, track candidates across six structured pipeline groups, uncover client-specific Hiring DNA patterns, and manage fee agreements, placement invoices, and collections separately from Workezzy billing.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            {[
-              ['Business Overview', 'Active requirements, open positions, fulfillment rate'],
-              ['6-Stage Pipeline', 'Screening through Onboarding + separated outcomes'],
-              ['Client Hiring DNA', 'Data-backed acceptance and rejection patterns'],
-              ['Revenue Intelligence', 'GST-aware placement invoices & collection tracking'],
-            ].map(([t, d]) => (
-              <div key={t} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                <p className="font-bold text-slate-900">{t}</p>
-                <p className="mt-1 text-slate-600">{d}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      {/* 10. COMPACT FAQS + FINAL CTA */}
+      <section className="mx-auto max-w-4xl px-4 pb-14 sm:px-6 lg:px-8 space-y-3">
+        <h2 className="text-xl font-extrabold text-slate-900 text-center mb-4">Frequently Asked Questions</h2>
+        {HOMEPAGE_FAQS.map((faq) => (
+          <details key={faq.q} className="rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm">
+            <summary className="cursor-pointer font-bold text-slate-900 flex items-center justify-between list-none">
+              <span>{faq.q}</span>
+              <ChevronDown className="h-4 w-4 text-slate-500 shrink-0 ml-2" aria-hidden="true" />
+            </summary>
+            <p className="mt-2.5 text-xs text-slate-600 leading-relaxed">{faq.a}</p>
+          </details>
+        ))}
+      </section>
 
-        {/* 11 & 12. Transparent Pricing + Security & Trust */}
-        <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
-            <h2 className="text-lg font-extrabold text-slate-900">Transparent INR Pricing</h2>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Candidate Skill Passport &amp; Job Browsing: <strong>Free</strong></li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Agency Registration, Requirement Drafting &amp; Job Posting: <strong>Free</strong></li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Talent Search Reveal Packs: <strong>₹399 – ₹1,999 + 18% GST</strong></li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Smart Screening Packs: <strong>₹499 – ₹3,999 + 18% GST</strong></li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Candidate Job Assist &amp; Academy Courses: <strong>From ₹99 + 18% GST</strong></li>
-            </ul>
-            <p className="text-[11px] text-slate-500">
-              Note: Live online recruitment &amp; membership checkouts are currently paused pending final merchant category activation.
-            </p>
-            <Link to="/pricing" className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline">
-              View complete pricing schedule <ArrowRight className="h-3.5 w-3.5" />
+      <section className="bg-[#04091e] py-12 px-4 sm:px-6 lg:px-8 text-center text-white">
+        <div className="mx-auto max-w-3xl space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold">
+            Experience Recruitment through Result as a Service
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-300">
+            One Intelligence Engine. Every Hiring Decision. Start free as a candidate or explore HireSmart for your hiring team.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Link
+              to="/candidate/login?mode=register"
+              className="rounded-xl bg-teal-500 px-5 py-3 text-xs font-bold text-slate-950 hover:bg-teal-400 transition"
+            >
+              Create Free Candidate Profile
+            </Link>
+            <Link
+              to="/hiresmart"
+              className="rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-xs font-bold text-white hover:bg-white/15 transition"
+            >
+              Explore HireSmart
             </Link>
           </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
-            <div className="flex items-center gap-2">
-              <Lock className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-lg font-extrabold text-slate-900">Security, Privacy &amp; Tenant Isolation</h2>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
-              <li className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" /> Private resume storage with short-lived signed access URLs</li>
-              <li className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" /> Strict tenant isolation for client requirements and private agency CVs</li>
-              <li className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" /> Candidate profile visibility consent and self-serve deletion controls</li>
-              <li className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" /> Masked candidate PII prior to authorized RaaS result reveal</li>
-            </ul>
-            <Link to="/privacy-policy" className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline">
-              Read Privacy Policy &amp; Terms <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </section>
-
-        {/* 13. FAQs */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-4">
-          <h2 className="text-xl font-extrabold text-slate-900">Frequently Asked Questions</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {HOMEPAGE_FAQS.map((f) => (
-              <div key={f.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-                <h3 className="text-sm font-bold text-slate-900">{f.q}</h3>
-                <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">{f.a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 14. Final Calls to Action */}
-        <section className="rounded-2xl bg-[#04091e] px-6 py-10 sm:px-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <h2 className="text-2xl font-extrabold">Ready to hire or get discovered on real project proof?</h2>
-            <p className="mt-1 text-sm text-slate-300">
-              Start for free as a Candidate or set up your HireSmart Recruiting Workspace in minutes.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleAgencyPortal}
-              className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500 transition"
-            >
-              Recruiter Workspace
-            </button>
-            <button
-              type="button"
-              onClick={handleCandidatePortal}
-              className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 hover:bg-slate-100 transition"
-            >
-              Candidate Registration
-            </button>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 };
