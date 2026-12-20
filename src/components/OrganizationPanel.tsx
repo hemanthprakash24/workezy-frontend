@@ -120,6 +120,7 @@ export const OrganizationPanel: React.FC = () => {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [selectedPlanKey, setSelectedPlanKey] = useState<string>('');
 
   const load = async () => {
     setLoading(true);
@@ -544,12 +545,12 @@ export const OrganizationPanel: React.FC = () => {
       </div>
 
       {/* Membership Plans & Upgrade Notice */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 className="text-base font-bold text-slate-900">Organization Membership Plans</h3>
             <p className="text-xs text-slate-500">
-              Membership sales are paused pending final commercial activation.{' '}
+              Select a pack below to review seat limits, credits, and upgrade availability.{' '}
               {org.nextPlan ? `Next renewal plan — ${org.nextPlan}` : ''}
             </p>
           </div>
@@ -558,44 +559,86 @@ export const OrganizationPanel: React.FC = () => {
           </span>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {plans.length > 0 ? (
             plans.map(([key, info]) => {
               const isCurrent = key.toLowerCase() === planKey;
+              const isSelected = selectedPlanKey.toLowerCase() === key.toLowerCase();
               return (
                 <div
                   key={key}
-                  className={`rounded-xl border p-4 ${
-                    isCurrent ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white'
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedPlanKey(key)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedPlanKey(key);
+                    }
+                  }}
+                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/30'
+                      : isCurrent
+                        ? 'border-indigo-400 bg-indigo-50/30'
+                        : 'border-slate-200 bg-white hover:border-indigo-300'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold capitalize text-slate-900">
-                      {info.name || key}
-                    </span>
-                    {isCurrent && (
-                      <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Current
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold capitalize text-slate-900">
+                        {info.name || key}
                       </span>
-                    )}
+                      {isCurrent ? (
+                        <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          Current
+                        </span>
+                      ) : isSelected ? (
+                        <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          Selected
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="mt-2 text-lg font-extrabold text-slate-900">
+                      ₹{Number(info.basePrice ?? 0).toLocaleString('en-IN')} + GST / 30 days
+                    </div>
+                    <div className="mt-1 text-xs font-medium text-slate-600">
+                      {info.seats ?? 1} seat{(info.seats ?? 1) > 1 ? 's' : ''} · ₹
+                      {Number(info.basePrice ?? 0).toLocaleString('en-IN')} credits / 60 days
+                    </div>
                   </div>
-                  <div className="mt-2 text-lg font-extrabold text-slate-900">
-                    ₹{Number(info.basePrice ?? 0).toLocaleString('en-IN')} + GST / 30 days
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-slate-600">
-                    {info.seats ?? 1} seat{(info.seats ?? 1) > 1 ? 's' : ''} · ₹
-                    {Number(info.basePrice ?? 0).toLocaleString('en-IN')} credits / 60 days
-                  </div>
-                  {teamsEnabled && org.role === 'owner' && info.seats < totalSeats && (
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      disabled={busy}
-                      onClick={() => void change('downgrade', { plan: key })}
-                      className="mt-2 text-xs font-semibold text-indigo-700 underline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedPlanKey(key);
+                      }}
+                      className={`w-full rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        isSelected
+                          ? 'bg-indigo-600 text-white'
+                          : isCurrent
+                            ? 'border border-indigo-200 bg-white text-indigo-700'
+                            : 'border border-slate-300 bg-slate-50 text-slate-800 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700'
+                      }`}
                     >
-                      Select for next renewal
+                      {isCurrent ? 'Current Plan' : isSelected ? 'Selected Pack' : 'Select Pack'}
                     </button>
-                  )}
+                    {teamsEnabled && org.role === 'owner' && info.seats < totalSeats && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void change('downgrade', { plan: key });
+                        }}
+                        className="text-xs font-semibold text-indigo-700 underline"
+                      >
+                        Select for next renewal
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })
@@ -603,6 +646,44 @@ export const OrganizationPanel: React.FC = () => {
             <div className="text-sm text-slate-500">Plan details unavailable.</div>
           )}
         </div>
+
+        {selectedPlanKey && selectedPlanKey.toLowerCase() !== planKey && (() => {
+          const matched = plans.find(([k]) => k.toLowerCase() === selectedPlanKey.toLowerCase());
+          if (!matched) return null;
+          const [key, info] = matched;
+          const base = Number(info.basePrice ?? 0);
+          const gst = Math.round(base * 0.18);
+          const total = base + gst;
+          return (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
+              <div>
+                <div className="text-sm font-bold capitalize text-slate-900">
+                  Selected Pack: {info.name || key} ({info.seats ?? 1} seat{(info.seats ?? 1) > 1 ? 's' : ''})
+                </div>
+                <div className="mt-0.5 text-xs text-slate-600">
+                  Base ₹{base.toLocaleString('en-IN')} + 18% GST ₹{gst.toLocaleString('en-IN')} ={' '}
+                  <strong className="text-slate-900">₹{total.toLocaleString('en-IN')}</strong> · Includes ₹
+                  {base.toLocaleString('en-IN')} RaaS wallet credits (60 days)
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setStatus('');
+                    setError(
+                      `Online checkout for the ${info.name || key} pack (₹${total.toLocaleString('en-IN')} incl. GST) is currently paused pending final commercial activation. Please contact support@workezzy.co.in to activate seats.`
+                    );
+                  }}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  Proceed with {info.name || key} Pack
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
