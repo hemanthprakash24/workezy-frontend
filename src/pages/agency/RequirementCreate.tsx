@@ -44,6 +44,10 @@ export interface SkillRow {
   confidence?: 'high' | 'medium' | 'low';
   needsReview?: boolean;
   recruiterModified?: boolean;
+  extractedPriority?: 'explicit_mandatory' | 'recommended_mandatory' | 'required' | 'preferred' | 'supporting' | 'needs_confirmation';
+  recommendedPriority?: 'explicit_mandatory' | 'recommended_mandatory' | 'required' | 'preferred' | 'supporting' | 'needs_confirmation';
+  classificationReason?: string;
+  recruiterConfirmedPriority?: 'mandatory' | 'required' | 'preferred' | 'supporting';
 }
 
 export interface AISuggestion {
@@ -478,6 +482,10 @@ export const RequirementCreate: React.FC = () => {
           skillCategory: sk.skillCategory || 'functional',
           confidence: sk.confidence || 'medium',
           needsReview: Boolean(sk.needsReview),
+          extractedPriority: sk.extractedPriority,
+          recommendedPriority: sk.recommendedPriority,
+          classificationReason: sk.classificationReason,
+          recruiterConfirmedPriority: isMandatory ? 'mandatory' : undefined,
           recruiterModified: false,
           newSynonymInput: '',
           newAlternativeInput: '',
@@ -1141,6 +1149,10 @@ export const RequirementCreate: React.FC = () => {
             confidence: s.confidence || 'medium',
             needsReview: Boolean(s.needsReview),
             recruiterModified: Boolean(s.recruiterModified),
+            extractedPriority: s.extractedPriority,
+            recommendedPriority: s.recommendedPriority,
+            classificationReason: s.classificationReason,
+            recruiterConfirmedPriority: s.recruiterConfirmedPriority,
             allowTechnicalEvidenceToSatisfyMandatory: Boolean(s.allowTechnicalEvidenceToSatisfyMandatory),
             rawSnippet: s.rawSnippet,
           })),
@@ -1518,13 +1530,15 @@ export const RequirementCreate: React.FC = () => {
                   3. AI Analysis
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  {reviewId ? 'Review suggested skills alongside your manual rules.' : 'Run AI designation and skill intelligence on your uploaded JD (free during testing).'}
+                  {reviewId
+                    ? 'Review AI-extracted priorities, recommendations, and evidence alongside your manual rules.'
+                    : 'Available after activation with a Talent Search package. Manual skill and designation configuration below is free.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAnalyzeJD}
-                disabled={analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
+                disabled={!reviewId || analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
@@ -2536,12 +2550,36 @@ export const RequirementCreate: React.FC = () => {
                     >
                       {sk.skillName}
                     </span>
-                    {sk.needsReview && (
+                    {sk.recommendedPriority === 'recommended_mandatory' && !isMandatory && (
+                      <span
+                        className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700"
+                        title={sk.classificationReason || 'AI-recommended core mandatory competency'}
+                      >
+                        Rec. Mandatory
+                      </span>
+                    )}
+                    {sk.recommendedPriority === 'required' && !isMandatory && (
+                      <span
+                        className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-700"
+                        title={sk.classificationReason || 'Required skill from JD'}
+                      >
+                        Required
+                      </span>
+                    )}
+                    {sk.recommendedPriority === 'supporting' && !isMandatory && (
+                      <span
+                        className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-semibold text-slate-700"
+                        title={sk.classificationReason || 'Supporting competency'}
+                      >
+                        Supporting
+                      </span>
+                    )}
+                    {sk.needsReview && !sk.recommendedPriority && (
                       <span
                         className="rounded bg-rose-100 px-1 py-0.5 text-[9px] font-bold text-rose-700"
                         title="Flagged for recruiter review"
                       >
-                        Review
+                        Confirm
                       </span>
                     )}
 
@@ -2631,6 +2669,110 @@ export const RequirementCreate: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* AI-Recommended Mandatory Competencies Review Banner */}
+            {skills.some((s) => s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory')) && (
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-indigo-950">
+                      AI-Recommended Mandatory Competencies (Recruiter Confirmation Required)
+                    </p>
+                    <p className="text-[11px] text-indigo-700">
+                      These core competencies match the primary role and hands-on requirements. Confirm to enforce them as mandatory filters, or keep as preferred.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSkills((prev) =>
+                        prev.map((s) =>
+                          s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory')
+                            ? {
+                                ...s,
+                                matchRule: 'mandatory_current_or_previous',
+                                weight: Math.max(s.weight || 8, 9),
+                                recruiterConfirmedPriority: 'mandatory',
+                                recruiterModified: true,
+                                needsReview: false,
+                              }
+                            : s
+                        )
+                      )
+                    }
+                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700 transition"
+                  >
+                    Accept All Recommended Mandatory
+                  </button>
+                </div>
+                <div className="space-y-1.5">
+                  {skills.map((s, idx) => {
+                    if (s.recommendedPriority !== 'recommended_mandatory' || s.matchRule.startsWith('mandatory')) {
+                      return null;
+                    }
+                    return (
+                      <div
+                        key={`rec-${idx}`}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-100 bg-white px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <span className="font-bold text-slate-900">{s.skillName}</span>
+                          {s.classificationReason && (
+                            <p className="text-[11px] text-slate-600">{s.classificationReason}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSkills((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx
+                                    ? {
+                                        ...item,
+                                        matchRule: 'mandatory_current_or_previous',
+                                        weight: Math.max(item.weight || 8, 9),
+                                        recruiterConfirmedPriority: 'mandatory',
+                                        recruiterModified: true,
+                                        needsReview: false,
+                                      }
+                                    : item
+                                )
+                              )
+                            }
+                            className="rounded-md bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-200"
+                          >
+                            Accept Mandatory
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSkills((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx
+                                    ? {
+                                        ...item,
+                                        recommendedPriority: 'preferred',
+                                        matchRule: 'preferred_current_or_previous',
+                                        recruiterConfirmedPriority: 'preferred',
+                                        recruiterModified: true,
+                                        needsReview: false,
+                                      }
+                                    : item
+                                )
+                              )
+                            }
+                            className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            Keep Preferred
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* 3. AI SUGGESTIONS STRIP (Explicit Acceptance Required) */}
             {aiSuggestions.length > 0 && (
@@ -3027,8 +3169,16 @@ export const RequirementCreate: React.FC = () => {
                         <li key={`crit-${idx}`}>
                           {w === 'CRITICAL_EXPERIENCE_UNSPECIFIED' && 'Experience range was unspecified in JD. Recruiter confirmation required.'}
                           {w === 'CRITICAL_NO_MANDATORY_REQUIREMENT' && 'No mandatory skills identified in JD. Please review mandatory/optional skills.'}
+                          {w === 'CONFIRM_CORE_COMPETENCY_PRIORITIES' && 'Core skill priorities require recruiter confirmation before strict mandatory matching.'}
                           {w === 'CRITICAL_AMBIGUOUS_TITLE' && 'Job title is broad or ambiguous. Please review alternate designations.'}
-                          {!['CRITICAL_EXPERIENCE_UNSPECIFIED', 'CRITICAL_NO_MANDATORY_REQUIREMENT', 'CRITICAL_AMBIGUOUS_TITLE'].includes(w) && w}
+                          {w === 'CRITICAL_NO_SKILLS_EXTRACTED' && 'No skills or competencies were extracted from the JD.'}
+                          {![
+                            'CRITICAL_EXPERIENCE_UNSPECIFIED',
+                            'CRITICAL_NO_MANDATORY_REQUIREMENT',
+                            'CONFIRM_CORE_COMPETENCY_PRIORITIES',
+                            'CRITICAL_AMBIGUOUS_TITLE',
+                            'CRITICAL_NO_SKILLS_EXTRACTED',
+                          ].includes(w) && w}
                         </li>
                       ))}
                   </ul>
