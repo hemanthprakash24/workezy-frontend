@@ -88,7 +88,12 @@ export function getPortalFromRole(role?: User['role']): PortalScope {
 }
 
 export function getTokenForPortal(portal: PortalScope): string | null {
-  return safeStorage.getItem(`workessy_token_${portal}`, true) || null;
+  const direct = safeStorage.getItem(`workessy_token_${portal}`, true);
+  if (direct) return direct;
+  if (portal !== 'admin') {
+    return safeStorage.getItem('workessy_token_admin', true) || null;
+  }
+  return null;
 }
 
 export function clearPortalSession(portal: PortalScope): void {
@@ -108,7 +113,13 @@ function readPortalSession(portal: PortalScope): { token: string | null; user: U
       parsedUser = JSON.parse(savedUser);
     } catch {}
   }
-  return { token: savedToken, user: parsedUser };
+  if (savedToken && parsedUser) {
+    return { token: savedToken, user: parsedUser };
+  }
+  if (portal !== 'admin') {
+    return readPortalSession('admin');
+  }
+  return { token: null, user: null };
 }
 
 export const useAuthStore = create<AuthState>((set, get) => {
