@@ -485,6 +485,8 @@ export const RequirementCreate: React.FC = () => {
           acceptableAlternatives: alternatives,
           compositeSkills: Array.isArray(sk.compositeSkills) ? sk.compositeSkills : [],
           parentTechnology: sk.parentTechnology,
+          parentSkill: sk.parentSkill,
+          section: sk.section,
           rawSnippet: sk.rawSnippet,
           skillCategory: sk.skillCategory || 'functional',
           confidence: sk.confidence || 'medium',
@@ -1152,6 +1154,8 @@ export const RequirementCreate: React.FC = () => {
             acceptableAlternatives: s.acceptableAlternatives || [],
             compositeSkills: s.compositeSkills || [],
             parentTechnology: s.parentTechnology,
+            parentSkill: s.parentSkill,
+            section: s.section,
             skillCategory: s.skillCategory || 'general',
             confidence: s.confidence || 'medium',
             needsReview: Boolean(s.needsReview),
@@ -2371,11 +2375,11 @@ export const RequirementCreate: React.FC = () => {
                     ★
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
-                    5. Project-Evidence Skills &amp; Competencies
+                    5. Competency Hierarchy &amp; Priority Review
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Click the star (<Star className="inline h-3 w-3 fill-amber-400 text-amber-500" />) on any keyword to mark it Mandatory. Click any chip to configure synonyms or alternatives.
+                  Configure competency priorities, project-evidence rules, experience minimums, and expandable child skills in one view.
                 </p>
               </div>
 
@@ -2506,365 +2510,344 @@ export const RequirementCreate: React.FC = () => {
               </div>
             )}
 
-            {/* 1. SINGLE UNIFIED KEYWORD CONTAINER (Naukri-inspired Chip Box) */}
-            <div
-              ref={containerRef}
-              onClick={() => inlineInputRef.current?.focus()}
-              className="min-h-[140px] max-h-[260px] overflow-y-auto rounded-xl border border-slate-300 bg-white p-3 shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 flex flex-wrap gap-2 items-start cursor-text transition"
-            >
-              {visibleSkills.map((sk) => {
-                const realIdx = skills.findIndex((s) => s === sk);
-                const isMandatory = sk.matchRule.startsWith('mandatory');
+            {/* Consolidated Competency Management Component (Add Input + Mutually Exclusive Counts + Hierarchical Table) */}
+            <div className="space-y-3">
+              {/* Compact Add / Bulk-Paste Competency Bar */}
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
+                <Plus className="h-4 w-4 text-slate-400 shrink-0" />
+                <input
+                  ref={inlineInputRef}
+                  type="text"
+                  value={inlineInput}
+                  onChange={(e) => setInlineInput(e.target.value)}
+                  onKeyDown={handleInlineKeyDown}
+                  onPaste={handleInlinePaste}
+                  placeholder="Add custom competency or paste comma-separated skills and press Enter..."
+                  className="flex-1 min-w-[220px] border-none outline-none text-xs text-slate-800 placeholder-slate-400 bg-transparent py-0.5"
+                />
+                <div className="flex items-center gap-2 text-[11px] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const allMandatory = skills.every((s) => s.matchRule.startsWith('mandatory'));
+                      const targetRule = allMandatory ? 'preferred_current_or_previous' : 'mandatory_current_or_previous';
+                      const targetWeight = allMandatory ? 6 : 9;
+                      setSkills(skills.map((s) => ({ ...s, matchRule: targetRule, weight: targetWeight })));
+                    }}
+                    disabled={skills.length === 0}
+                    className="font-semibold text-indigo-600 hover:text-indigo-800 disabled:opacity-40 cursor-pointer"
+                  >
+                    {skills.every((s) => s.matchRule.startsWith('mandatory')) ? 'Make All Optional' : 'Mark All Mandatory'}
+                  </button>
+                  <span className="text-slate-300">|</span>
+                  <button
+                    type="button"
+                    onClick={() => setSkills([])}
+                    disabled={skills.length === 0}
+                    className="font-semibold text-rose-600 hover:text-rose-800 disabled:opacity-40 cursor-pointer"
+                  >
+                    Clear All
+                  </button>
+                </div>
+              </div>
+
+              {skills.length > 0 && (() => {
+                const getEffectiveTier = (s: SkillRow): 'mandatory' | 'required' | 'preferred' | 'supporting' => {
+                  if (s.recruiterConfirmedPriority) return s.recruiterConfirmedPriority;
+                  if (s.matchRule.startsWith('mandatory')) return 'mandatory';
+                  if (s.recommendedPriority === 'recommended_mandatory' || s.recommendedPriority === 'required' || s.recommendedPriority === 'needs_confirmation') return 'required';
+                  if (s.recommendedPriority === 'supporting') return 'supporting';
+                  return 'preferred';
+                };
+
+                const skillNamesLower = new Set(skills.map((s) => s.skillName.toLowerCase()));
+                const isChildSkill = (s: SkillRow) =>
+                  Boolean(s.parentSkill && skillNamesLower.has(s.parentSkill.toLowerCase()) && s.parentSkill.toLowerCase() !== s.skillName.toLowerCase() && !s.matchRule.startsWith('mandatory'));
+
+                const competencyGroups = visibleSkills.filter((s) => !isChildSkill(s));
+                const totalGroupsCount = skills.filter((s) => !isChildSkill(s)).length;
+                const totalChildrenCount = skills.filter((s) => isChildSkill(s)).length;
+                const pendingAiRecsCount = skills.filter((s) => s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory') && !s.recruiterModified).length;
+
+                // Mutually exclusive distribution summing strictly to skills.length
+                const exclMandatory = skills.filter((s) => getEffectiveTier(s) === 'mandatory').length;
+                const exclRequired = skills.filter((s) => getEffectiveTier(s) === 'required').length;
+                const exclPreferred = skills.filter((s) => getEffectiveTier(s) === 'preferred').length;
+                const exclSupporting = skills.filter((s) => getEffectiveTier(s) === 'supporting').length;
+
+                const updateTierAt = (targetIdx: number, nextTier: 'mandatory' | 'required' | 'preferred' | 'supporting') => {
+                  setSkills((prev) =>
+                    prev.map((item, i) =>
+                      i === targetIdx
+                        ? {
+                            ...item,
+                            matchRule:
+                              nextTier === 'mandatory'
+                                ? item.matchRule === 'mandatory_current_project'
+                                  ? 'mandatory_current_project'
+                                  : 'mandatory_current_or_previous'
+                                : nextTier === 'supporting' && item.matchRule === 'additional_general'
+                                  ? 'additional_general'
+                                  : 'preferred_current_or_previous',
+                            weight: nextTier === 'mandatory' ? 9 : nextTier === 'required' ? 7 : nextTier === 'preferred' ? 5 : 3,
+                            recruiterConfirmedPriority: nextTier,
+                            recruiterModified: true,
+                            needsReview: false,
+                          }
+                        : item
+                    )
+                  );
+                };
 
                 return (
-                  <div
-                    key={realIdx}
-                    className={`group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs transition border select-none cursor-pointer ${
-                      isMandatory
-                        ? 'bg-amber-50/90 border-amber-300 text-amber-950 font-semibold shadow-2xs hover:bg-amber-100/80'
-                        : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-100/70'
-                    }`}
-                  >
-                    {/* Mandatory Star Toggle */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleMandatory(realIdx);
-                      }}
-                      className="p-0.5 rounded hover:scale-125 transition shrink-0"
-                      title={
-                        isMandatory
-                          ? 'Mandatory: Candidate must demonstrate this skill (Click to make Optional)'
-                          : 'Optional: Bonus skill, absence will not reject candidate (Click to mark Mandatory)'
-                      }
-                    >
-                      <Star
-                        className={`h-3.5 w-3.5 ${
-                          isMandatory
-                            ? 'fill-amber-400 text-amber-500'
-                            : 'text-slate-300 hover:text-amber-400'
-                        }`}
-                      />
-                    </button>
-
-                    {/* Skill Label (Click opens popover) */}
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveConfigIndex(realIdx);
-                      }}
-                      className="truncate max-w-[200px]"
-                      title={`${sk.skillName}${sk.rawSnippet ? ` — Evidence: "${sk.rawSnippet}"` : ''}${sk.synonyms.length > 0 ? ` (Synonyms: ${sk.synonyms.join(', ')})` : ''} — Click to configure`}
-                    >
-                      {sk.skillName}
-                    </span>
-                    {sk.recommendedPriority === 'recommended_mandatory' && !isMandatory && (
-                      <span
-                        className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700"
-                        title={sk.classificationReason || 'AI-recommended core mandatory competency'}
-                      >
-                        Rec. Mandatory
-                      </span>
-                    )}
-                    {sk.recommendedPriority === 'required' && !isMandatory && (
-                      <span
-                        className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-700"
-                        title={sk.classificationReason || 'Required skill from JD'}
-                      >
-                        Required
-                      </span>
-                    )}
-                    {sk.recommendedPriority === 'supporting' && !isMandatory && (
-                      <span
-                        className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-semibold text-slate-700"
-                        title={sk.classificationReason || 'Supporting competency'}
-                      >
-                        Supporting
-                      </span>
-                    )}
-                    {sk.needsReview && !sk.recommendedPriority && (
-                      <span
-                        className="rounded bg-rose-100 px-1 py-0.5 text-[9px] font-bold text-rose-700"
-                        title="Flagged for recruiter review"
-                      >
-                        Confirm
-                      </span>
-                    )}
-
-                    {/* OR indicator pill */}
-                    {sk.groupType === 'or_alternative' && (sk.acceptableAlternatives?.length ?? 0) > 0 && (
-                      <span className="text-[9px] font-bold px-1 rounded bg-purple-100 text-purple-700">
-                        OR: {sk.acceptableAlternatives?.length}
-                      </span>
-                    )}
-
-                    {/* Config Sliders Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveConfigIndex(realIdx);
-                      }}
-                      className="p-0.5 text-slate-400 hover:text-indigo-600 rounded transition"
-                      title="Configure synonyms, OR alternatives, and evidence rules"
-                    >
-                      <Sliders className="h-3 w-3" />
-                    </button>
-
-                    {/* Delete X */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeSkillRow(realIdx);
-                      }}
-                      className="p-0.5 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 transition"
-                      title="Remove keyword"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                );
-              })}
-
-              {/* Inline Typing Input right inside the chip box */}
-              <input
-                ref={inlineInputRef}
-                type="text"
-                value={inlineInput}
-                onChange={(e) => setInlineInput(e.target.value)}
-                onKeyDown={handleInlineKeyDown}
-                onPaste={handleInlinePaste}
-                placeholder={
-                  skills.length === 0
-                    ? 'Type keywords or paste comma-separated skills and press Enter...'
-                    : 'Type or paste more keywords...'
-                }
-                className="flex-1 min-w-[220px] border-none outline-none text-xs text-slate-800 placeholder-slate-400 bg-transparent py-1 px-1.5"
-              />
-            </div>
-
-            {/* Instruction caption */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-500 gap-1 px-1">
-              <span>
-                Tip: Press <strong>Enter</strong> or comma <strong>,</strong> after each keyword. Paste 20–100 keywords at once to bulk-add.
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const allMandatory = skills.every((s) => s.matchRule.startsWith('mandatory'));
-                    const targetRule = allMandatory
-                      ? 'preferred_current_or_previous'
-                      : 'mandatory_current_or_previous';
-                    const targetWeight = allMandatory ? 6 : 9;
-                    setSkills(skills.map((s) => ({ ...s, matchRule: targetRule, weight: targetWeight })));
-                  }}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-                >
-                  {skills.every((s) => s.matchRule.startsWith('mandatory'))
-                    ? 'Make All Optional'
-                    : 'Mark All Mandatory (★)'}
-                </button>
-                <span>•</span>
-                <button
-                  type="button"
-                  onClick={() => setSkills([])}
-                  disabled={skills.length === 0}
-                  className="text-xs font-semibold text-rose-600 hover:text-rose-800 disabled:opacity-40"
-                >
-                  Clear All
-                </button>
-              </div>
-            </div>
-
-            {/* Compact AI Skill Priority Review Table */}
-            {skills.length > 0 && skills.some((s) => s.recommendedPriority || s.extractedPriority || s.recruiterConfirmedPriority) && (() => {
-              const getEffectiveTier = (s: SkillRow): 'mandatory' | 'required' | 'preferred' | 'supporting' => {
-                if (s.recruiterConfirmedPriority) return s.recruiterConfirmedPriority;
-                if (s.matchRule.startsWith('mandatory')) return 'mandatory';
-                if (s.recommendedPriority === 'recommended_mandatory' || s.recommendedPriority === 'required' || s.recommendedPriority === 'needs_confirmation') return 'required';
-                if (s.recommendedPriority === 'supporting') return 'supporting';
-                return 'preferred';
-              };
-
-              const confirmedMandatoryCount = skills.filter((s) => s.matchRule.startsWith('mandatory')).length;
-              const recommendedMandatoryCount = skills.filter((s) => s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory')).length;
-              const requiredCount = skills.filter((s) => getEffectiveTier(s) === 'required').length;
-              const preferredCount = skills.filter((s) => getEffectiveTier(s) === 'preferred').length;
-              const supportingCount = skills.filter((s) => getEffectiveTier(s) === 'supporting').length;
-              const needsConfirmCount = skills.filter((s) => !s.recruiterModified && (s.needsConfirmation || s.recommendedPriority === 'recommended_mandatory' || s.recommendedPriority === 'needs_confirmation')).length;
-
-              return (
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900">AI Skill Priority Review</h4>
-                      <p className="text-[11px] text-slate-500">
-                        Review and confirm AI-recommended skill priorities before matching candidates.
-                      </p>
-                    </div>
-                    {recommendedMandatoryCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSkills((prev) =>
-                            prev.map((s) =>
-                              s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory')
-                                ? {
-                                    ...s,
-                                    matchRule: 'mandatory_current_or_previous',
-                                    weight: Math.max(s.weight || 8, 9),
-                                    recruiterConfirmedPriority: 'mandatory',
-                                    recruiterModified: true,
-                                    needsReview: false,
-                                  }
-                                : s
+                  <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900">Competency Groups &amp; Priority Distribution</h4>
+                        <p className="text-[11px] text-slate-500">
+                          Total {skills.length} extracted competencies ({totalGroupsCount} groups · {totalChildrenCount} child skills). Expand a group to view child skills and evidence.
+                        </p>
+                      </div>
+                      {pendingAiRecsCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSkills((prev) =>
+                              prev.map((s) =>
+                                s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory')
+                                  ? {
+                                      ...s,
+                                      matchRule: 'mandatory_current_or_previous',
+                                      weight: Math.max(s.weight || 8, 9),
+                                      recruiterConfirmedPriority: 'mandatory',
+                                      recruiterModified: true,
+                                      needsReview: false,
+                                    }
+                                  : s
+                              )
                             )
-                          )
-                        }
-                        className="rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition cursor-pointer"
-                      >
-                        Accept {recommendedMandatoryCount} Recommended Mandatory
-                      </button>
-                    )}
-                  </div>
+                          }
+                          className="rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition cursor-pointer"
+                        >
+                          Confirm {pendingAiRecsCount} Recommended Mandatory
+                        </button>
+                      )}
+                    </div>
 
-                  {/* Compact Summary Counts */}
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-                    <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-2 py-2">
-                      <p className="text-base font-extrabold text-amber-700">{confirmedMandatoryCount}</p>
-                      <p className="text-[10px] font-semibold text-amber-900">Confirmed Mandatory</p>
+                    {/* Workflow Counters + Mutually Exclusive Priority Distribution */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5">
+                        <p className="text-sm font-extrabold text-slate-900">{totalGroupsCount}</p>
+                        <p className="text-[10px] font-semibold text-slate-600">Competency Groups</p>
+                      </div>
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5">
+                        <p className="text-sm font-extrabold text-slate-700">{totalChildrenCount}</p>
+                        <p className="text-[10px] font-semibold text-slate-600">Extracted Child Skills</p>
+                      </div>
+                      <div className="rounded-lg border border-orange-200 bg-orange-50/70 px-2 py-1.5">
+                        <p className="text-sm font-extrabold text-orange-700">{pendingAiRecsCount}</p>
+                        <p className="text-[10px] font-semibold text-orange-900">Pending AI Recs</p>
+                      </div>
+                      <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-2 py-1.5">
+                        <p className="text-sm font-extrabold text-amber-700">{exclMandatory}</p>
+                        <p className="text-[10px] font-semibold text-amber-900">Confirmed Mandatory</p>
+                      </div>
                     </div>
-                    <div className="rounded-lg border border-orange-200 bg-orange-50/60 px-2 py-2">
-                      <p className="text-base font-extrabold text-orange-700">{recommendedMandatoryCount}</p>
-                      <p className="text-[10px] font-semibold text-orange-900">Rec. Mandatory</p>
-                    </div>
-                    <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 px-2 py-2">
-                      <p className="text-base font-extrabold text-indigo-700">{requiredCount}</p>
-                      <p className="text-[10px] font-semibold text-indigo-900">Required</p>
-                    </div>
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 py-2">
-                      <p className="text-base font-extrabold text-emerald-700">{preferredCount}</p>
-                      <p className="text-[10px] font-semibold text-emerald-900">Preferred</p>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2">
-                      <p className="text-base font-extrabold text-slate-700">{supportingCount}</p>
-                      <p className="text-[10px] font-semibold text-slate-700">Supporting</p>
-                    </div>
-                    <div className="rounded-lg border border-purple-200 bg-purple-50/70 px-2 py-2">
-                      <p className="text-base font-extrabold text-purple-700">{needsConfirmCount}</p>
-                      <p className="text-[10px] font-semibold text-purple-900">Needs Confirm</p>
-                    </div>
-                  </div>
 
-                  {/* Colour Legend */}
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 border-b border-slate-100 pb-2.5">
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-600" /><strong>Mandatory</strong> — Strict eligibility</span>
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-indigo-600" /><strong>Required</strong> — Ranking priority</span>
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-600" /><strong>Preferred</strong> — Advantage</span>
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-slate-400" /><strong>Supporting</strong> — Evidence</span>
-                  </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-3 font-semibold">
+                        <span className="inline-flex items-center gap-1.5 text-amber-800"><span className="h-2.5 w-2.5 rounded-full bg-amber-600" />Mandatory: {exclMandatory}</span>
+                        <span className="inline-flex items-center gap-1.5 text-indigo-800"><span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />Required: {exclRequired}</span>
+                        <span className="inline-flex items-center gap-1.5 text-emerald-800"><span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />Preferred: {exclPreferred}</span>
+                        <span className="inline-flex items-center gap-1.5 text-slate-700"><span className="h-2.5 w-2.5 rounded-full bg-slate-400" />Supporting: {exclSupporting}</span>
+                      </div>
+                      <span className="text-[10px] font-semibold text-slate-500">
+                        Exclusive total: {exclMandatory + exclRequired + exclPreferred + exclSupporting} / {skills.length}
+                      </span>
+                    </div>
 
-                  {/* Compact Skill Priority Table */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                          <th className="py-2 pr-3">Skill / Competency</th>
-                          <th className="py-2 pr-3 w-44">Priority</th>
-                          <th className="py-2 text-right w-24">Evidence</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {skills.map((s, idx) => {
-                          const effectiveTier = getEffectiveTier(s);
-                          const isExpanded = expandedPriorityIdx === idx;
-                          const isRecMand = s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory');
-                          return (
-                            <React.Fragment key={`prio-${idx}`}>
-                              <tr className="hover:bg-slate-50/70">
-                                <td className="py-2 pr-3">
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="font-semibold text-slate-900">{s.skillName}</span>
-                                    {isRecMand && (
-                                      <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-800">
-                                        AI Rec. Mandatory
-                                      </span>
-                                    )}
-                                    {s.parentSkill && (
-                                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">
-                                        Under {s.parentSkill}
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                                <td className="py-2 pr-3">
-                                  <select
-                                    aria-label={`Priority for ${s.skillName}`}
-                                    value={effectiveTier}
-                                    onChange={(e) => {
-                                      const nextTier = e.target.value as 'mandatory' | 'required' | 'preferred' | 'supporting';
-                                      setSkills((prev) =>
-                                        prev.map((item, i) =>
-                                          i === idx
-                                            ? {
-                                                ...item,
-                                                matchRule:
-                                                  nextTier === 'mandatory'
-                                                    ? item.matchRule === 'mandatory_current_project'
-                                                      ? 'mandatory_current_project'
-                                                      : 'mandatory_current_or_previous'
-                                                    : nextTier === 'supporting' && item.matchRule === 'additional_general'
-                                                      ? 'additional_general'
-                                                      : 'preferred_current_or_previous',
-                                                weight: nextTier === 'mandatory' ? 9 : nextTier === 'required' ? 7 : nextTier === 'preferred' ? 5 : 3,
-                                                recruiterConfirmedPriority: nextTier,
-                                                recruiterModified: true,
-                                                needsReview: false,
-                                              }
-                                            : item
-                                        )
-                                      );
-                                    }}
-                                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
-                                  >
-                                    <option value="mandatory">Mandatory</option>
-                                    <option value="required">Required</option>
-                                    <option value="preferred">Preferred</option>
-                                    <option value="supporting">Supporting</option>
-                                  </select>
-                                </td>
-                                <td className="py-2 text-right">
-                                  <button
-                                    type="button"
-                                    onClick={() => setExpandedPriorityIdx(isExpanded ? null : idx)}
-                                    className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
-                                  >
-                                    {isExpanded ? 'Hide' : 'Details'}
-                                  </button>
-                                </td>
-                              </tr>
-                              {isExpanded && (
-                                <tr className="bg-slate-50/80">
-                                  <td colSpan={3} className="px-3 py-2.5 text-[11px] text-slate-600 space-y-1">
-                                    {s.section && <p><strong>Source Section:</strong> {s.section}</p>}
-                                    {s.classificationReason && <p><strong>Reason:</strong> {s.classificationReason}</p>}
-                                    {s.rawSnippet && <p><strong>JD Evidence:</strong> &ldquo;{s.rawSnippet}&rdquo;</p>}
-                                    {!s.classificationReason && !s.rawSnippet && <p>Manually added or configured competency.</p>}
+                    {/* Consolidated Competency Hierarchy Table */}
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                            <th className="py-2 pr-3">Competency</th>
+                            <th className="py-2 pr-3 w-40">Priority</th>
+                            <th className="py-2 pr-3 w-44">Project Requirement</th>
+                            <th className="py-2 pr-3 w-24">Exp (Yrs)</th>
+                            <th className="py-2 text-right w-28">Details</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {competencyGroups.map((s) => {
+                            const realIdx = skills.findIndex((item) => item === s);
+                            const effectiveTier = getEffectiveTier(s);
+                            const isExpanded = expandedPriorityIdx === realIdx;
+                            const isRecMand = s.recommendedPriority === 'recommended_mandatory' && !s.matchRule.startsWith('mandatory');
+                            const childRows = visibleSkills
+                              .map((c) => ({ row: c, idx: skills.findIndex((item) => item === c) }))
+                              .filter(({ row }) => isChildSkill(row) && row.parentSkill?.toLowerCase() === s.skillName.toLowerCase());
+
+                            return (
+                              <React.Fragment key={`grp-${realIdx}`}>
+                                <tr className="hover:bg-slate-50/70">
+                                  <td className="py-2.5 pr-3">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="font-semibold text-slate-900">{s.skillName}</span>
+                                      {isRecMand && (
+                                        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-800">
+                                          Rec. Mandatory
+                                        </span>
+                                      )}
+                                      {childRows.length > 0 && (
+                                        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                                          +{childRows.length} child
+                                        </span>
+                                      )}
+                                      {(s.synonyms?.length || 0) > 0 && (
+                                        <span className="text-[10px] text-slate-400">({s.synonyms.length} syn)</span>
+                                      )}
+                                    </div>
+                                  </td>
+                                  <td className="py-2.5 pr-3">
+                                    <select
+                                      aria-label={`Priority for ${s.skillName}`}
+                                      value={effectiveTier}
+                                      onChange={(e) => updateTierAt(realIdx, e.target.value as any)}
+                                      className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
+                                    >
+                                      <option value="mandatory">Mandatory</option>
+                                      <option value="required">Required</option>
+                                      <option value="preferred">Preferred</option>
+                                      <option value="supporting">Supporting</option>
+                                    </select>
+                                  </td>
+                                  <td className="py-2.5 pr-3">
+                                    <select
+                                      aria-label={`Project requirement for ${s.skillName}`}
+                                      value={s.matchRule}
+                                      onChange={(e) => updateSkill(realIdx, 'matchRule', e.target.value)}
+                                      className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700 focus:border-indigo-500 focus:outline-none"
+                                    >
+                                      {effectiveTier === 'mandatory' ? (
+                                        <>
+                                          <option value="mandatory_current_or_previous">Current or Previous</option>
+                                          <option value="mandatory_current_project">Current Project Only</option>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <option value="preferred_current_or_previous">Current or Previous</option>
+                                          <option value="additional_general">General / Listed</option>
+                                        </>
+                                      )}
+                                    </select>
+                                  </td>
+                                  <td className="py-2.5 pr-3">
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={30}
+                                      step={0.5}
+                                      aria-label={`Minimum years experience for ${s.skillName}`}
+                                      value={s.minYearsExperience || ''}
+                                      placeholder="Any"
+                                      onChange={(e) => updateSkill(realIdx, 'minYearsExperience', Number(e.target.value) || 0)}
+                                      className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
+                                    />
+                                  </td>
+                                  <td className="py-2.5 text-right whitespace-nowrap space-x-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setExpandedPriorityIdx(isExpanded ? null : realIdx)}
+                                      className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                                    >
+                                      {isExpanded ? 'Hide' : 'Expand'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setActiveConfigIndex(realIdx)}
+                                      className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                                      title="Configure alternate keywords, OR alternatives, and removal"
+                                    >
+                                      Edit
+                                    </button>
                                   </td>
                                 </tr>
-                              )}
-                            </React.Fragment>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                                {isExpanded && (
+                                  <tr className="bg-slate-50/80">
+                                    <td colSpan={5} className="px-4 py-3 text-[11px] text-slate-600 space-y-2.5">
+                                      <div className="space-y-1">
+                                        {s.section && <p><strong>Source Section:</strong> {s.section}</p>}
+                                        {s.classificationReason && <p><strong>Rationale:</strong> {s.classificationReason}</p>}
+                                        {s.rawSnippet && <p><strong>JD Evidence:</strong> &ldquo;{s.rawSnippet}&rdquo;</p>}
+                                      </div>
+
+                                      {childRows.length > 0 && (
+                                        <div className="rounded-lg border border-slate-200 bg-white p-2.5 space-y-1.5">
+                                          <p className="text-[11px] font-bold text-slate-800">Child Skills &amp; Sub-Competencies ({childRows.length})</p>
+                                          <div className="divide-y divide-slate-100">
+                                            {childRows.map(({ row: ch, idx: chIdx }) => (
+                                              <div key={`ch-${chIdx}`} className="py-1.5 flex flex-wrap items-center justify-between gap-2">
+                                                <div className="min-w-0 flex-1">
+                                                  <span className="font-semibold text-slate-800">{ch.skillName}</span>
+                                                  {ch.section && <span className="ml-2 text-[10px] text-slate-500">({ch.section})</span>}
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                  <select
+                                                    aria-label={`Priority for child ${ch.skillName}`}
+                                                    value={getEffectiveTier(ch)}
+                                                    onChange={(e) => updateTierAt(chIdx, e.target.value as any)}
+                                                    className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700"
+                                                  >
+                                                    <option value="mandatory">Mandatory</option>
+                                                    <option value="required">Required</option>
+                                                    <option value="preferred">Preferred</option>
+                                                    <option value="supporting">Supporting</option>
+                                                  </select>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => setActiveConfigIndex(chIdx)}
+                                                    className="text-[10px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                                                  >
+                                                    Edit
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => setActiveConfigIndex(realIdx)}
+                                          className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                                        >
+                                          Configure Alternate Keywords &amp; OR Groups
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => removeSkillRow(realIdx)}
+                                          disabled={skills.length <= 1}
+                                          className="text-[11px] font-semibold text-rose-600 hover:underline disabled:opacity-40 cursor-pointer"
+                                        >
+                                          Remove Competency
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
+            </div>
 
             {/* 3. AI SUGGESTIONS STRIP (Explicit Acceptance Required) */}
             {aiSuggestions.length > 0 && (
@@ -3221,7 +3204,7 @@ export const RequirementCreate: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                    7. Recruiter Review • Domain:
+                    6. Recruiter Review • Domain:
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700 border border-indigo-200">
                     {domainDisplayName} • {jobFamily}
