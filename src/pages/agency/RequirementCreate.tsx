@@ -2555,9 +2555,13 @@ export const RequirementCreate: React.FC = () => {
                 const getEffectiveTier = (s: SkillRow): 'mandatory' | 'required' | 'preferred' | 'supporting' => {
                   if (s.recruiterConfirmedPriority) return s.recruiterConfirmedPriority;
                   if (s.matchRule.startsWith('mandatory')) return 'mandatory';
-                  if (s.recommendedPriority === 'recommended_mandatory' || s.recommendedPriority === 'required' || s.recommendedPriority === 'needs_confirmation') return 'required';
-                  if (s.recommendedPriority === 'supporting') return 'supporting';
-                  return 'preferred';
+                  const p = s.recommendedPriority || s.extractedPriority;
+                  if (p === 'recommended_mandatory' || p === 'required' || p === 'needs_confirmation') return 'required';
+                  if (p === 'supporting') return 'supporting';
+                  if (p === 'preferred') return 'preferred';
+                  // Safe fallback for legacy/manual skills lacking priority metadata
+                  if (s.matchRule === 'additional_general') return 'supporting';
+                  return (s.weight || 0) >= 7 ? 'required' : 'preferred';
                 };
 
                 const skillNamesLower = new Set(skills.map((s) => s.skillName.toLowerCase()));
