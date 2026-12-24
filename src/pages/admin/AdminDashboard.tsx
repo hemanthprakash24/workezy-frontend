@@ -914,6 +914,8 @@ export const AdminDashboard: React.FC = () => {
                     { key: 'pauseJdProcessing', label: 'Pause Agency JD AI Processing' },
                     { key: 'pauseJobAssistProcessing', label: 'Pause Job Assist Cycle' },
                     { key: 'pauseNewPayments', label: 'Pause New Payments' },
+                    { key: 'recruitmentPaymentsEnabled', label: 'Enable Recruitment & Talent Search Payments' },
+                    { key: 'paidScreeningEnabled', label: 'Enable Paid Screening Packages' },
                     { key: 'maintenanceMode', label: 'Maintenance Mode' },
                   ].map((item) => (
                     <label key={item.key} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 bg-slate-50 cursor-pointer">
