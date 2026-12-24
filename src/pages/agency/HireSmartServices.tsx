@@ -96,8 +96,11 @@ export const HireSmartServices: React.FC = () => {
       });
       return;
     }
-    if (!selectedReqId) {
-      setBanner({ type: 'error', text: 'Please create or select a requirement before purchasing a package.' });
+    setModalError(null);
+    if (!selectedReqId && !(mode === 'screening' && source === 'private_cv')) {
+      const msg = 'Please create or select a requirement before purchasing a package.';
+      setModalError(msg);
+      setBanner({ type: 'error', text: msg });
       return;
     }
 
@@ -404,6 +407,12 @@ export const HireSmartServices: React.FC = () => {
             {((modalMode === 'reveal' && !recruitmentEnabled) || (modalMode === 'screening' && !paidScreeningEnabled)) && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                 Online purchases for this service are currently disabled by Super Admin pending live acceptance.
+              </div>
+            )}
+
+            {modalError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+                {modalError}
               </div>
             )}
 
