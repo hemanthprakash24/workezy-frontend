@@ -343,7 +343,7 @@ export const AdminDashboard: React.FC = () => {
               <div className="h-8 w-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <h1 className="text-2xl font-black text-slate-900">Workessy Super Admin Portal</h1>
+              <h1 className="text-2xl font-black text-slate-900">Workezzy Super Admin Portal</h1>
             </div>
             <p className="text-xs text-slate-500 mt-1">
               Central business configuration, pricing rules, AI provider orchestration & platform audit trails.
@@ -371,6 +371,9 @@ export const AdminDashboard: React.FC = () => {
         >
           Executive Metrics
         </button>
+        <a href="/admin/growth" className="pb-3 text-sm font-bold whitespace-nowrap text-purple-700 hover:underline">
+          Growth Command Centre
+        </a>
         <button
           onClick={() => setActiveTab('candidates')}
           className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${
