@@ -38,6 +38,7 @@ export const HireSmartServices: React.FC = () => {
     });
   };
   const [banner, setBanner] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   const loadData = async () => {
     try {
