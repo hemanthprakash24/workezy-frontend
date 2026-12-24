@@ -19,7 +19,7 @@ export const CandidateLogin: React.FC = () => {
       : '/candidate';
   const { setAuth, user, isAuthenticated } = useAuthStore();
 
-  const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  const [activeTab, setActiveTab] = useState<'login' | 'register'>(searchParams.get('mode') === 'register' ? 'register' : 'login');
   const [authMethod, setAuthMethod] = useState<'password' | 'otp'>('password');
 
   // Form states
@@ -158,17 +158,17 @@ export const CandidateLogin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-slate-50 px-4 py-5 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm">
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
             <User className="h-6 w-6" />
           </div>
           <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-            Candidate Portal
+            {activeTab === 'login' ? 'Candidate Login' : 'Create a candidate account'}
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Showcase your skills with verified project evidence and access Job Assist.
+            Manage your profile, saved jobs and applications.
           </p>
         </div>
 
@@ -183,7 +183,7 @@ export const CandidateLogin: React.FC = () => {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            Candidate Sign In
+            Sign In
           </button>
           <button
             type="button"
@@ -194,7 +194,7 @@ export const CandidateLogin: React.FC = () => {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            Free Registration
+            Create Account
           </button>
         </div>
 
@@ -219,7 +219,7 @@ export const CandidateLogin: React.FC = () => {
         )}
 
         {activeTab === 'login' ? (
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4 [&_input]:min-h-11 [&_input]:text-base [&_button]:min-h-10 [&_button]:text-sm [&_label]:text-sm">
             <div className="flex gap-2 p-1 bg-slate-100 rounded-lg text-xs">
               <button
                 type="button"
@@ -238,12 +238,14 @@ export const CandidateLogin: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+              <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
                   type="email"
                   required
+                  id="login-email"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="candidate@example.com"
@@ -255,7 +257,7 @@ export const CandidateLogin: React.FC = () => {
             {authMethod === 'password' ? (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700">Password</label>
+                  <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">Password</label>
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}
@@ -265,6 +267,8 @@ export const CandidateLogin: React.FC = () => {
                   </button>
                 </div>
                 <PasswordInput
+                  id="login-password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={setPassword}
                   placeholder="Enter your password"
@@ -273,7 +277,7 @@ export const CandidateLogin: React.FC = () => {
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700">One-Time Password (OTP)</label>
+                  <label htmlFor="login-otp" className="block text-xs font-semibold text-slate-700">6-digit OTP</label>
                   <button
                     type="button"
                     onClick={handleSendOtp}
@@ -286,8 +290,12 @@ export const CandidateLogin: React.FC = () => {
                 <input
                   type="text"
                   required
+                  id="login-otp"
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
                   value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
+                  onChange={(e) => { if (/^\d{0,6}$/.test(e.target.value)) setOtpCode(e.target.value); }}
                   placeholder="Enter 6-digit OTP"
                   maxLength={6}
                   className="w-full rounded-lg border border-slate-200 py-2 px-3 text-xs focus:border-emerald-500 focus:outline-none tracking-widest text-center font-mono font-bold"
@@ -302,6 +310,9 @@ export const CandidateLogin: React.FC = () => {
             >
               {loading ? 'Authenticating...' : 'Sign In to Candidate Portal'}
             </button>
+            <p className="text-center text-sm text-slate-600">
+              Hiring talent? <Link className="font-semibold text-indigo-700 hover:underline" to="/hiresmart/login">Agency Login</Link>
+            </p>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="space-y-3">
@@ -348,6 +359,7 @@ export const CandidateLogin: React.FC = () => {
               <PasswordInput
                 value={password}
                 onChange={setPassword}
+                autoComplete="new-password"
                 placeholder="Minimum 6 characters"
                 minLength={6}
               />

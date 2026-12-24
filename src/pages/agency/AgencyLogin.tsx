@@ -194,8 +194,8 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
       </div>
 
       {/* Right Authentication Panel */}
-      <div className="lg:col-span-6 flex items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 shadow-sm">
+      <div className="lg:col-span-6 flex items-center justify-center px-4 py-5 sm:px-8">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm">
           <div className="flex items-center justify-between">
             <Link to="/" className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Workezzy
@@ -206,15 +206,12 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
           </div>
 
           <div>
-            <div className="lg:hidden mb-3">
-              <HireSmartBrand size="sm" showTagline />
-            </div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
-              {activeTab === 'login' ? 'Welcome to HireSmart' : 'Build your next great team.'}
+              {activeTab === 'login' ? 'Agency Login' : 'Create an agency account'}
             </h2>
             <p className="mt-1 text-xs text-[#64748B]">
               {activeTab === 'login'
-                ? 'Your next great hire starts here.'
+                ? 'Sign in to HireSmart to manage jobs and candidates.'
                 : 'Join HireSmart and experience intelligent recruitment.'}
             </p>
           </div>
@@ -230,7 +227,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
                   : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
-              Login to HireSmart
+              Sign In
             </button>
             <button
               type="button"
@@ -241,7 +238,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
                   : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
-              Join HireSmart
+              Create Account
             </button>
           </div>
 
@@ -266,7 +263,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
         )}
 
         {activeTab === 'login' ? (
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4 [&_input]:min-h-11 [&_input]:text-base [&_button]:min-h-10 [&_button]:text-sm [&_label]:text-sm">
             <a className="text-sm text-indigo-700 underline" href="/agency/join">Join with an invitation code</a>
             <div className="flex gap-2 p-1 bg-slate-100 rounded-lg text-xs">
               <button
@@ -286,12 +283,14 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Official Email</label>
+              <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 mb-1">Official Email</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
                   type="email"
                   required
+                  id="login-email"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="recruiter@agency.com"
@@ -303,7 +302,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
             {authMethod === 'password' ? (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700">Password</label>
+                  <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">Password</label>
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}
@@ -313,6 +312,8 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
                   </button>
                 </div>
                 <PasswordInput
+                  id="login-password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={setPassword}
                   placeholder="Enter your password"
@@ -321,7 +322,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700">One-Time Password (OTP)</label>
+                  <label htmlFor="login-otp" className="block text-xs font-semibold text-slate-700">6-digit OTP</label>
                   <button
                     type="button"
                     onClick={handleSendOtp}
@@ -334,8 +335,12 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
                 <input
                   type="text"
                   required
+                  id="login-otp"
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
                   value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
+                  onChange={(e) => { if (/^\d{0,6}$/.test(e.target.value)) setOtpCode(e.target.value); }}
                   placeholder="Enter 6-digit OTP"
                   maxLength={6}
                   className="w-full rounded-lg border border-slate-200 py-2 px-3 text-xs focus:border-indigo-500 focus:outline-none tracking-widest text-center font-mono font-bold"
@@ -351,6 +356,9 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
               {loading ? 'Authenticating...' : 'Login to HireSmart'}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
+            <p className="text-center text-sm text-slate-600">
+              Looking for work? <Link className="font-semibold text-emerald-700 hover:underline" to="/candidate/login">Candidate Login</Link>
+            </p>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="space-y-3">
@@ -448,6 +456,7 @@ export const AgencyLogin: React.FC<{ initialTab?: 'login' | 'register' }> = ({ i
               <PasswordInput
                 value={regPassword}
                 onChange={setRegPassword}
+                autoComplete="new-password"
                 placeholder="Minimum 6 characters"
                 minLength={6}
               />

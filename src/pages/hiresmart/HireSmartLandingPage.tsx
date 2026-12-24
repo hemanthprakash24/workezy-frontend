@@ -139,10 +139,10 @@ export const HireSmartLandingPage: React.FC = () => {
       />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <HireSmartBrand size="lg" showTagline showPoweredBy />
+              <HireSmartBrand size="lg" showPoweredBy />
               <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl leading-[1.12]">
                 Intelligence behind every hire.
               </h1>
@@ -151,24 +151,24 @@ export const HireSmartLandingPage: React.FC = () => {
                 smarter recruitment workspace.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/hiresmart/login"
+                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+                >
+                  Agency Login <ArrowRight className="h-4 w-4" />
+                </Link>
                 <Link
                   to="/hiresmart/register"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                  className="inline-flex justify-center items-center rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
                 >
-                  Get Started <ArrowRight className="h-4 w-4" />
+                  Create Account
                 </Link>
                 <Link
                   to="/demo"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50"
-                >
-                  <Play className="h-4 w-4 text-[#4F46E5]" /> Explore Live Demo
-                </Link>
-                <Link
-                  to="/hiresmart/login"
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#4F46E5] hover:underline"
                 >
-                  Login to HireSmart
+                  <Play className="h-4 w-4" /> Live Demo
                 </Link>
               </div>
             </div>
