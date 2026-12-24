@@ -345,9 +345,15 @@ export const HireSmartServices: React.FC = () => {
 
       {/* Package Purchase Modal */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div
+          className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
+          onClick={() => setModalMode(null)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto my-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 -mx-6 -mt-6 px-6 pt-6 pb-3 bg-white flex items-center justify-between border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-extrabold text-slate-900">
                   {modalMode === 'reveal' ? 'Talent Search CV Reveal Packages' : 'Common Smart Screening Packages'}
