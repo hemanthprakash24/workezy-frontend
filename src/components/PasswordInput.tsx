@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 
 interface PasswordInputProps {
+  id?: string;
+  name?: string;
+  autoComplete?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -11,6 +14,9 @@ interface PasswordInputProps {
 }
 
 export const PasswordInput: React.FC<PasswordInputProps> = ({
+  id,
+  name,
+  autoComplete,
   value,
   onChange,
   placeholder = 'Enter your password',
@@ -24,6 +30,9 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
     <div className="relative">
       <Lock className={`absolute left-3.5 top-3 h-4 w-4 ${dark ? 'text-slate-500' : 'text-slate-400'}`} />
       <input
+        id={id}
+        name={name}
+        autoComplete={autoComplete}
         type={visible ? 'text' : 'password'}
         required={required}
         minLength={minLength}
