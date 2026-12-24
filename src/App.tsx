@@ -42,6 +42,10 @@ const HiringIntelligenceHub = lazy(() => import('./pages/agency/HiringIntelligen
 const ApplicationScreeningPage = lazy(() => import('./pages/agency/ApplicationScreeningPage').then((m) => ({ default: m.ApplicationScreeningPage })));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
 const AcademyPlayerPage = lazy(() => import('./pages/academy/AcademyPlayerPage').then((m) => ({ default: m.AcademyPlayerPage })));
+const BeatWorkezzyPage = lazy(() => import('./pages/campaigns/BeatWorkezzyPage').then((m) => ({ default: m.BeatWorkezzyPage })));
+const ResumeReadinessPage = lazy(() => import('./pages/campaigns/ResumeReadinessPage').then((m) => ({ default: m.ResumeReadinessPage })));
+const PartnerPortalPage = lazy(() => import('./pages/partners/PartnerPortalPage').then((m) => ({ default: m.PartnerPortalPage })));
+const GrowthCommandCentrePage = lazy(() => import('./pages/admin/GrowthCommandCentrePage').then((m) => ({ default: m.GrowthCommandCentrePage })));
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-slate-50">
@@ -90,6 +94,17 @@ export const App: React.FC = () => {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/beat-workezzy" element={<BeatWorkezzyPage />} />
+            <Route path="/resume-readiness" element={<ResumeReadinessPage />} />
+            <Route path="/partners" element={<PartnerPortalPage />} />
+            <Route
+              path="/admin/growth"
+              element={
+                <ProtectedRoute allowedRoles={['super_admin']}>
+                  <GrowthCommandCentrePage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
