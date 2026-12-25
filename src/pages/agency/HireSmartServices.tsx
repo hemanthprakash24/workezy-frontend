@@ -98,8 +98,8 @@ export const HireSmartServices: React.FC = () => {
       return;
     }
     setModalError(null);
-    if (!selectedReqId && !(mode === 'screening' && source === 'private_cv')) {
-      const msg = 'Please create or select a requirement before purchasing a package.';
+    if (mode === 'reveal' && !selectedReqId) {
+      const msg = 'Please create or select a requirement before purchasing a Talent Search package.';
       setModalError(msg);
       setBanner({ type: 'error', text: msg });
       return;
@@ -392,7 +392,13 @@ export const HireSmartServices: React.FC = () => {
                   onChange={(e) => setSelectedReqId(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
                 >
-                  {requirements.length === 0 && <option value="">No requirements yet — create one first</option>}
+                  {requirements.length === 0 && (
+                    <option value="">
+                      {modalMode === 'screening'
+                        ? 'Agency-wide pool (assign to any requirement later)'
+                        : 'No requirements yet — create one first'}
+                    </option>
+                  )}
                   {requirements.map((r) => (
                     <option key={r._id} value={r._id}>
                       {r.title} ({r.status})
@@ -400,7 +406,9 @@ export const HireSmartServices: React.FC = () => {
                   ))}
                 </select>
                 <p className="text-[11px] text-slate-500">
-                  This package is scoped to one requirement. Processing may return zero qualifying profiles.
+                  {modalMode === 'screening'
+                    ? 'Common Smart Screening credits are agency-wide — buy as many packages as you need now and use them anytime across Private CV Screening or Application Screening.'
+                    : 'This package is scoped to one requirement. Processing may return zero qualifying profiles.'}
                 </p>
               </div>
             )}
