@@ -8,6 +8,8 @@ export const adminApi = {
   getAgencies: () => api.get('/admin/agencies'),
   updateAgencyVerification: (id: string, verificationStatus: 'verified' | 'pending' | 'rejected') =>
     api.put(`/admin/agencies/${id}/verification`, { verificationStatus }),
+  updateAgencyEmail: (id: string, email: string) =>
+    api.patch(`/admin/agencies/${id}/email`, { email }),
   getPricingSettings: () => api.get('/admin/pricing-settings'),
   updatePricingSettings: (data: any) => api.put('/admin/pricing-settings', data),
   getAIStatus: () => api.get('/admin/ai-status'),

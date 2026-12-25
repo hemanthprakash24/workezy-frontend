@@ -1751,6 +1751,25 @@ export const AdminDashboard: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <span className="font-semibold text-slate-700">{a.availableSlots} Available Slots</span>
                   <Badge variant="success">{a.verificationStatus.toUpperCase()}</Badge>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const nextEmail = window.prompt(`Update official login email for ${a.name}:`, a.officialEmail);
+                      if (!nextEmail || nextEmail.trim().toLowerCase() === a.officialEmail) return;
+                      try {
+                        const r = await adminApi.updateAgencyEmail(a._id, nextEmail.trim().toLowerCase());
+                        setAgencies((prev) =>
+                          prev.map((ag) => (ag._id === a._id ? { ...ag, officialEmail: nextEmail.trim().toLowerCase() } : ag))
+                        );
+                        window.alert(r.data?.message || 'Agency email updated.');
+                      } catch (err: any) {
+                        window.alert(err?.response?.data?.message || 'Failed to update agency email.');
+                      }
+                    }}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50"
+                  >
+                    Edit Email
+                  </button>
                 </div>
               </div>
             ))}
