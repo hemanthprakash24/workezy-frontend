@@ -39,6 +39,11 @@ export const RequirementDetail: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   const [detail, setDetail] = useState<any>(null);
+  const [preview,setPreview] = useState<any>(null);
+  const [notice,setNotice] = useState('');
+  const [prepaid,setPrepaid] = useState<any[]>([]);
+  const [benefits,setBenefits] = useState(0);
+  const started = React.useRef('');
   const [matches, setMatches] = useState<any[]>([]);
   const [unlocking,setUnlocking] = useState(false);
   const [prices,setPrices]=useState<Record<string,number>>({});
@@ -46,9 +51,14 @@ export const RequirementDetail: React.FC = () => {
   const [checkoutEnabled,setCheckoutEnabled] = useState(false);
   useEffect(() => {
     agencyApi.getCreditsSummary().then(({data}) => {
+      setPrepaid((data.revealPackages || []).filter((p:any)=>p.pendingAssignment && p.status==='active'));
       setPrices(Object.fromEntries((data.pricing?.revealPackages||[]).map((p:any)=>[p.packageType,p.basePrice])));
       setCheckoutEnabled(data.pricing?.launchControls?.recruitmentPaymentsEnabled === true);
     }).catch(() => setCheckoutEnabled(false));
+    agencyApi.membershipBenefits().then(({data})=>{
+      if (data.membershipConfig?.enabled && data.membershipConfig.config.eligiblePackageTypes.includes('profile_pkg_10'))
+        setBenefits(data.entitlements?.totalsByCategory?.membership_benefit?.monthly_eligible_intelligence_service || 0);
+    }).catch(()=>setBenefits(0));
   }, []);
   const review = () => navigate('/agency/requirements/new?review=' + id);
   const [selectedTier, setSelectedTier] = useState<string>('');
@@ -178,6 +188,7 @@ export const RequirementDetail: React.FC = () => {
   };
 
   const handleSelectTier = (tier: string) => {
+    if (!detail?.activePackage) { setIsPackageModalOpen(true); return; }
     setSelectedTier((prev) => (prev === tier ? '' : tier));
     setMatchPage(1);
     setSelectedCandidates([]);
@@ -229,18 +240,40 @@ export const RequirementDetail: React.FC = () => {
     loadCategoryMatches(selectedTier, matchPage);
   }, [id, selectedTier, matchPage]);
 
-  const handleRunMatching = async () => {
+  useEffect(()=>{
+    if (id && searchParams.get('preview') === '1' && started.current !== id) {
+      started.current = id;
+      void handleRunMatching(true);
+    }
+  },[id,searchParams]);
+
+  const applyCredit = async (packageId?:string) => {
+    if (!id || pkgCheckoutBusy || !window.confirm('Use this ' + (packageId ? 'prepaid package' : 'monthly benefit') + ' for ' + detail.requirement.title + '? This cannot be undone.')) return;
+    setPkgCheckoutBusy(true);
+    try {
+      if (packageId) await agencyApi.assignPackage('reveal',packageId,id);
+      else await agencyApi.redeemRevealBenefit(id,detail.requirement.intelligenceVersion ?? 1);
+      await handleRunMatching(false);
+    } catch (err:any) { setNotice(err.response?.data?.message || 'Could not confirm activation. Refresh to check your balance.'); }
+    finally { setPkgCheckoutBusy(false); }
+  };
+
+  const handleRunMatching = async (countsOnly:boolean) => {
     if (!id) return;
+    setNotice('');
     try {
       setMatchingRunning(true);
-      const res = await agencyApi.runMatch(id);
-      if (res.data.success) {
-        alert('Project-to-Requirement Intelligence pass completed!');
-        loadData();
+      if (countsOnly) {
+        const {data} = await agencyApi.previewMatches(id);
+        setPreview({...data,id});
+      } else {
+        await agencyApi.runMatch(id);
+        setActiveSection('matches');
       }
     } catch (err: any) {
-      alert(`Matching error: ${err.message}`);
+      setNotice(err.response?.data?.message || 'Matching unavailable. Your requirement is saved. Retry matching later.');
     } finally {
+      if (!countsOnly) await loadData();
       setMatchingRunning(false);
     }
   };
@@ -254,7 +287,7 @@ export const RequirementDetail: React.FC = () => {
       if (res.data.success) {
         setPkgFeedback({ type: 'success', message: res.data.message || 'Profile package activated via wallet.' });
         setIsPackageModalOpen(false);
-        review();
+        await handleRunMatching(false);
       }
     } catch (err: any) {
       setPkgFeedback({
@@ -284,7 +317,7 @@ export const RequirementDetail: React.FC = () => {
         setPkgCheckoutBusy(false);
         setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package activated via Razorpay!' });
         setIsPackageModalOpen(false);
-        review();
+        await handleRunMatching(false);
       },
       onCancel: () => {
         setPkgCheckoutBusy(false);
@@ -306,7 +339,7 @@ export const RequirementDetail: React.FC = () => {
         setPkgCheckoutBusy(false);
         setPkgFeedback({ type: 'success', message: verifyRes?.message || 'Profile package verified and activated!' });
         setIsPackageModalOpen(false);
-        review();
+        await handleRunMatching(false);
       },
       (msg, retryPayload) => {
         setPkgCheckoutBusy(false);
@@ -372,7 +405,11 @@ export const RequirementDetail: React.FC = () => {
     );
   }
 
-  const { requirement, skills, activePackage, distribution } = detail || {};
+  const { requirement, skills, activePackage } = detail || {};
+  const summary = activePackage ? detail : preview?.id === id ? preview : null;
+  const distribution = summary?.distribution;
+  const hidden = summary?.suppressedCategories || [];
+  const displayCount = (key:string) => !summary ? '—' : hidden.includes(key) ? '1–4' : distribution?.[key] ?? 0;
   const remainingAllowance = activePackage
     ? activePackage.profileAllowance - activePackage.profilesRevealedCount
     : 0;
@@ -440,12 +477,12 @@ export const RequirementDetail: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={handleRunMatching}
-              disabled={!activePackage || matchingRunning}
+              onClick={()=>handleRunMatching(!activePackage)}
+              disabled={requirement?.status !== 'active' || matchingRunning}
               className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 shadow-sm"
             >
               <RefreshCw className={`h-4 w-4 ${matchingRunning ? 'animate-spin' : ''}`} />
-              Run matching
+              {activePackage ? 'Run matching' : 'Preview matches free'}
             </button>
 
             {activePackage ? (
@@ -474,11 +511,23 @@ export const RequirementDetail: React.FC = () => {
           </div>
         </div>
 
+        {notice && <p role="alert" className="mt-3 text-sm text-red-700">{notice}</p>}
+        {!activePackage && requirement?.status === 'active' && (
+          <div className="mt-4 rounded-xl bg-indigo-50 p-4 text-sm text-indigo-950">
+            <p className="font-bold">{summary ? 'Match preview' : 'Preview match counts before paying'}</p>
+            <p>Small groups show a range for privacy. Activate Talent Search, then choose which profiles to reveal.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {prepaid.map(p=><button key={p._id} disabled={pkgCheckoutBusy} className="rounded-lg bg-indigo-600 px-3 py-2 text-white" onClick={()=>applyCredit(p._id)}>Use prepaid package ({p.profileAllowance} reveals)</button>)}
+              {benefits>0 && <button disabled={pkgCheckoutBusy} className="rounded-lg bg-indigo-600 px-3 py-2 text-white" onClick={()=>applyCredit()}>Use membership benefit (10 reveals)</button>}
+              <button className="rounded-lg border border-indigo-200 bg-white px-3 py-2" onClick={()=>navigate('/agency/services')}>Buy a package for later</button>
+            </div>
+          </div>
+        )}
         {/* 5-Tile Clickable KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5 pt-4 border-t border-slate-100">
           <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5">
             <p className="text-[11px] font-semibold text-[#64748B]">Evaluated</p>
-            <p className="text-lg font-extrabold text-[#0F172A]">{totalEvaluated} Profiles</p>
+            <p className="text-lg font-extrabold text-[#0F172A]">{!summary || hidden.length ? 'See tiers' : totalEvaluated + ' Profiles'}</p>
           </div>
           <button
             type="button"
@@ -486,7 +535,7 @@ export const RequirementDetail: React.FC = () => {
             className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-left hover:bg-emerald-50 transition"
           >
             <p className="text-[11px] font-semibold text-emerald-700">Exceptional (80%+)</p>
-            <p className="text-lg font-extrabold text-emerald-900">{distribution?.tier80Plus || 0}</p>
+            <p className="text-lg font-extrabold text-emerald-900">{displayCount('tier80Plus')}</p>
           </button>
           <button
             type="button"
@@ -494,7 +543,7 @@ export const RequirementDetail: React.FC = () => {
             className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-left hover:bg-indigo-50 transition"
           >
             <p className="text-[11px] font-semibold text-[#4F46E5]">Strong (70–79%)</p>
-            <p className="text-lg font-extrabold text-indigo-950">{distribution?.tier70To79 || 0}</p>
+            <p className="text-lg font-extrabold text-indigo-950">{displayCount('tier70To79')}</p>
           </button>
           <button
             type="button"
@@ -502,7 +551,7 @@ export const RequirementDetail: React.FC = () => {
             className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-left hover:bg-amber-50 transition"
           >
             <p className="text-[11px] font-semibold text-amber-800">Potential (50–69%)</p>
-            <p className="text-lg font-extrabold text-amber-950">{distribution?.tier50To69 || 0}</p>
+            <p className="text-lg font-extrabold text-amber-950">{displayCount('tier50To69')}</p>
           </button>
           <button
             type="button"
@@ -661,7 +710,7 @@ export const RequirementDetail: React.FC = () => {
               }`}
             >
               <Sparkles className="h-4 w-4" />
-              AI Match Results ({qualifyingCount})
+              AI Match Results {summary && !hidden.length ? '(' + qualifyingCount + ')' : ''}
             </button>
             <button
               onClick={() => setActiveSection('applications')}
@@ -1049,7 +1098,7 @@ export const RequirementDetail: React.FC = () => {
                 <span className="h-2 w-2 rounded-full bg-[#10B981]" />
                 Exceptional Match
               </span>
-              <p className="text-2xl font-black text-[#0F172A] mt-2">{distribution?.tier80Plus || 0}</p>
+              <p className="text-2xl font-black text-[#0F172A] mt-2">{displayCount('tier80Plus')}</p>
               <p className="text-xs text-[#64748B] mt-1">80% and above • Mandatory passed</p>
             </button>
 
@@ -1065,7 +1114,7 @@ export const RequirementDetail: React.FC = () => {
                 <span className="h-2 w-2 rounded-full bg-[#4F46E5]" />
                 Strong Match
               </span>
-              <p className="text-2xl font-black text-[#0F172A] mt-2">{distribution?.tier70To79 || 0}</p>
+              <p className="text-2xl font-black text-[#0F172A] mt-2">{displayCount('tier70To79')}</p>
               <p className="text-xs text-[#64748B] mt-1">70–79% • High skill alignment</p>
             </button>
 
@@ -1081,7 +1130,7 @@ export const RequirementDetail: React.FC = () => {
                 <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
                 Potential Match
               </span>
-              <p className="text-2xl font-black text-[#0F172A] mt-2">{distribution?.tier50To69 || 0}</p>
+              <p className="text-2xl font-black text-[#0F172A] mt-2">{displayCount('tier50To69')}</p>
               <p className="text-xs text-[#64748B] mt-1">50–69% • Transferable fit</p>
             </button>
 
@@ -1094,7 +1143,7 @@ export const RequirementDetail: React.FC = () => {
               }`}
             >
               <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Below 50%</span>
-              <p className="text-2xl font-black text-slate-700 mt-2">{distribution?.tierBelow50 || 0}</p>
+              <p className="text-2xl font-black text-slate-700 mt-2">{displayCount('tierBelow50')}</p>
               <p className="text-xs text-[#64748B] mt-1">Low relevance or mandatory unmet</p>
             </button>
           </div>

@@ -39,6 +39,11 @@ export const agencyApi = {
   getRequirements: () => api.get('/requirements'),
   getRequirementDetail: (id: string) => api.get(`/requirements/${id}`),
   runMatch: (id: string) => api.post(`/requirements/${id}/match`),
+  previewMatches: (id: string) => api.post(`/requirements/${id}/match`, {countsOnly:true}),
+  membershipBenefits: () => api.get('/growth/membership/benefits'),
+  redeemRevealBenefit: (requirementId:string, version:number) => api.post('/growth/membership/redeem-benefit', {
+    requirementId, packageType:'profile_pkg_10', idempotencyKey:`reveal:${requirementId}:${version}`
+  }),
   getMatches: (
     id: string,
     tier?: string,

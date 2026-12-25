@@ -12,7 +12,9 @@ vi.mock('../api/client',()=>({default:{get:vi.fn(),post:vi.fn()}}));
 describe('HireSmart processing boundaries',()=>{
   it('renders manual activation without slot purchase or paid execution',()=>{
     const html=renderToStaticMarkup(<MemoryRouter><RequirementCreate/></MemoryRouter>);
-    expect(html).toContain('Activate Requirement');
+    expect(html).toContain('Create Requirement');
+    expect(html).toContain('Optional and free within your daily limit');
+    expect(html).not.toContain('Available after activation');
     expect(html).not.toContain('Buy Slots');
     expect(html).not.toContain('Available Slots');
     expect(api.post).not.toHaveBeenCalled();

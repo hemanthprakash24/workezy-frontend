@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agencyApi';
-import { useAuthStore } from '../../store/authStore';
 import { LocationCombobox } from '../../components/LocationCombobox';
 import { GlobalLoadingModal } from '../../components/GlobalLoadingModal';
 import {
@@ -173,8 +172,6 @@ export const RequirementCreate: React.FC = () => {
   const [skills, setSkills] = useState<SkillRow[]>([]);
   const [search] = useSearchParams();
   const reviewId = search.get('review') || '';
-  const { user } = useAuthStore();
-  const isAuthorizedAdminTester = user?.role === 'super_admin';
   const [ready,setReady] = useState(!reviewId);
   const [loadError,setLoadError] = useState('');
   const started = useRef(false);
@@ -391,7 +388,7 @@ export const RequirementCreate: React.FC = () => {
 
     if (analysis.alternateDesignations && Array.isArray(analysis.alternateDesignations)) {
       setAlternateDesignations(analysis.alternateDesignations);
-    } else if (title.trim() || analysis.title) {
+    } else if (reviewId && (title.trim() || analysis.title)) {
       agencyApi.resolveSynonyms(reviewId, undefined, title.trim() || analysis.title).then((r) => {
         if (r.data.designationSynonyms) {
           setAlternateDesignations(r.data.designationSynonyms);
@@ -1177,7 +1174,7 @@ export const RequirementCreate: React.FC = () => {
           try { await agencyApi.runMatch(reviewId); }
           catch { alert('Skills saved. Matching was not completed. Check your entitlement before retrying.'); }
         }
-        navigate('/agency/requirements/' + (reviewId || res.data.requirement._id));
+        navigate('/agency/requirements/' + (reviewId || res.data.requirement._id + '?preview=1'));
       }
     } catch (err: any) {
       alert(`Error creating requirement: ${err.response?.data?.message || err.message}`);
@@ -1543,15 +1540,13 @@ export const RequirementCreate: React.FC = () => {
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {reviewId
                     ? 'Review AI-extracted priorities, recommendations, and evidence alongside your manual rules.'
-                    : isAuthorizedAdminTester
-                      ? 'Super Admin authorized review mode — click Analyse Job Description to inspect extraction output.'
-                      : 'Available after activation with a Talent Search package. Manual skill and designation configuration below is free.'}
+                    : 'Optional and free within your daily limit. You can also skip analysis and create the requirement below.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAnalyzeJD}
-                disabled={(!reviewId && !isAuthorizedAdminTester) || analyzing || fileUploading || !title.trim() || (!jdDocument && !description.trim())}
+                disabled={analyzing || fileUploading || !title.trim() || !description.trim()}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
@@ -3303,7 +3298,7 @@ export const RequirementCreate: React.FC = () => {
                 className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                {submitting ? 'Activating Requirement...' : reviewId ? 'Confirm skills and match' : 'Activate Requirement'}
+                {submitting ? 'Saving requirement...' : reviewId ? 'Confirm skills and match' : 'Create Requirement & Preview Matches'}
               </button>
             </div>
           </div>

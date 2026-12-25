@@ -22,6 +22,15 @@ export const HireSmartServices: React.FC = () => {
   const [source,setSource]=useState<'external_app'|'private_cv'>('external_app');
   const [selectedReqId, setSelectedReqId] = useState<string>('');
   const [modalMode, setModalMode] = useState<'reveal' | 'screening' | null>(null);
+  const [selection, setSelection] = useState<{ name: string; credits: number; basePrice: number; packageType: string } | null>(null);
+  const [quantity, setQuantity] = useState('1');
+  const count = Number(quantity);
+  const validCount = /^\d+$/.test(quantity) && count >= 1 && count <= 100;
+  const closePackages = () => {
+    setModalMode(null);
+    setSelection(null);
+    setQuantity('1');
+  };
   const [busy, setBusy] = useState(false);
   const [pending,setPending]=useState<VerifyPaymentParams>();
   const retry=async()=>{
@@ -58,6 +67,9 @@ export const HireSmartServices: React.FC = () => {
 
   const pricing = summary?.pricing;
   const gstRate = Number(pricing?.gstRatePercent ?? 18);
+  const subtotal = (selection?.basePrice ?? 0) * (validCount ? count : 0);
+  const tax = Math.round(subtotal * (gstRate / 100) * 100) / 100;
+  const inr = (amount: number) => amount.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
   const revealPkgs: any[] = pricing?.revealPackages || [
     { packageType: 'pkg_10', name: 'Starter', credits: 10, basePrice: 399 },
     { packageType: 'pkg_30', name: 'Growth', credits: 30, basePrice: 999 },
@@ -80,6 +92,7 @@ export const HireSmartServices: React.FC = () => {
   const screeningCredits = summary?.screeningSummary?.availableCredits ?? 0;
 
   const handleCheckout = async (mode: 'reveal' | 'screening', pkg: any) => {
+    if (!validCount || busy || pending) return;
     if (mode === 'reveal' && !recruitmentEnabled) {
       setBanner({
         type: 'info',
@@ -99,27 +112,27 @@ export const HireSmartServices: React.FC = () => {
     await startRazorpayCheckout({
       orderParams:
         mode === 'reveal'
-          ? { itemType: 'profile_package', packageType: pkg.packageType }
-          : { itemType: 'screening_package', packageType: pkg.packageType, scopeSource: source },
+          ? { itemType: 'profile_package', packageType: pkg.packageType, quantity: count }
+          : { itemType: 'screening_package', packageType: pkg.packageType, scopeSource: source, quantity: count },
       description:
         mode === 'reveal'
-          ? `Talent Search — ${pkg.name} (${pkg.credits} CV Reveals)`
-          : `Smart Screening — ${pkg.name} (${pkg.credits} Screening Credits)`,
+          ? `Talent Search — ${count} × ${pkg.name} (${pkg.credits * count} CV Reveals)`
+          : `Smart Screening — ${count} × ${pkg.name} (${pkg.credits * count} Screening Credits)`,
       themeColor: '#4F46E5',
       onSuccess: async () => {
         setBusy(false);
-        setModalMode(null);
-        setBanner({ type: 'success', text: 'Payment verified. Assign your package to a requirement when ready.' });
+        closePackages();
+        setBanner({ type: 'success', text: 'Payment verified. Assign each package to a requirement when ready.' });
         await loadData();
       },
       onCancel: () => {
         setBusy(false);
-        setModalMode(null);
+        closePackages();
         setBanner({ type: 'info', text: 'Checkout closed. If no payment methods appeared, contact support. If debited, check Credits & Billing before retrying.' });
       },
       onError: (msg,payload) => {
         setPending(payload);
-        setModalMode(null);
+        closePackages();
         setBusy(false);
         setBanner({ type: 'error', text: msg });
       },
@@ -367,7 +380,7 @@ export const HireSmartServices: React.FC = () => {
       {modalMode && (
         <div
           className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
-          onClick={() => setModalMode(null)}
+          onClick={() => !busy && closePackages()}
         >
           <div
             className="w-full max-w-3xl max-h-[90vh] overflow-y-auto my-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4"
@@ -382,7 +395,7 @@ export const HireSmartServices: React.FC = () => {
                   Buy now and assign to one active requirement later. {modalMode === 'screening' && 'Choose the source now. Result access expires 30 days after purchase.'}
                 </p>
               </div>
-              <button onClick={() => setModalMode(null)} className="text-slate-400 hover:text-slate-600">
+              <button aria-label="Close packages" disabled={busy} onClick={closePackages} className="text-slate-400 hover:text-slate-600">
                 <XCircle className="h-5 w-5" />
               </button>
             </div>
@@ -396,7 +409,35 @@ export const HireSmartServices: React.FC = () => {
             )}
 
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {selection ? (
+              <form className="mx-auto max-w-md space-y-4 text-sm text-slate-800" onSubmit={e => {
+                e.preventDefault();
+                void handleCheckout(modalMode, selection);
+              }}>
+                <button type="button" disabled={busy} onClick={() => setSelection(null)} className="font-semibold text-indigo-700">← Change package</button>
+                <div className="rounded-xl bg-indigo-50 p-4">
+                  <h4 className="font-bold text-lg">{selection.name} · {selection.credits} credits per package</h4>
+                  <p>{inr(selection.basePrice)} per package before GST</p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="package-count" className="font-semibold">Number of packages</label>
+                  <div className="flex items-center rounded-lg border border-slate-300">
+                    <button aria-label="Decrease packages" type="button" disabled={busy || count <= 1} onClick={() => setQuantity(String(Math.max(1, count - 1)))} className="h-11 w-11 text-xl disabled:opacity-40">−</button>
+                    <input id="package-count" required inputMode="numeric" value={quantity} disabled={busy} onChange={e => setQuantity(e.target.value)} className="w-16 h-11 border-x text-center font-bold" />
+                    <button aria-label="Increase packages" type="button" disabled={busy || count >= 100} onClick={() => setQuantity(String(count + 1))} className="h-11 w-11 text-xl disabled:opacity-40">+</button>
+                  </div>
+                </div>
+                {validCount ? <dl aria-live="polite" className="grid grid-cols-2 gap-y-2 [&_dd]:text-right">
+                  <dt>Total credits</dt><dd>{selection.credits * count}</dd>
+                  <dt>Subtotal</dt><dd>{inr(subtotal)}</dd>
+                  <dt>GST ({gstRate}%)</dt><dd>{inr(tax)}</dd>
+                  <dt className="font-bold">Total due</dt><dd className="font-bold">{inr(subtotal + tax)}</dd>
+                </dl> : <p role="alert" className="text-rose-700">Enter a whole number from 1 to 100.</p>}
+                <button type="submit" disabled={!validCount || busy || !!pending} className="w-full rounded-xl bg-indigo-600 py-3 font-bold text-white disabled:opacity-50">
+                  {busy ? 'Opening checkout…' : validCount ? `Pay ${inr(subtotal + tax)} via Razorpay` : 'Pay via Razorpay'}
+                </button>
+              </form>
+            ) : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {(modalMode === 'reveal' ? revealPkgs : screeningPkgs).map((pkg) => {
                 const gst = Math.round(pkg.basePrice * (gstRate / 100) * 100) / 100;
                 const total = Math.round((pkg.basePrice + gst) * 100) / 100;
@@ -418,15 +459,15 @@ export const HireSmartServices: React.FC = () => {
                     <button
                       type="button"
                       disabled={busy || !!pending || !enabled}
-                      onClick={() => handleCheckout(modalMode, pkg)}
+                      onClick={() => { setSelection(pkg); setQuantity('1'); }}
                       className="mt-4 w-full rounded-lg bg-[#4F46E5] py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                     >
-                      {enabled ? 'Purchase via Razorpay' : 'Currently Unavailable'}
+                      {enabled ? 'Select package' : 'Currently Unavailable'}
                     </button>
                   </div>
                 );
               })}
-            </div>
+            </div>}
           </div>
         </div>
       )}
