@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Link2,
@@ -20,7 +20,6 @@ export const HireSmartServices: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
   const [requirements, setRequirements] = useState<any[]>([]);
   const [source,setSource]=useState<'external_app'|'private_cv'>('external_app');
-  const navigate = useNavigate();
   const [selectedReqId, setSelectedReqId] = useState<string>('');
   const [modalMode, setModalMode] = useState<'reveal' | 'screening' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +29,6 @@ export const HireSmartServices: React.FC = () => {
     await retryRazorpayVerification(pending,async()=>{
       setPending(undefined);
       setBanner({type:'success',text:'Verified payment received.'});
-      if(pending.itemType==='profile_package')return navigate('/agency/requirements/new?review='+pending.requirementId);
       await loadData();
     },(text,payload)=>{
       setPending(payload);
@@ -38,19 +36,16 @@ export const HireSmartServices: React.FC = () => {
     });
   };
   const [banner, setBanner] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
-  const [modalError, setModalError] = useState<string | null>(null);
 
   const loadData = async () => {
     try {
-      const [sumRes, reqRes] = await Promise.all([
-        agencyApi.getCreditsSummary(),
-        agencyApi.getRequirements(),
-      ]);
+      const sumRes = await agencyApi.getCreditsSummary();
       if (sumRes.data?.success) setSummary(sumRes.data);
+      if (![...(sumRes.data?.revealPackages ?? []), ...(sumRes.data?.screeningSummary?.lots ?? [])].some(p => p.pendingAssignment)) return;
+      const reqRes = await agencyApi.getRequirements();
       if (reqRes.data?.success) {
         const reqs = reqRes.data.requirements || [];
         setRequirements(reqs);
-        if (!selectedReqId && reqs.length > 0) setSelectedReqId(reqs[0]._id);
       }
     } catch (err: any) {
       setBanner({ type: 'error', text: err.response?.data?.message || 'Unable to load HireSmart Services.' });
@@ -78,7 +73,9 @@ export const HireSmartServices: React.FC = () => {
   ];
 
   const recruitmentEnabled = Boolean(pricing?.launchControls?.recruitmentPaymentsEnabled);
-  const paidScreeningEnabled = Boolean(pricing?.launchControls?.paidScreeningEnabled);
+  const paidScreeningEnabled = recruitmentEnabled && Boolean(pricing?.launchControls?.paidScreeningEnabled);
+  const prepaid = [...(summary?.revealPackages ?? []), ...(summary?.screeningSummary?.lots ?? [])]
+    .filter(p => p.pendingAssignment && p.status === 'active');
   const revealCredits = summary?.availableRevealCredits ?? 0;
   const screeningCredits = summary?.screeningSummary?.availableCredits ?? 0;
 
@@ -97,29 +94,13 @@ export const HireSmartServices: React.FC = () => {
       });
       return;
     }
-    setModalError(null);
-    if (mode === 'reveal' && !selectedReqId) {
-      const msg = 'Please create or select a requirement before purchasing a Talent Search package.';
-      setModalError(msg);
-      setBanner({ type: 'error', text: msg });
-      return;
-    }
-
-    if (mode === 'reveal') {
-      try {
-        const {data} = await agencyApi.getRequirementDetail(selectedReqId);
-        if (data.activePackage) return navigate('/agency/requirements/'+selectedReqId);
-      } catch {
-        setBanner({type:'error',text:'Unable to verify existing rights. Please retry.'});
-        return;
-      }
-    }
+    setBanner(null);
     setBusy(true);
     await startRazorpayCheckout({
       orderParams:
         mode === 'reveal'
-          ? { itemType: 'profile_package', packageType: pkg.packageType, requirementId: selectedReqId }
-          : { itemType: 'screening_package', packageType: pkg.packageType,scopeSource:source,requirementId:selectedReqId },
+          ? { itemType: 'profile_package', packageType: pkg.packageType }
+          : { itemType: 'screening_package', packageType: pkg.packageType, scopeSource: source },
       description:
         mode === 'reveal'
           ? `Talent Search — ${pkg.name} (${pkg.credits} CV Reveals)`
@@ -128,11 +109,14 @@ export const HireSmartServices: React.FC = () => {
       onSuccess: async () => {
         setBusy(false);
         setModalMode(null);
-        if (mode === 'reveal') return navigate('/agency/requirements/new?review=' + selectedReqId);
-        setBanner({ type: 'success', text: `${pkg.name} package activated and credits allocated!` });
+        setBanner({ type: 'success', text: 'Payment verified. Assign your package to a requirement when ready.' });
         await loadData();
       },
-      onCancel: () => setBusy(false),
+      onCancel: () => {
+        setBusy(false);
+        setModalMode(null);
+        setBanner({ type: 'info', text: 'Checkout closed. If no payment methods appeared, contact support. If debited, check Credits & Billing before retrying.' });
+      },
       onError: (msg,payload) => {
         setPending(payload);
         setModalMode(null);
@@ -185,7 +169,39 @@ export const HireSmartServices: React.FC = () => {
             </div>
           )}
 
-          {/* 4 Primary Service Cards ONLY */}
+          {prepaid.length > 0 && (
+            <section className="rounded-2xl bg-white p-5 border border-indigo-200 space-y-3">
+              <h2 className="font-bold">Packages ready to assign</h2>
+              <p className="text-sm">Each package applies to one requirement. Assignment is permanent.</p>
+              <select aria-label="Assign to requirement" value={selectedReqId} onChange={e => setSelectedReqId(e.target.value)} className="w-full rounded-lg border p-2">
+                <option value="">Choose an active requirement</option>
+                {requirements.filter(r => r.status === 'active' && r.postingType !== 'free_job_posting').map(r =>
+                  <option key={r._id} value={r._id}>{r.title}</option>)}
+              </select>
+              <Link to="/agency/requirements/new" className="block text-indigo-700">Create a requirement</Link>
+              {prepaid.map(p => {
+                const kind = p.profileAllowance ? 'reveal' : 'screening';
+                const label = kind === 'reveal' ? 'Talent Search' : p.scopeSource === 'private_cv' ? 'Private CV screening' : 'Application screening';
+                const expired = p.resultExpiresAt && new Date(p.resultExpiresAt).getTime() <= Date.now();
+                return <div key={p._id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span>{label} · {p.profileAllowance ?? p.remainingCredits} credits
+                    {p.resultExpiresAt && (expired ? ' · Results expired' : ' · Results expire ' + new Date(p.resultExpiresAt).toLocaleDateString())}
+                  </span>
+                  <button disabled={busy || !selectedReqId || expired} className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-50" onClick={async () => {
+                    if (!window.confirm(`Assign ${label} to ${requirements.find(r => r._id === selectedReqId)?.title}? This cannot be undone.`)) return;
+                    setBusy(true);
+                    try {
+                      await agencyApi.assignPackage(kind, p._id, selectedReqId);
+                      setBanner({ type: 'success', text: 'Package assigned.' });
+                      await loadData();
+                    } catch (err: any) {
+                      setBanner({ type: 'error', text: err.response?.data?.message || 'Unable to assign package.' });
+                    } finally { setBusy(false); }
+                  }}>Assign package</button>
+                </div>;
+              })}
+            </section>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* 1. Talent Search */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between space-y-4">
@@ -249,7 +265,7 @@ export const HireSmartServices: React.FC = () => {
               <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setModalMode('screening')}
+                  onClick={() => { setSource('external_app'); setModalMode('screening'); }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
                 >
                   <CreditCard className="h-3.5 w-3.5" /> View Screening Packages
@@ -293,7 +309,7 @@ export const HireSmartServices: React.FC = () => {
               <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setModalMode('screening')}
+                  onClick={() => { setSource('private_cv'); setModalMode('screening'); }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-700"
                 >
                   <CreditCard className="h-3.5 w-3.5" /> View Screening Packages
@@ -363,9 +379,7 @@ export const HireSmartServices: React.FC = () => {
                   {modalMode === 'reveal' ? 'Talent Search CV Reveal Packages' : 'Common Smart Screening Packages'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {modalMode === 'reveal'
-                    ? 'Unlock matched Workezzy candidate profiles. Valid per selected requirement.'
-                    : 'Applies to the selected source and requirement.'}
+                  Buy now and assign to one active requirement later. {modalMode === 'screening' && 'Choose the source now. Result access expires 30 days after purchase.'}
                 </p>
               </div>
               <button onClick={() => setModalMode(null)} className="text-slate-400 hover:text-slate-600">
@@ -374,44 +388,6 @@ export const HireSmartServices: React.FC = () => {
             </div>
 
             {modalMode === 'screening' && <select className="rounded-lg border p-2" aria-label="Candidate source" value={source} onChange={e=>setSource(e.target.value==='private_cv'?'private_cv':'external_app')}><option value="external_app">Application screening</option><option value="private_cv">Private screening</option></select>}
-            {modalMode && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Apply Package to Requirement:
-                  </label>
-                  <Link
-                    to="/agency/requirements/new"
-                    className="text-xs font-bold text-indigo-600 hover:underline"
-                  >
-                    + Create New Requirement
-                  </Link>
-                </div>
-                <select
-                  value={selectedReqId}
-                  onChange={(e) => setSelectedReqId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                >
-                  {requirements.length === 0 && (
-                    <option value="">
-                      {modalMode === 'screening'
-                        ? 'Agency-wide pool (assign to any requirement later)'
-                        : 'No requirements yet — create one first'}
-                    </option>
-                  )}
-                  {requirements.map((r) => (
-                    <option key={r._id} value={r._id}>
-                      {r.title} ({r.status})
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[11px] text-slate-500">
-                  {modalMode === 'screening'
-                    ? 'Common Smart Screening credits are agency-wide — buy as many packages as you need now and use them anytime across Private CV Screening or Application Screening.'
-                    : 'This package is scoped to one requirement. Processing may return zero qualifying profiles.'}
-                </p>
-              </div>
-            )}
 
             {((modalMode === 'reveal' && !recruitmentEnabled) || (modalMode === 'screening' && !paidScreeningEnabled)) && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
@@ -419,11 +395,6 @@ export const HireSmartServices: React.FC = () => {
               </div>
             )}
 
-            {modalError && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
-                {modalError}
-              </div>
-            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {(modalMode === 'reveal' ? revealPkgs : screeningPkgs).map((pkg) => {
