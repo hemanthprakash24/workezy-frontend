@@ -38,6 +38,9 @@ const HireSmartServices = lazy(() => import('./pages/agency/HireSmartServices').
 const CreditsAndBilling = lazy(() => import('./pages/agency/CreditsAndBilling').then((m) => ({ default: m.CreditsAndBilling })));
 const HiringPipelinePage = lazy(() => import('./pages/agency/HiringPipelinePage').then((m) => ({ default: m.HiringPipelinePage })));
 const PipelineSettingsPage = lazy(() => import('./pages/agency/PipelineSettingsPage').then((m) => ({ default: m.PipelineSettingsPage })));
+const ExchangePage = lazy(() => import('./pages/agency/ExchangePage').then((m) => ({ default: m.ExchangePage })));
+const AiCeoPage = lazy(() => import('./pages/agency/AiCeoPage').then((m) => ({ default: m.AiCeoPage })));
+const CareerAgentPage = lazy(() => import('./pages/candidate/CareerAgentPage').then((m) => ({ default: m.CareerAgentPage })));
 const HiringIntelligenceHub = lazy(() => import('./pages/agency/HiringIntelligenceHub').then((m) => ({ default: m.HiringIntelligenceHub })));
 const ApplicationScreeningPage = lazy(() => import('./pages/agency/ApplicationScreeningPage').then((m) => ({ default: m.ApplicationScreeningPage })));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
@@ -134,6 +137,14 @@ export const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/candidate/career-agent"
+              element={
+                <ProtectedRoute allowedRoles={['candidate', 'super_admin']}>
+                  <CareerAgentPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Agency Portal: Strictly agency_admin, recruiter & super_admin only */}
             <Route
@@ -197,6 +208,22 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <HiringPipelinePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/exchange"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <ExchangePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/ai-ceo"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'super_admin']}>
+                  <AiCeoPage />
                 </ProtectedRoute>
               }
             />
