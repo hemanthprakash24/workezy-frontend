@@ -203,6 +203,14 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
                 <IndianRupee className="h-4 w-4 shrink-0" />
                 <span>Revenue Intelligence</span>
               </Link>
+              <Link to="/agency/exchange" className={itemClass(path === '/agency/exchange')}>
+                <GitBranch className="h-4 w-4 shrink-0" />
+                <span>Workezzy Exchange</span>
+              </Link>
+              <Link to="/agency/ai-ceo" className={itemClass(path === '/agency/ai-ceo')}>
+                <BarChart3 className="h-4 w-4 shrink-0" />
+                <span>AI CEO</span>
+              </Link>
             </nav>
           )}
         </div>

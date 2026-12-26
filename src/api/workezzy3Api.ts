@@ -1,0 +1,82 @@
+import api from './client';
+
+export type ExchangePlanId = 'exchange_starter' | 'exchange_pro' | 'exchange_business';
+
+export const workezzy3Api = {
+  // Exchange
+  getExchangeCatalog: () => api.get('/exchange/catalog').then((r) => r.data),
+  getExchangeSubscription: () => api.get('/exchange/subscription').then((r) => r.data),
+  discoverExchangeRequirements: () => api.get('/exchange/discover').then((r) => r.data),
+  getMyExchangeRequirements: () => api.get('/exchange/requirements/mine').then((r) => r.data),
+  publishExchangeRequirement: (payload: {
+    requirementId: string;
+    proposedOwnerSplitPercent?: number;
+    proposedPartnerSplitPercent?: number;
+    compensationBand?: string;
+  }) => api.post('/exchange/requirements/publish', payload).then((r) => r.data),
+  getExchangeRequests: () => api.get('/exchange/requests').then((r) => r.data),
+  sendExchangeRequest: (payload: {
+    exchangeRequirementId: string;
+    ownerSplitPercent?: number;
+    partnerSplitPercent?: number;
+    notes?: string;
+    direction?: 'supply_to_demand' | 'demand_to_supply';
+  }) => api.post('/exchange/requests', payload).then((r) => r.data),
+  respondExchangeRequest: (
+    requestId: string,
+    payload: { action: 'accept' | 'counter' | 'decline'; ownerSplitPercent?: number; partnerSplitPercent?: number; notes?: string }
+  ) => api.post(`/exchange/requests/${requestId}/respond`, payload).then((r) => r.data),
+  getExchangeWorkspaces: () => api.get('/exchange/workspaces').then((r) => r.data),
+  getExchangeWorkspaceDetail: (workspaceId: string) =>
+    api.get(`/exchange/workspaces/${workspaceId}/detail`).then((r) => r.data),
+  postExchangeMessage: (workspaceId: string, body: string) =>
+    api.post(`/exchange/workspaces/${workspaceId}/messages`, { body }).then((r) => r.data),
+  submitExchangeCandidate: (
+    workspaceId: string,
+    payload: { anonymizedCandidateCode?: string; candidateSummary: string; skillsMatched?: string[]; experienceYears?: number }
+  ) => api.post(`/exchange/workspaces/${workspaceId}/submissions`, payload).then((r) => r.data),
+  recordExchangePlacement: (workspaceId: string, submissionId: string, grossFeePaise: number) =>
+    api.post(`/exchange/workspaces/${workspaceId}/submissions/${submissionId}/place`, { grossFeePaise }).then((r) => r.data),
+  raiseExchangeDispute: (workspaceId: string, reason: string) =>
+    api.post(`/exchange/workspaces/${workspaceId}/disputes`, { reason }).then((r) => r.data),
+
+  // Super Admin Workezzy 3.0 Config
+  getAdminWorkezzy3Config: () => api.get('/exchange/admin/config').then((r) => r.data),
+  updateAdminWorkezzy3Config: (workezzy3: Record<string, any>) =>
+    api.put('/exchange/admin/config', { workezzy3 }).then((r) => r.data),
+
+  // AI CEO
+  getAiCeoDashboard: () => api.get('/ai-ceo/dashboard').then((r) => r.data),
+  saveAiCeoGoalPlan: (payload: {
+    annualRevenueTargetRupees: number;
+    achievedRevenueRupees?: number;
+    averageFeePerPlacementRupees: number;
+    offerToPlacementRatePercent: number;
+    interviewToOfferRatePercent: number;
+    approve?: boolean;
+  }) => api.post('/ai-ceo/goals', payload).then((r) => r.data),
+  completeAiCeoCheckin: (taskId: string, outcomeNotes?: string) =>
+    api.post(`/ai-ceo/tasks/${taskId}/complete`, { outcomeNotes }).then((r) => r.data),
+  approveAiCeoOutreach: (draftId: string) =>
+    api.post(`/ai-ceo/outreach/${draftId}/approve`).then((r) => r.data),
+
+  // AI Career Agent
+  getCareerAgentDashboard: () => api.get('/career-agent/dashboard').then((r) => r.data),
+  updateCareerAgentProfile: (payload: {
+    targetRole?: string;
+    targetSalaryMinLakhs?: number;
+    targetLocations?: string[];
+    consents?: {
+      autoApplyEnabled?: boolean;
+      reverseRecruitmentOptIn?: boolean;
+      allowResumeOptimization?: boolean;
+      allowInterviewPrep?: boolean;
+    };
+  }) => api.put('/career-agent/profile', payload).then((r) => r.data),
+  queueCareerAgentApplication: (payload: { requirementId: string; mode?: 'review_first' | 'auto_apply' }) =>
+    api.post('/career-agent/applications', payload).then((r) => r.data),
+  approveCareerAgentApplication: (appId: string) =>
+    api.post(`/career-agent/applications/${appId}/approve`).then((r) => r.data),
+  respondCareerAgentInvite: (inviteId: string, decision: 'accepted' | 'declined') =>
+    api.post(`/career-agent/invites/${inviteId}/respond`, { decision }).then((r) => r.data),
+};
