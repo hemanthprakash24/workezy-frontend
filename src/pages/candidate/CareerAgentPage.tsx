@@ -5,11 +5,13 @@ import { Sparkles, ShieldCheck, CheckCircle2, Clock, AlertTriangle, Lock } from 
 export const CareerAgentPage: React.FC = () => {
   const [dashboard, setDashboard] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locations,setLocations]=useState('');
   const [targetRole, setTargetRole] = useState('');
   const [targetSalary, setTargetSalary] = useState(0);
   const [autoApply, setAutoApply] = useState(false);
   const [reverseOptIn, setReverseOptIn] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const load = async () => {
     setError(null);
@@ -17,6 +19,7 @@ export const CareerAgentPage: React.FC = () => {
       const data = await workezzy3Api.getCareerAgentDashboard();
       setDashboard(data);
       if (data.profile) {
+        setLocations((data.profile.targetLocations||[]).join(', '));
         setTargetRole(data.profile.targetRole || '');
         setTargetSalary(data.profile.targetSalaryMinLakhs || 0);
         setAutoApply(Boolean(data.profile.consents?.autoApplyEnabled));
@@ -34,10 +37,11 @@ export const CareerAgentPage: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSaved(false);
     setError(null);
     try {
       await workezzy3Api.updateCareerAgentProfile({
-        targetRole,
+        targetRole,targetLocations:locations.split(',').map(s=>s.trim()).filter(Boolean),
         targetSalaryMinLakhs: targetSalary,
         consents: {
           autoApplyEnabled: autoApply,
@@ -45,6 +49,7 @@ export const CareerAgentPage: React.FC = () => {
         },
       });
       await load();
+      setSaved(true);
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not save Career Agent preferences.');
     } finally {
@@ -70,6 +75,15 @@ export const CareerAgentPage: React.FC = () => {
     }
   };
 
+  const handleQueueRecommendation = async (requirementId: string) => {
+    try {
+      await workezzy3Api.queueCareerAgentApplication({ requirementId, mode: autoApply ? 'auto_apply' : 'review_first' });
+      await load();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Could not queue recommended job.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
@@ -90,7 +104,7 @@ export const CareerAgentPage: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handleSave} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <form onSubmit={handleSave} onChange={() => setSaved(false)} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">Career Goals &amp; Granular Consents</h2>
             <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-semibold">
@@ -102,6 +116,7 @@ export const CareerAgentPage: React.FC = () => {
               <span className="font-semibold text-slate-700">Target Role</span>
               <input value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="e.g. Senior Backend Engineer" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
+            <label className="block text-sm">Preferred locations (comma separated)<input className="w-full rounded-xl border px-3 py-2" value={locations} onChange={e=>setLocations(e.target.value)}/></label>
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Minimum Target CTC (Lakhs)</span>
               <input type="number" value={targetSalary} onChange={(e) => setTargetSalary(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
@@ -120,8 +135,20 @@ export const CareerAgentPage: React.FC = () => {
           <button type="submit" disabled={saving} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
             {saving ? 'Saving...' : 'Save Career Preferences'}
           </button>
+          {saved && !error && <p role="status" className="text-sm font-medium text-emerald-700">Career preferences saved.</p>}
         </form>
 
+        {dashboard && <section className="rounded-2xl bg-white p-5 border space-y-3">
+          <h2 className="font-bold">Open roles matching your saved preferences</h2>
+          {!dashboard.recommendations?.length&&<p>Save a target role to see available jobs. No new matches yet.</p>}
+          {dashboard.recommendations?.map((job:any)=><article key={job.id} className="border-t py-3 text-sm space-y-2">
+            <strong>{job.title} · {job.location}</strong>
+            <p>Skills on your profile · {job.matched.join(', ')||'No exact matches'}</p>
+            {!!job.gaps.length&&<p>Check against your experience · {job.gaps.join(', ')}</p>}
+            <p>Interview practice · {job.practice}</p>
+            <button className="text-indigo-700 font-semibold" onClick={async()=>{try{await workezzy3Api.queueCareerAgentApplication({requirementId:job.id,mode:'review_first'});await load()}catch{setError('Unable to queue this job. Refresh to check availability.')}}}>Queue for review</button>
+          </article>)}
+        </section>}
         {dashboard && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
@@ -146,8 +173,15 @@ export const CareerAgentPage: React.FC = () => {
               {(dashboard.applications || []).length === 0 && <p className="text-xs text-slate-400">No queued applications.</p>}
               {(dashboard.applications || []).map((app: any) => (
                 <div key={app._id} className="rounded-xl border border-slate-200 p-3 text-xs space-y-2">
-                  <div className="font-semibold text-slate-800">Mode: {app.mode} · {app.status}</div>
+                  <div className="font-semibold text-slate-800">Mode: {app.mode} · {app.recruiterStatus || (app.status==='submitted'?'Delivery unconfirmed':app.status)}</div>
                   <div className="text-slate-600">{app.tailoredSummary}</div>
+                  {(app.interviewQuestions || []).length > 0 && (
+                    <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-700">
+                      {app.interviewQuestions.slice(0, 3).map((q: string) => (
+                        <li key={q}>{q}</li>
+                      ))}
+                    </ul>
+                  )}
                   {app.status === 'pending_review' && (
                     <button type="button" onClick={() => handleApproveApp(app._id)} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white font-semibold">
                       <CheckCircle2 className="h-3 w-3" /> Approve &amp; Submit

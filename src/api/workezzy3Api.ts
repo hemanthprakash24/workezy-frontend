@@ -47,7 +47,7 @@ export const workezzy3Api = {
 
   // AI CEO
   getAiCeoDashboard: () => api.get('/ai-ceo/dashboard').then((r) => r.data),
-  saveAiCeoGoalPlan: (payload: {
+  saveAiCeoGoalPlan: (payload: { workdays?:number; team?:Array<{id:string;role:string;contacts:number}>;
     annualRevenueTargetRupees: number;
     achievedRevenueRupees?: number;
     averageFeePerPlacementRupees: number;
@@ -59,9 +59,39 @@ export const workezzy3Api = {
     api.post(`/ai-ceo/tasks/${taskId}/complete`, { outcomeNotes }).then((r) => r.data),
   approveAiCeoOutreach: (draftId: string) =>
     api.post(`/ai-ceo/outreach/${draftId}/approve`).then((r) => r.data),
+  upsertAiCeoEmployee: (payload: {
+    fullName: string;
+    email: string;
+    department: string;
+    roleTitle: string;
+    responsibilities?: string;
+    reportingManagerName?: string;
+    monthlySalaryRupees?: number;
+    dailyTargetMetric?: string;
+    dailyTargetCount?: number;
+  }) => api.post('/ai-ceo/employees', payload).then((r) => r.data),
+  createAiCeoAssignment: (payload: {
+    managerName: string;
+    assigneeEmployeeId: string;
+    requirementId?: string;
+    assignmentTitle: string;
+    targetCount?: number;
+  }) => api.post('/ai-ceo/assignments', payload).then((r) => r.data),
+  submitAiCeoStandup: (payload: {
+    employeeId: string;
+    completedSummary: string;
+    achievedCount: number;
+    leadsBroughtCount?: number;
+    submissionsCount?: number;
+    blockers?: string;
+  }) => api.post('/ai-ceo/standups', payload).then((r) => r.data),
+  replyAiCeoStandup: (standupId: string, employeeReply: string) =>
+    api.post(`/ai-ceo/standups/${standupId}/reply`, { employeeReply }).then((r) => r.data),
 
   // AI Career Agent
   getCareerAgentDashboard: () => api.get('/career-agent/dashboard').then((r) => r.data),
+  getCareerAgentInterviewPrep: (requirementId: string) =>
+    api.get(`/career-agent/interview-prep/${requirementId}`).then((r) => r.data),
   updateCareerAgentProfile: (payload: {
     targetRole?: string;
     targetSalaryMinLakhs?: number;
