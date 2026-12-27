@@ -121,13 +121,13 @@ export const GlobalLoadingModal: React.FC<GlobalLoadingModalProps> = ({
         <div className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
 
-        {/* Official Workezzy Logo with Cyan/Violet Ambient Glow */}
+        {/* Workezzy logo */}
         <div className="relative mb-3 flex justify-center">
-          <div className="inline-flex items-center justify-center rounded-xl bg-[#080d1e] px-4 py-1.5 border border-cyan-400/30 shadow-[0_0_24px_rgba(6,182,212,0.35)]">
+          <div className="inline-flex items-center justify-center rounded-xl bg-white px-2 py-1">
             <img
-              src="/workezzy-logo.png"
+              src="/workezzy-logo.png?v=3e5424f2"
               alt="Workezzy"
-              className="h-7 w-auto object-contain"
+              className="h-10 w-auto object-contain"
             />
           </div>
         </div>

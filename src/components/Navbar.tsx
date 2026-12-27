@@ -76,9 +76,9 @@ export const Navbar: React.FC = () => {
           <Link to="/" className="flex items-center group">
             <div className="flex h-9 sm:h-14 items-center overflow-hidden rounded-lg">
               <img
-                src="/workezzy-logo.png"
+                src="/workezzy-logo.png?v=3e5424f2"
                 alt="Workezzy"
-                className="h-full w-auto scale-125 object-contain transition-transform duration-200 group-hover:scale-[1.28]"
+                className="h-full w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
               />
             </div>
           </Link>
