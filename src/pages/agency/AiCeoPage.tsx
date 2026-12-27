@@ -71,7 +71,7 @@ export const AiCeoPage: React.FC = () => {
   const handleSavePlan = async (approve: boolean) => {
     setError(null);
     try {
-      await workezzy3Api.saveAiCeoGoalPlan({
+      const res = await workezzy3Api.saveAiCeoGoalPlan({
         annualRevenueTargetRupees: target,
         achievedRevenueRupees: achieved,
         averageFeePerPlacementRupees: avgFee,
@@ -79,7 +79,10 @@ export const AiCeoPage: React.FC = () => {
         interviewToOfferRatePercent: interviewRate,
         approve,
       });
-      await load();
+      if (res?.goalPlan) {
+        setDashboard((prev: any) => ({ ...(prev || {}), goalPlan: res.goalPlan }));
+      }
+      if (approve) await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not save AI CEO goal plan.');
     }
