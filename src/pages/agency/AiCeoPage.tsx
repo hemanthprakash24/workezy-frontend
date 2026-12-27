@@ -29,6 +29,7 @@ export const AiCeoPage: React.FC = () => {
   const [assignTitle, setAssignTitle] = useState('');
   const [assignEmpId, setAssignEmpId] = useState('');
   const [taggedEmpIds, setTaggedEmpIds] = useState<string[]>([]);
+  const [taggedLeadIds, setTaggedLeadIds] = useState<string[]>([]);
   const [assignIcTarget, setAssignIcTarget] = useState(5);
   const [assignTeamTarget, setAssignTeamTarget] = useState(15);
 
@@ -124,16 +125,21 @@ export const AiCeoPage: React.FC = () => {
     setTaggedEmpIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
+  const toggleTaggedLead = (id: string) => {
+    setTaggedLeadIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
   const handleAssignWork = async (e: React.FormEvent) => {
     e.preventDefault();
-    const primaryId = assignEmpId || taggedEmpIds[0];
+    const primaryId = taggedLeadIds[0] || taggedEmpIds[0] || assignEmpId;
     if (!primaryId || !assignTitle.trim()) return;
     setError(null);
     try {
       await workezzy3Api.createAiCeoAssignment({
         managerName: 'Reporting Lead',
         assigneeEmployeeId: primaryId,
-        taggedEmployeeIds: taggedEmpIds.length > 0 ? taggedEmpIds : [primaryId],
+        taggedEmployeeIds: taggedEmpIds,
+        taggedTeamLeadIds: taggedLeadIds,
         requirementId: assignReqId || undefined,
         assignmentTitle: assignTitle,
         targetCount: assignIcTarget,
@@ -141,6 +147,7 @@ export const AiCeoPage: React.FC = () => {
       });
       setAssignTitle('');
       setTaggedEmpIds([]);
+      setTaggedLeadIds([]);
       await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not assign daily requirement.');
@@ -228,12 +235,14 @@ export const AiCeoPage: React.FC = () => {
                 {(dashboard.companyPulse.clientsHandled || []).length}
               </div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="text-xs text-slate-500">Monthly Payroll</div>
-              <div className="text-xl font-bold text-slate-900 mt-1">
-                ₹{Number(dashboard.companyPulse.totalMonthlyPayrollRupees || 0).toLocaleString('en-IN')}
+            {dashboard.companyPulse.totalMonthlyPayrollRupees !== null && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="text-xs text-slate-500">Monthly Payroll</div>
+                <div className="text-xl font-bold text-slate-900 mt-1">
+                  ₹{Number(dashboard.companyPulse.totalMonthlyPayrollRupees || 0).toLocaleString('en-IN')}
+                </div>
               </div>
-            </div>
+            )}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="text-xs text-slate-500">BD/Mktg Leads Today</div>
               <div className="text-xl font-bold text-indigo-600 mt-1">{dashboard.companyPulse.totalLeadsBroughtToday}</div>
@@ -402,7 +411,24 @@ export const AiCeoPage: React.FC = () => {
                 </label>
               </div>
               <div className="space-y-1">
-                <span className="font-semibold text-slate-700">Tag Employees Working on This Requirement</span>
+                <span className="font-semibold text-slate-700">Tag Team Leads (Notifies Complete Team Under Lead + Shows JD)</span>
+                <div className="flex flex-wrap gap-2">
+                  {(dashboard?.employees || [])
+                    .filter((emp: any) => emp.isTeamHandling || emp.contributorType === 'team_lead')
+                    .map((lead: any) => (
+                      <label key={lead._id} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 cursor-pointer text-indigo-900 font-medium">
+                        <input
+                          type="checkbox"
+                          checked={taggedLeadIds.includes(lead._id)}
+                          onChange={() => toggleTaggedLead(lead._id)}
+                        />
+                        <span>{lead.fullName} (Team Lead)</span>
+                      </label>
+                    ))}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <span className="font-semibold text-slate-700">Tag Individual Employees</span>
                 <div className="flex flex-wrap gap-2">
                   {(dashboard?.employees || []).map((emp: any) => (
                     <label key={emp._id} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 cursor-pointer">
@@ -468,7 +494,38 @@ export const AiCeoPage: React.FC = () => {
         </div>
 
         {dashboard && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="space-y-6">
+            {(dashboard.assignments || []).length > 0 && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+                <h2 className="text-sm font-bold text-slate-900">Allotted Requirements &amp; JD Briefs (Visible to Tagged Leads &amp; Team)</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  {dashboard.assignments.map((a: any) => (
+                    <div key={a._id} className="rounded-xl border border-slate-200 p-3.5 space-y-1.5 bg-slate-50/70">
+                      <div className="font-bold text-slate-900">
+                        {a.requirementTitle || a.assignmentTitle}
+                      </div>
+                      <div className="text-slate-600">
+                        <strong>Assigned by:</strong> {a.managerName} · <strong>IC Target:</strong> {a.targetCount}/day
+                        {a.teamTargetCount ? ` · Team Target: ${a.teamTargetCount}/day` : ''}
+                      </div>
+                      <div className="text-indigo-700">
+                        <strong>Notified Team:</strong> {(a.taggedEmployeeNames || [a.assigneeName]).join(', ')}
+                      </div>
+                      {(a.requirementSkills || []).length > 0 && (
+                        <div className="text-slate-700">
+                          <strong>Key Skills:</strong> {a.requirementSkills.join(', ')}
+                        </div>
+                      )}
+                      {a.requirementDescription && (
+                        <p className="text-slate-600 line-clamp-3">{a.requirementDescription}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
               <h2 className="text-sm font-bold text-slate-900">AI CEO Daily Standup &amp; ATS Reconciliation</h2>
               {(dashboard.standups || []).length === 0 && <p className="text-xs text-slate-400">No standups logged today yet.</p>}
@@ -541,6 +598,7 @@ export const AiCeoPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
           </div>
         )}
       </main>

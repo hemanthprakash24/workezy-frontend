@@ -77,8 +77,9 @@ export const workezzy3Api = {
   }) => api.post('/ai-ceo/employees', payload).then((r) => r.data),
   createAiCeoAssignment: (payload: {
     managerName: string;
-    assigneeEmployeeId: string;
+    assigneeEmployeeId?: string;
     taggedEmployeeIds?: string[];
+    taggedTeamLeadIds?: string[];
     requirementId?: string;
     assignmentTitle: string;
     targetCount?: number;

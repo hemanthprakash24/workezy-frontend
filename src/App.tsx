@@ -222,7 +222,7 @@ export const App: React.FC = () => {
             <Route
               path="/agency/ai-ceo"
               element={
-                <ProtectedRoute allowedRoles={['agency_admin', 'super_admin']}>
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <AiCeoPage />
                 </ProtectedRoute>
               }
