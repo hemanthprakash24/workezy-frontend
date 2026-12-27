@@ -1,6 +1,7 @@
 import {DailyCheckin} from './DailyCheckin';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { workezzy3Api } from '../api/workezzy3Api';
 import {
   LayoutDashboard,
   Sparkles,
@@ -33,6 +34,20 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
   onSelectDashboardTab,
 }) => {
   const location = useLocation();
+  const [allowedFeatures, setAllowedFeatures] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    workezzy3Api
+      .getSidebarPermissions()
+      .then((res) => {
+        if (Array.isArray(res?.effectiveFeatures)) {
+          setAllowedFeatures(res.effectiveFeatures);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const canShow = (key: string) => allowedFeatures === null || allowedFeatures.includes(key);
   const path = location.pathname;
   const search = location.search;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -121,10 +136,26 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
                 </Link>
               )}
 
-              <Link to="/agency/services" className={itemClass(path === '/agency/services')}>
-                <Sparkles className="h-4 w-4 shrink-0" />
-                <span>HireSmart Services</span>
-              </Link>
+              {canShow('my_growth') && (
+                <Link to="/agency/my-growth" className={itemClass(path === '/agency/my-growth')}>
+                  <Target className="h-4 w-4 shrink-0" />
+                  <span>My Growth &amp; Daily Hub</span>
+                </Link>
+              )}
+
+              {canShow('team_ops') && (
+                <Link to="/agency/team-ops" className={itemClass(path === '/agency/team-ops')}>
+                  <Users className="h-4 w-4 shrink-0" />
+                  <span>Team Ops &amp; Targets</span>
+                </Link>
+              )}
+
+              {canShow('services') && (
+                <Link to="/agency/services" className={itemClass(path === '/agency/services')}>
+                  <Sparkles className="h-4 w-4 shrink-0" />
+                  <span>HireSmart Services</span>
+                </Link>
+              )}
 
               {onSelectDashboardTab ? (
                 <button

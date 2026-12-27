@@ -204,10 +204,11 @@ export const AiCeoPage: React.FC = () => {
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] flex items-center gap-2">
             <Brain className="h-6 w-6 text-indigo-600" />
-            AI CEO — Full Company Command &amp; Daily Monitoring
+            AI CEO — Executive Command &amp; Goal Planner
           </h1>
           <p className="text-xs sm:text-sm text-[#64748B] mt-1">
-            Admin tracks headcount, team-handling leads vs ICs, clients handled, and payroll. Leads assign requirements and daily team/IC targets. Employees submit daily EOD status reconciled against Workezzy ATS.
+            Executive view of yearly revenue targets, company pulse, Revenue Rescue, and AI CEO daily standup evaluations. Manage team roster, requirement allotments, promotion rules, and sidebar access in{' '}
+            <a href="/agency/team-ops" className="text-indigo-600 font-semibold underline">Team Ops &amp; Targets</a>.
           </p>
         </div>
 

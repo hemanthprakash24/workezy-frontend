@@ -97,6 +97,32 @@ export const workezzy3Api = {
   }) => api.post('/ai-ceo/standups', payload).then((r) => r.data),
   replyAiCeoStandup: (standupId: string, employeeReply: string) =>
     api.post(`/ai-ceo/standups/${standupId}/reply`, { employeeReply }).then((r) => r.data),
+  upsertPromotionRule: (payload: {
+    fromRole: string;
+    nextLevelTitle: string;
+    minPositionsClosed: number;
+    minBillingRupees: number;
+    criteriaSummary: string;
+  }) => api.post('/ai-ceo/promotion-rules', payload).then((r) => r.data),
+  createAnnouncement: (payload: {
+    authorName: string;
+    authorRole?: string;
+    targetScope?: 'all' | 'team_lead' | 'department';
+    targetDepartment?: string;
+    targetTeamLeadId?: string;
+    title: string;
+    message: string;
+  }) => api.post('/ai-ceo/announcements', payload).then((r) => r.data),
+  updateEmployeePerformance: (employeeId: string, payload: Record<string, any>) =>
+    api.put(`/ai-ceo/employees/${employeeId}/performance`, payload).then((r) => r.data),
+  getMyGrowthDashboard: (employeeId?: string) =>
+    api.get('/ai-ceo/my-growth', { params: employeeId ? { employeeId } : undefined }).then((r) => r.data),
+  getSidebarPermissions: () => api.get('/ai-ceo/sidebar-permissions').then((r) => r.data),
+  updateSidebarPermissions: (payload: {
+    recruiterFeatures?: string[];
+    teamLeadFeatures?: string[];
+    userOverrides?: Record<string, string[]>;
+  }) => api.put('/ai-ceo/sidebar-permissions', payload).then((r) => r.data),
 
   // AI Career Agent
   getCareerAgentDashboard: () => api.get('/career-agent/dashboard').then((r) => r.data),
