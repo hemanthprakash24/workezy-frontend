@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ResumeQualityPanel } from '../../components/ResumeQualityPanel';
 import { adminApi } from '../../api/adminApi';
 import { academyApi } from '../../api/academyApi';
+import { workezzy3Api } from '../../api/workezzy3Api';
 import { useAuthStore } from '../../store/authStore';
 import { Badge } from '../../components/Badge';
 import { AuthModal } from '../../components/AuthModal';
@@ -102,6 +103,8 @@ export const AdminDashboard: React.FC = () => {
   const [paymentsSummary, setPaymentsSummary] = useState<any>(null);
   const [launchControls, setLaunchControls] = useState<any>(null);
   const [savingLaunchControls, setSavingLaunchControls] = useState(false);
+  const [workezzy3Config, setWorkezzy3Config] = useState<any>(null);
+  const [savingWorkezzy3, setSavingWorkezzy3] = useState(false);
   const [academyOverview, setAcademyOverview] = useState<any>(null);
   const [paymentsLoading, setPaymentsLoading] = useState(false);
   const [paymentsError, setPaymentsError] = useState<string | null>(null);
@@ -970,6 +973,62 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {/* Workezzy 3.0 Feature Controls */}
+            <div className="mt-6 pt-6 border-t border-slate-200 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Workezzy 3.0 Feature Controls (AI CEO, Exchange, Career Agent)</h3>
+                  <p className="text-xs text-slate-500">All new Workezzy 3.0 modules default to OFF until enabled here by Super Admin.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await workezzy3Api.getAdminWorkezzy3Config();
+                    setWorkezzy3Config(res.workezzy3 || {});
+                  }}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {workezzy3Config ? 'Refresh Workezzy 3.0 Flags' : 'Load Workezzy 3.0 Flags'}
+                </button>
+              </div>
+              {workezzy3Config && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  {[
+                    { key: 'aiCeoEnabled', label: 'AI CEO (Company Command)' },
+                    { key: 'exchangeEnabled', label: 'Workezzy Exchange (Master)' },
+                    { key: 'exchangeDiscoveryEnabled', label: 'Exchange Discovery' },
+                    { key: 'exchangeRequestsEnabled', label: 'Exchange Requests' },
+                    { key: 'exchangeMessagingEnabled', label: 'Exchange Messaging' },
+                    { key: 'careerAgentEnabled', label: 'AI Career Agent' },
+                    { key: 'careerAgentAutoApplyEnabled', label: 'Career Agent Auto-Apply' },
+                    { key: 'careerAgentReverseRecruitmentEnabled', label: 'Reverse Recruitment' },
+                  ].map((item) => (
+                    <label
+                      key={item.key}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 cursor-pointer"
+                    >
+                      <span className="font-semibold text-slate-800">{item.label}</span>
+                      <input
+                        type="checkbox"
+                        disabled={savingWorkezzy3}
+                        checked={Boolean(workezzy3Config[item.key])}
+                        onChange={async (e) => {
+                          const next = { ...workezzy3Config, [item.key]: e.target.checked };
+                          setSavingWorkezzy3(true);
+                          try {
+                            const res = await workezzy3Api.updateAdminWorkezzy3Config(next);
+                            setWorkezzy3Config(res.workezzy3);
+                          } finally {
+                            setSavingWorkezzy3(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
