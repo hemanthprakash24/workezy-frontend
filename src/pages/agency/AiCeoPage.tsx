@@ -1,4 +1,3 @@
-import {CompanyReview} from '../../components/CompanyReview';
 import React, { useEffect, useState } from 'react';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import { workezzy3Api } from '../../api/workezzy3Api';
@@ -13,31 +12,35 @@ export const AiCeoPage: React.FC = () => {
   const [offerRate, setOfferRate] = useState(50);
   const [interviewRate, setInterviewRate] = useState(35);
 
-  // Employee Directory form
-  const [duties,setDuties]=useState('');
-  const [endMonth,setEndMonth]=useState('');
-  const [days,setDays]=useState(250);
-  const [preview,setPreview]=useState('');
+  // Employee Directory form (Admin/Owner)
   const [empName, setEmpName] = useState('');
   const [empEmail, setEmpEmail] = useState('');
   const [empDept, setEmpDept] = useState('recruitment');
   const [empRole, setEmpRole] = useState('');
-  const [empManager, setEmpManager] = useState('');
-  const [requirement,setRequirement]=useState('');
+  const [empResp, setEmpResp] = useState('');
+  const [empManagerInput, setEmpManagerInput] = useState('Director');
+  const [empManagerId, setEmpManagerId] = useState('');
+  const [empType, setEmpType] = useState<'ic' | 'team_lead'>('ic');
+  const [empClients, setEmpClients] = useState('');
   const [empSalary, setEmpSalary] = useState(40000);
-  const [empMetric, setEmpMetric] = useState('CVs Submitted');
-  const [empTarget, setEmpTarget] = useState(5);
 
-  // Daily Standup form
+  // Manager / Lead Daily Requirement Assignment
+  const [assignReqId, setAssignReqId] = useState('');
+  const [assignTitle, setAssignTitle] = useState('');
+  const [assignEmpId, setAssignEmpId] = useState('');
+  const [taggedEmpIds, setTaggedEmpIds] = useState<string[]>([]);
+  const [assignIcTarget, setAssignIcTarget] = useState(5);
+  const [assignTeamTarget, setAssignTeamTarget] = useState(15);
+
+  // Employee Daily EOD Status Update
   const [standupEmpId, setStandupEmpId] = useState('');
   const [standupSummary, setStandupSummary] = useState('');
   const [standupAchieved, setStandupAchieved] = useState(0);
   const [standupLeads, setStandupLeads] = useState(0);
   const [standupSubmissions, setStandupSubmissions] = useState(0);
-
-  // Manager assignment form
-  const [assignTitle, setAssignTitle] = useState('');
-  const [assignEmpId, setAssignEmpId] = useState('');
+  const [standupDiscrepancyReason, setStandupDiscrepancyReason] = useState('');
+  const [standupVisibleToSuperior, setStandupVisibleToSuperior] = useState(false);
+  const [replyByStandupId, setReplyByStandupId] = useState<Record<string, string>>({});
 
   const load = async () => {
     setError(null);
@@ -45,7 +48,7 @@ export const AiCeoPage: React.FC = () => {
       const data = await workezzy3Api.getAiCeoDashboard();
       setDashboard(data);
       if (data.goalPlan) {
-        setEndMonth(data.progress?.monthly?.closed?'':data.progress?.monthly?.end||''); setDays(data.goalPlan.workdays||250); setTarget(data.goalPlan.annualRevenueTargetRupees);
+        setTarget(data.goalPlan.annualRevenueTargetRupees);
         setAchieved(data.goalPlan.achievedRevenueRupees);
         setAvgFee(data.goalPlan.averageFeePerPlacementRupees);
         setOfferRate(data.goalPlan.offerToPlacementRatePercent);
@@ -67,8 +70,7 @@ export const AiCeoPage: React.FC = () => {
   const handleSavePlan = async (approve: boolean) => {
     setError(null);
     try {
-      const result=await workezzy3Api.saveAiCeoGoalPlan({
-        endMonth:endMonth||undefined,workdays:days,team:dashboard?.goalPlan?.team??[],
+      await workezzy3Api.saveAiCeoGoalPlan({
         annualRevenueTargetRupees: target,
         achievedRevenueRupees: achieved,
         averageFeePerPlacementRupees: avgFee,
@@ -76,11 +78,18 @@ export const AiCeoPage: React.FC = () => {
         interviewToOfferRatePercent: interviewRate,
         approve,
       });
-      setPreview(approve?'':result.goalPlan.formulaSummary);
-      if(approve) await load();
+      await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not save AI CEO goal plan.');
     }
+  };
+
+  const handleManagerInputChange = (val: string) => {
+    setEmpManagerInput(val);
+    const matched = (dashboard?.employees || []).find(
+      (e: any) => e.fullName.toLowerCase() === val.trim().toLowerCase()
+    );
+    setEmpManagerId(matched ? matched._id : '');
   };
 
   const handleAddEmployee = async (e: React.FormEvent) => {
@@ -91,32 +100,47 @@ export const AiCeoPage: React.FC = () => {
         fullName: empName,
         email: empEmail,
         department: empDept,
-        roleTitle: empRole,responsibilities:duties,
-        managerId: empManager,
+        roleTitle: empRole,
+        responsibilities: empResp,
+        managerId: empManagerId || undefined,
+        reportingManagerName: empManagerInput || 'Director',
+        contributorType: empType,
+        isTeamHandling: empType === 'team_lead',
+        clientsHandled: empClients.split(',').map((s) => s.trim()).filter(Boolean),
         monthlySalaryRupees: empSalary,
-        dailyTargetMetric: empMetric,
-        dailyTargetCount: empTarget,
       });
-      setEmpName('');setDuties('');
+      setEmpName('');
       setEmpEmail('');
       setEmpRole('');
+      setEmpResp('');
+      setEmpClients('');
       await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not save employee.');
     }
   };
 
+  const toggleTaggedEmployee = (id: string) => {
+    setTaggedEmpIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
   const handleAssignWork = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!assignEmpId || !assignTitle.trim()) return;
+    const primaryId = assignEmpId || taggedEmpIds[0];
+    if (!primaryId || !assignTitle.trim()) return;
     setError(null);
     try {
       await workezzy3Api.createAiCeoAssignment({
-        managerName:'Director',requirementId:requirement||undefined,
-        assigneeEmployeeId: assignEmpId,
+        managerName: 'Reporting Lead',
+        assigneeEmployeeId: primaryId,
+        taggedEmployeeIds: taggedEmpIds.length > 0 ? taggedEmpIds : [primaryId],
+        requirementId: assignReqId || undefined,
         assignmentTitle: assignTitle,
+        targetCount: assignIcTarget,
+        teamTargetCount: assignTeamTarget,
       });
       setAssignTitle('');
+      setTaggedEmpIds([]);
       await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not assign daily requirement.');
@@ -134,11 +158,26 @@ export const AiCeoPage: React.FC = () => {
         achievedCount: standupAchieved,
         leadsBroughtCount: standupLeads,
         submissionsCount: standupSubmissions,
+        atsDiscrepancyReason: standupDiscrepancyReason || undefined,
+        visibleToSuperior: standupVisibleToSuperior,
       });
       setStandupSummary('');
+      setStandupDiscrepancyReason('');
       await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not submit daily standup.');
+    }
+  };
+
+  const handleReplyStandup = async (standupId: string) => {
+    const text = (replyByStandupId[standupId] || '').trim();
+    if (!text) return;
+    try {
+      await workezzy3Api.replyAiCeoStandup(standupId, text);
+      setReplyByStandupId((p) => ({ ...p, [standupId]: '' }));
+      await load();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Could not save reply.');
     }
   };
 
@@ -161,7 +200,7 @@ export const AiCeoPage: React.FC = () => {
             AI CEO — Full Company Command &amp; Daily Monitoring
           </h1>
           <p className="text-xs sm:text-sm text-[#64748B] mt-1">
-            Monitors yearly targets, all departments (Recruitment, BD/Sales, Marketing, CFO/Payroll, CTO), manager assignments, and daily EOD standups with automated praise &amp; accountability questions.
+            Admin tracks headcount, team-handling leads vs ICs, clients handled, and payroll. Leads assign requirements and daily team/IC targets. Employees submit daily EOD status reconciled against Workezzy ATS.
           </p>
         </div>
 
@@ -172,16 +211,22 @@ export const AiCeoPage: React.FC = () => {
           </div>
         )}
 
-        {dashboard&&<CompanyReview data={dashboard} edit={m=>{
-            setEmpName(m.fullName);setEmpEmail(m.email);setEmpRole(m.roleTitle);setEmpDept(m.department);setDuties(m.responsibilities||'');
-            setEmpManager(m.managerId||'');setEmpSalary(m.monthlySalaryRupees);setEmpMetric(m.dailyTargetMetric);setEmpTarget(m.dailyTargetCount);
-            document.querySelector<HTMLInputElement>('input[placeholder="Full Name"]')?.focus();
-          }}/>}
-          {dashboard?.companyPulse && (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        {dashboard?.companyPulse && (
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="text-xs text-slate-500">Total Employees</div>
-              <div className="text-xl font-bold text-slate-900 mt-1">{dashboard.companyPulse.headcount}</div>
+              <div className="text-xs text-slate-500">Employees (Team Leads / IC)</div>
+              <div className="text-xl font-bold text-slate-900 mt-1">
+                {dashboard.companyPulse.headcount}{' '}
+                <span className="text-xs font-medium text-slate-500">
+                  ({dashboard.companyPulse.teamHandlingCount ?? 0} Lead / {dashboard.companyPulse.icCount ?? 0} IC)
+                </span>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="text-xs text-slate-500">Clients Handled</div>
+              <div className="text-xl font-bold text-slate-900 mt-1">
+                {(dashboard.companyPulse.clientsHandled || []).length}
+              </div>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="text-xs text-slate-500">Monthly Payroll</div>
@@ -215,7 +260,7 @@ export const AiCeoPage: React.FC = () => {
               <input type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700">Opening revenue at approval (₹)</span>
+              <span className="font-semibold text-slate-700">Achieved (₹)</span>
               <input type="number" value={achieved} onChange={(e) => setAchieved(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
             <label className="space-y-1">
@@ -231,21 +276,6 @@ export const AiCeoPage: React.FC = () => {
               <input type="number" value={interviewRate} onChange={(e) => setInterviewRate(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
           </div>
-          <label className="block">Last month of plan <input type="month" value={endMonth} onChange={e=>setEndMonth(e.target.value)} className="border rounded p-2"/></label>
-          <p className="text-xs">Defaults to 12 months including approval month. Opening revenue excludes collections recorded after approval. Editing an active plan keeps its start date.</p>
-          <label>Remaining weekdays from approval <input type="number" className="border rounded p-2 w-24" min="1" max="366" value={days} onChange={e=>setDays(+e.target.value)}/></label>
-          {preview&&<p role="status">Preview · {preview}</p>}
-          {dashboard?.progress?.monthly&&[dashboard.progress.monthly,...(dashboard.goalPlan?.pastPlans||[])].map((plan:any,index:number)=>{
-            const money=(n:number)=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'});
-            return <details key={plan.end} open={!index} className="rounded-xl border p-3 text-sm">
-              <summary className="cursor-pointer font-bold">{plan.closed?'Final results':'Revenue progress'} through {plan.end} · {money(plan.achieved)} of {money(plan.target)} ({plan.percent}%)</summary>
-              <p className="my-2">At month-end the remaining goal is shared equally across all months left. A surplus reduces future targets.</p>
-              <div className="overflow-x-auto"><table className="w-full text-right tabular-nums"><thead><tr><th className="text-left">Month</th><th>Target</th><th>Collected</th><th>Above / below</th></tr></thead>
-                <tbody>{plan.rows.map((r:any)=><tr key={r.month} className={r.state==='Current'?'bg-indigo-50 font-bold':'border-t'}><td className="text-left py-2">{r.month} · {r.state}</td><td>{money(r.goal)}</td><td>{r.state==='Planned'?'—':money(r.actual)}</td><td>{r.state==='Planned'?'—':money(r.variance)}</td></tr>)}</tbody>
-              </table></div>
-            </details>
-          })}
-          {dashboard?.progress&&<p>Approved plan · ₹{dashboard.progress.received} collected since approval · ₹{dashboard.progress.gap} remaining · {dashboard.progress.remaining} weekdays left · ₹{dashboard.progress.daily??'—'} per weekday needed</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => handleSavePlan(false)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
               Preview Plan
@@ -265,27 +295,69 @@ export const AiCeoPage: React.FC = () => {
           <form onSubmit={handleAddEmployee} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 text-xs">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <Users className="h-4 w-4 text-indigo-600" />
-              Add Employee (Roles, Salary &amp; Daily Target)
+              Add Employee (Admin Roster: Role, Reporting Lead &amp; Salary)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input placeholder="Responsibilities" className="rounded-xl border px-3 py-2" value={duties} onChange={e=>setDuties(e.target.value)}/>
-              <input required value={empName} onChange={(e) => setEmpName(e.target.value)} placeholder="Full Name" className="rounded-xl border border-slate-200 px-3 py-2" />
-              <input required type="email" value={empEmail} onChange={(e) => setEmpEmail(e.target.value)} placeholder="Work Email" className="rounded-xl border border-slate-200 px-3 py-2" />
-              <select value={empDept} onChange={(e) => setEmpDept(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2">
-                <option value="recruitment">Recruitment</option>
-                <option value="bd_sales">BD / Sales</option>
-                <option value="marketing">Marketing</option>
-                <option value="finance_cfo">Finance / CFO</option>
-                <option value="tech_cto">Tech / CTO</option>
-                <option value="leadership">Leadership</option>
-                <option value="operations">Operations</option>
-              </select>
-              <input required value={empRole} onChange={(e) => setEmpRole(e.target.value)} placeholder="Role Title (e.g. BD Manager)" className="rounded-xl border border-slate-200 px-3 py-2" />
-              <label>Reports to<select className="w-full border rounded-xl p-2" value={empManager} onChange={e=>setEmpManager(e.target.value)}><option value="">Director</option>{dashboard?.employees?.filter((m:any)=>m.email!==empEmail).map((m:any)=><option key={m._id} value={m._id}>{m.fullName} · {m.roleTitle}</option>)}</select></label>
-              <input type="number" value={empSalary} onChange={(e) => setEmpSalary(Number(e.target.value))} placeholder="Monthly Salary (₹)" className="rounded-xl border border-slate-200 px-3 py-2" />
-              <input value={empMetric} onChange={(e) => setEmpMetric(e.target.value)} placeholder="Daily KPI (e.g. Leads)" className="rounded-xl border border-slate-200 px-3 py-2" />
-              <input type="number" min={1} value={empTarget} onChange={(e) => setEmpTarget(Number(e.target.value))} placeholder="Daily Target Count" className="rounded-xl border border-slate-200 px-3 py-2" />
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Full Name</span>
+                <input required value={empName} onChange={(e) => setEmpName(e.target.value)} placeholder="e.g. Priya Sharma" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Work Email</span>
+                <input required type="email" value={empEmail} onChange={(e) => setEmpEmail(e.target.value)} placeholder="priya@company.com" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Department</span>
+                <select value={empDept} onChange={(e) => setEmpDept(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                  <option value="recruitment">Recruitment</option>
+                  <option value="bd_sales">BD / Sales</option>
+                  <option value="marketing">Marketing</option>
+                  <option value="finance_cfo">Finance / CFO</option>
+                  <option value="tech_cto">Tech / CTO</option>
+                  <option value="leadership">Leadership</option>
+                  <option value="operations">Operations</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Role Title</span>
+                <input required value={empRole} onChange={(e) => setEmpRole(e.target.value)} placeholder="e.g. Senior Recruiter / BD Lead" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Reports To (Type Lead Name to Select)</span>
+                <input
+                  list="ai-ceo-managers-list"
+                  value={empManagerInput}
+                  onChange={(e) => handleManagerInputChange(e.target.value)}
+                  placeholder="Type reporting lead name..."
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                />
+                <datalist id="ai-ceo-managers-list">
+                  <option value="Director" />
+                  {(dashboard?.employees || []).map((emp: any) => (
+                    <option key={emp._id} value={emp.fullName} />
+                  ))}
+                </datalist>
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Role Type (IC vs Team Handling)</span>
+                <select value={empType} onChange={(e) => setEmpType(e.target.value as 'ic' | 'team_lead')} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                  <option value="ic">Individual Contributor (IC)</option>
+                  <option value="team_lead">Team Handling Lead / Manager</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Current Monthly Salary (₹)</span>
+                <input type="number" min={0} value={empSalary} onChange={(e) => setEmpSalary(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700">Clients Handled (Comma Separated)</span>
+                <input value={empClients} onChange={(e) => setEmpClients(e.target.value)} placeholder="e.g. Acme, FinCorp" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
             </div>
+            <label className="block space-y-1">
+              <span className="font-semibold text-slate-700">Key Responsibilities</span>
+              <input value={empResp} onChange={(e) => setEmpResp(e.target.value)} placeholder="Role responsibilities..." className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+            </label>
             <button type="submit" className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">
               Save Employee to AI CEO
             </button>
@@ -293,39 +365,104 @@ export const AiCeoPage: React.FC = () => {
 
           <div className="space-y-4">
             <form onSubmit={handleAssignWork} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 text-xs">
-              <div className="text-sm font-bold text-slate-900">Manager / Lead Daily Requirement Assignment</div>
+              <div className="text-sm font-bold text-slate-900">Lead / Manager Requirement Assignment &amp; Daily Targets</div>
+              <p className="text-[11px] text-slate-500">
+                Reporting leads select an active Job Requirement, tag team members, and set daily IC &amp; team submission targets.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <select value={assignEmpId} onChange={(e) => setAssignEmpId(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2">
-                  <option value="">Select Employee</option>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">Active Job Requirement</span>
+                  <select
+                    value={assignReqId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setAssignReqId(id);
+                      const found = (dashboard?.requirements || []).find((r: any) => r._id === id);
+                      if (found && !assignTitle) setAssignTitle(found.title);
+                    }}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2"
+                  >
+                    <option value="">General / Non-Requirement Task</option>
+                    {(dashboard?.requirements || []).map((req: any) => (
+                      <option key={req._id} value={req._id}>{req.title}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">Assignment / Requirement Notes</span>
+                  <input value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} placeholder="e.g. Source 5 Java profiles" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">Individual Daily Target (IC)</span>
+                  <input type="number" min={0} value={assignIcTarget} onChange={(e) => setAssignIcTarget(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">Complete Team Daily Target (if Team Lead)</span>
+                  <input type="number" min={0} value={assignTeamTarget} onChange={(e) => setAssignTeamTarget(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </label>
+              </div>
+              <div className="space-y-1">
+                <span className="font-semibold text-slate-700">Tag Employees Working on This Requirement</span>
+                <div className="flex flex-wrap gap-2">
                   {(dashboard?.employees || []).map((emp: any) => (
-                    <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.department})</option>
+                    <label key={emp._id} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={taggedEmpIds.includes(emp._id)}
+                        onChange={() => toggleTaggedEmployee(emp._id)}
+                      />
+                      <span>{emp.fullName}</span>
+                    </label>
                   ))}
-                </select>
-                <select aria-label="Job requirement" value={requirement} className="rounded-xl border p-2" onChange={e=>{setRequirement(e.target.value);setAssignTitle(dashboard.requirements.find((r:any)=>r._id===e.target.value)?.title||'')}}><option value="">General task</option>{dashboard?.requirements?.map((r:any)=><option key={r._id} value={r._id}>{r.title}</option>)}</select>
-                <input value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} placeholder="Requirement / Daily Task Assigned" className="rounded-xl border border-slate-200 px-3 py-2" />
+                </div>
               </div>
               <button type="submit" className="rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800">
-                Assign Daily Mandate
+                Assign Requirement &amp; Targets
               </button>
             </form>
 
             <form onSubmit={handleSubmitStandup} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 text-xs">
-              <div className="text-sm font-bold text-slate-900">Employee Daily EOD Status Update</div>
+              <div className="text-sm font-bold text-slate-900">Employee Daily EOD Status Update (ATS Reconciled)</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <select value={standupEmpId} onChange={(e) => setStandupEmpId(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2">
-                  <option value="">Select Employee</option>
-                  {(dashboard?.employees || []).map((emp: any) => (
-                    <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.dailyTargetMetric}: {emp.dailyTargetCount})</option>
-                  ))}
-                </select>
-                <input type="number" min={0} value={standupAchieved} onChange={(e) => setStandupAchieved(Number(e.target.value))} placeholder="Target Achieved Today" className="rounded-xl border border-slate-200 px-3 py-2" />
-                <input type="number" min={0} value={standupLeads} onChange={(e) => setStandupLeads(Number(e.target.value))} placeholder="Leads Brought Today" className="rounded-xl border border-slate-200 px-3 py-2" />
-                <input type="number" min={0} value={standupSubmissions} onChange={(e) => setStandupSubmissions(Number(e.target.value))} placeholder="CV Submissions Today" className="rounded-xl border border-slate-200 px-3 py-2" />
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">Employee</span>
+                  <select value={standupEmpId} onChange={(e) => setStandupEmpId(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                    <option value="">Select Employee</option>
+                    {(dashboard?.employees || []).map((emp: any) => (
+                      <option key={emp._id} value={emp._id}>{emp.fullName} (Reports to: {emp.reportingManagerName})</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">Total Target Achieved Today</span>
+                  <input type="number" min={0} value={standupAchieved} onChange={(e) => setStandupAchieved(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">BD / Marketing Leads Brought Today</span>
+                  <input type="number" min={0} value={standupLeads} onChange={(e) => setStandupLeads(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700">CV Submissions Claimed Today</span>
+                  <input type="number" min={0} value={standupSubmissions} onChange={(e) => setStandupSubmissions(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                </label>
               </div>
-              <input value={standupSummary} onChange={(e) => setStandupSummary(e.target.value)} placeholder="Today's work summary & blockers..." className="w-full rounded-xl border border-slate-200 px-3 py-2" />
-              <button type="submit" className="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">
-                Submit EOD &amp; Run AI CEO Review
-              </button>
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-700">Work Summary &amp; Blockers</span>
+                <input value={standupSummary} onChange={(e) => setStandupSummary(e.target.value)} placeholder="Describe today's work and any blockers..." className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-700">Reason if EOD Count Differs from Workezzy ATS (Optional)</span>
+                <input value={standupDiscrepancyReason} onChange={(e) => setStandupDiscrepancyReason(e.target.value)} placeholder="e.g. 1 CV shared via client email, pending ATS upload" className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+              </label>
+              <label className="inline-flex items-center gap-2 text-slate-700">
+                <input type="checkbox" checked={standupVisibleToSuperior} onChange={(e) => setStandupVisibleToSuperior(e.target.checked)} />
+                <span>Also share EOD update with superior above reporting lead</span>
+              </label>
+              <div>
+                <button type="submit" className="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">
+                  Submit EOD &amp; Run AI CEO Review
+                </button>
+              </div>
             </form>
           </div>
         </div>
@@ -333,18 +470,36 @@ export const AiCeoPage: React.FC = () => {
         {dashboard && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-              <h2 className="text-sm font-bold text-slate-900">AI CEO Daily Standup Reviews</h2>
-              <p>Today’s assignments</p>
-                {dashboard.assignments?.map((a:any)=><p key={a._id}>{a.assigneeName} · {a.assignmentTitle}</p>)}
-                <p>Waiting for updates · {dashboard.companyPulse?.missingStandupEmployees?.map((m:any)=>m.fullName).join(', ')||'None'}</p>
-                {(dashboard.standups || []).length === 0 && <p className="text-xs text-slate-400">No standups logged today yet.</p>}
+              <h2 className="text-sm font-bold text-slate-900">AI CEO Daily Standup &amp; ATS Reconciliation</h2>
+              {(dashboard.standups || []).length === 0 && <p className="text-xs text-slate-400">No standups logged today yet.</p>}
               {(dashboard.standups || []).map((s: any) => (
-                <div key={s._id} className={`rounded-xl border p-3 text-xs space-y-1 ${s.ceoFeedbackType === 'appreciation' ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}>
+                <div key={s._id} className={`rounded-xl border p-3 text-xs space-y-1.5 ${s.ceoFeedbackType === 'appreciation' ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}>
                   <div className="font-bold flex items-center gap-1.5 text-slate-900">
                     {s.ceoFeedbackType === 'appreciation' ? <Award className="h-4 w-4 text-emerald-600" /> : <MessageSquareWarning className="h-4 w-4 text-amber-600" />}
-                    {s.employeeName} ({s.department})
+                    {s.employeeName} ({s.department}) · Lead: {s.reportingManagerName || 'Director'}
                   </div>
-                  <div className="text-slate-700">{s.ceoMessage}</div><p>{s.evidence}</p><p>{s.tip}</p><p>{s.completedSummary}</p>{s.employeeReply&&<p>Reply · {s.employeeReply}</p>}
+                  <div className="text-slate-700">{s.ceoMessage}</div>
+                  {s.atsDiscrepancyCount !== 0 && (
+                    <div className="rounded-lg bg-rose-100 border border-rose-200 px-2.5 py-1.5 text-rose-800">
+                      <strong>ATS Mismatch:</strong> Claimed {s.submissionsCount} vs ATS {s.atsVerifiedSubmissionsCount ?? 0} (Diff: {s.atsDiscrepancyCount > 0 ? `+${s.atsDiscrepancyCount}` : s.atsDiscrepancyCount})
+                      {s.atsDiscrepancyReason && <div className="mt-0.5">Reason: {s.atsDiscrepancyReason}</div>}
+                    </div>
+                  )}
+                  {s.employeeReply ? (
+                    <div className="text-[11px] text-slate-600 bg-white/70 rounded p-1.5">Reply: {s.employeeReply}</div>
+                  ) : (s.ceoFeedbackType === 'question' || s.atsDiscrepancyCount !== 0) && (
+                    <div className="flex gap-1.5 pt-1">
+                      <input
+                        value={replyByStandupId[s._id] || ''}
+                        onChange={(e) => setReplyByStandupId((p) => ({ ...p, [s._id]: e.target.value }))}
+                        placeholder="Explain difference / reply to lead..."
+                        className="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px]"
+                      />
+                      <button type="button" onClick={() => handleReplyStandup(s._id)} className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white">
+                        Reply
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -65,18 +65,24 @@ export const workezzy3Api = {
     department: string;
     roleTitle: string;
     responsibilities?: string;
-    managerId?:string;
+    managerId?: string;
     reportingManagerName?: string;
+    contributorType?: 'ic' | 'team_lead';
+    isTeamHandling?: boolean;
+    clientsHandled?: string[];
     monthlySalaryRupees?: number;
     dailyTargetMetric?: string;
     dailyTargetCount?: number;
+    teamDailyTargetCount?: number;
   }) => api.post('/ai-ceo/employees', payload).then((r) => r.data),
   createAiCeoAssignment: (payload: {
     managerName: string;
     assigneeEmployeeId: string;
+    taggedEmployeeIds?: string[];
     requirementId?: string;
     assignmentTitle: string;
     targetCount?: number;
+    teamTargetCount?: number;
   }) => api.post('/ai-ceo/assignments', payload).then((r) => r.data),
   submitAiCeoStandup: (payload: {
     employeeId: string;
@@ -84,6 +90,8 @@ export const workezzy3Api = {
     achievedCount: number;
     leadsBroughtCount?: number;
     submissionsCount?: number;
+    atsDiscrepancyReason?: string;
+    visibleToSuperior?: boolean;
     blockers?: string;
   }) => api.post('/ai-ceo/standups', payload).then((r) => r.data),
   replyAiCeoStandup: (standupId: string, employeeReply: string) =>
