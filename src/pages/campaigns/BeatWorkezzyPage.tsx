@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
+import { useAuthStore } from '../../store/authStore';
 import { Trophy, Timer, ShieldCheck, CheckCircle2, Share2, ArrowRight, Sparkles } from 'lucide-react';
 
 export const BeatWorkezzyPage: React.FC = () => {
+  const signedIn = useAuthStore(s => s.isAuthenticated);
   const [stats, setStats] = useState<any>(null);
   const [category, setCategory] = useState<'it' | 'non_it'>('it');
   const [packages, setPackages] = useState<any[]>([]);
@@ -16,11 +18,12 @@ export const BeatWorkezzyPage: React.FC = () => {
 
   useEffect(() => {
     api.get('/growth/challenge/stats').then((r) => setStats(r.data)).catch(() => undefined);
+    if (!signedIn) { setPackages([]); return; }
     api
       .get(`/growth/challenge/packages?category=${category}`)
       .then((r) => setPackages(r.data?.packages || []))
       .catch(() => setPackages([]));
-  }, [category]);
+  }, [category, signedIn]);
 
   useEffect(() => {
     if (!activeSession || result) return;
@@ -146,7 +149,7 @@ export const BeatWorkezzyPage: React.FC = () => {
 
             {packages.length === 0 ? (
               <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-6 text-center text-sm text-slate-400">
-                Approved challenge packages are being prepared by Super Admin, or sign in to view available challenges.
+                {signedIn ? 'No challenges available in this category.' : <Link className="text-indigo-300 underline" to="/agency/login">Sign in to view available challenges</Link>}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

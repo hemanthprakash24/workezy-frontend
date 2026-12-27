@@ -1,3 +1,4 @@
+import {DailyCheckin} from './DailyCheckin';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -34,6 +35,8 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
   const location = useLocation();
   const path = location.pathname;
   const search = location.search;
+  const [menuOpen, setMenuOpen] = useState(false);
+  React.useEffect(() => setMenuOpen(false), [path, search, activeSection]);
 
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const toggleGroup = (key: string) =>
@@ -49,6 +52,7 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
   const GroupHeader: React.FC<{ id: string; label: string }> = ({ id, label }) => (
     <button
       type="button"
+      aria-expanded={!collapsed[id]}
       onClick={() => toggleGroup(id)}
       className="w-full flex items-center justify-between px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600"
     >
@@ -70,9 +74,18 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
 
   return (
     <aside className="w-full lg:w-64 shrink-0">
-      <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto space-y-4">
+      <DailyCheckin/>
+      <button type="button" aria-controls="hiresmart-menu" aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(open => !open)}
+        className="flex w-full items-center justify-between rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 lg:hidden">
+        HireSmart Workspace
+        <span className="flex items-center gap-2 text-indigo-700">{menuOpen ? 'Close menu' : 'Menu'} <ChevronDown className={menuOpen ? 'h-4 w-4 rotate-180' : 'h-4 w-4'} /></span>
+      </button>
+      <div id="hiresmart-menu" onClick={event => {
+        if ((event.target as HTMLElement).closest('a,button:not([aria-expanded])')) setMenuOpen(false);
+      }} className={`${menuOpen ? 'block' : 'hidden'} lg:block rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto space-y-4`}>
         {/* Workspace Identity */}
-        <div className="rounded-xl bg-gradient-to-br from-indigo-50 via-white to-slate-50 border border-indigo-100 px-3 py-2.5">
+        <div className="hidden lg:block rounded-xl bg-gradient-to-br from-indigo-50 via-white to-slate-50 border border-indigo-100 px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold tracking-tight text-slate-900">
               HireSmart Workspace
@@ -85,6 +98,7 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
             Workezzy 2.0 · Intelligence behind every hire
           </p>
         </div>
+
 
         {/* WORKSPACE */}
         <div>

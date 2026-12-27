@@ -176,12 +176,12 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-2 text-xs">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
-                <span className="font-semibold text-slate-800">
+                <span className="hidden max-w-36 truncate font-semibold text-slate-800 sm:inline">
                   {user.fullName
                     ? user.fullName.replace(/\b\w/g, (c) => c.toUpperCase())
                     : ''}
                 </span>
-                <span className="rounded bg-slate-200 px-1.5 py-0.5 font-medium text-slate-700">
+                <span className="whitespace-nowrap rounded bg-slate-200 px-1.5 py-0.5 font-medium text-slate-700">
                   {user.role === 'agency_admin'
                     ? 'Agency Admin'
                     : user.role === 'super_admin'
@@ -193,7 +193,7 @@ export const Navbar: React.FC = () => {
               </div>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-2 sm:px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
               >
                 <LogOut className="h-3.5 w-3.5" /> Sign Out
               </button>

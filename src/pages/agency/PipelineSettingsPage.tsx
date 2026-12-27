@@ -144,7 +144,7 @@ export const PipelineSettingsPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto" role="region" aria-label="Pipeline statuses" tabIndex={0}>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
                 <tr>

@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/client';
+import { useAuthStore } from '../../store/authStore';
+import { Link } from 'react-router-dom';
 import { Users, Link2, IndianRupee } from 'lucide-react';
 
 export const PartnerPortalPage: React.FC = () => {
+  const signedIn = useAuthStore(s => s.isAuthenticated);
   const [dashboard, setDashboard] = useState<any>(null);
   const [category, setCategory] = useState<'b2b_sales' | 'career_partner'>('b2b_sales');
   const [orgName, setOrgName] = useState('');
@@ -16,8 +19,9 @@ export const PartnerPortalPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    if (signedIn) loadDashboard();
+    else setDashboard(null);
+  }, [signedIn]);
 
   const registerPartner = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +48,15 @@ export const PartnerPortalPage: React.FC = () => {
 
         {error && <div className="rounded-xl bg-rose-950/60 border border-rose-500/40 p-4 text-sm">{error}</div>}
 
-        {!dashboard ? (
+        {!signedIn ? (
+          <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
+            <h2 className="text-lg font-semibold">Sign in to apply or view your partner dashboard</h2>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link className="rounded-lg bg-indigo-600 px-4 py-3 text-white" to="/agency/login">Agency login</Link>
+              <Link className="rounded-lg border border-slate-500 px-4 py-3 text-white" to="/candidate/login">Candidate login</Link>
+            </div>
+          </section>
+        ) : !dashboard ? (
           <form onSubmit={registerPartner} className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
             <h2 className="text-lg font-semibold">Apply as a Distribution Partner</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

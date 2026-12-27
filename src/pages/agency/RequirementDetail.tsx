@@ -1351,6 +1351,10 @@ export const RequirementDetail: React.FC = () => {
                         </div>
                         {m.isRevealed && m.candidateId && (
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <button type="button" className="rounded-lg border bg-white p-2 text-xs text-indigo-700" onClick={async()=>{
+                              try{await api.post('/career-agent/matches/'+m.matchId+'/invite');setNotice('Invitation added to Career Agent.')}
+                              catch(e:any){setNotice(e.response?.data?.message||'Invitation unavailable.')}
+                            }}>Invite via Career Agent</button>
                             <button
                               type="button"
                               onClick={async () => {

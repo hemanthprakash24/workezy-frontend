@@ -47,7 +47,7 @@ export const workezzy3Api = {
 
   // AI CEO
   getAiCeoDashboard: () => api.get('/ai-ceo/dashboard').then((r) => r.data),
-  saveAiCeoGoalPlan: (payload: { workdays?:number; team?:Array<{id:string;role:string;contacts:number}>;
+  saveAiCeoGoalPlan: (payload: { endMonth?:string;workdays?:number; team?:Array<{id:string;role:string;contacts:number}>;
     annualRevenueTargetRupees: number;
     achievedRevenueRupees?: number;
     averageFeePerPlacementRupees: number;
@@ -65,6 +65,7 @@ export const workezzy3Api = {
     department: string;
     roleTitle: string;
     responsibilities?: string;
+    managerId?:string;
     reportingManagerName?: string;
     monthlySalaryRupees?: number;
     dailyTargetMetric?: string;

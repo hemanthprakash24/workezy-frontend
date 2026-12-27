@@ -1,3 +1,4 @@
+import {Mentor,Practice} from '../../components/Mentor';
 import React, { useEffect, useState } from 'react';
 import { workezzy3Api } from '../../api/workezzy3Api';
 import { Sparkles, ShieldCheck, CheckCircle2, Clock, AlertTriangle, Lock } from 'lucide-react';
@@ -8,6 +9,7 @@ export const CareerAgentPage: React.FC = () => {
   const [locations,setLocations]=useState('');
   const [targetRole, setTargetRole] = useState('');
   const [targetSalary, setTargetSalary] = useState(0);
+  const [prep,setPrep]=useState(true);
   const [autoApply, setAutoApply] = useState(false);
   const [reverseOptIn, setReverseOptIn] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -22,7 +24,7 @@ export const CareerAgentPage: React.FC = () => {
         setLocations((data.profile.targetLocations||[]).join(', '));
         setTargetRole(data.profile.targetRole || '');
         setTargetSalary(data.profile.targetSalaryMinLakhs || 0);
-        setAutoApply(Boolean(data.profile.consents?.autoApplyEnabled));
+        setPrep(data.profile.consents?.allowInterviewPrep!==false);setAutoApply(Boolean(data.profile.consents?.autoApplyEnabled));
         setReverseOptIn(Boolean(data.profile.consents?.reverseRecruitmentOptIn));
       }
     } catch (err: any) {
@@ -44,7 +46,7 @@ export const CareerAgentPage: React.FC = () => {
         targetRole,targetLocations:locations.split(',').map(s=>s.trim()).filter(Boolean),
         targetSalaryMinLakhs: targetSalary,
         consents: {
-          autoApplyEnabled: autoApply,
+          autoApplyEnabled: autoApply, allowInterviewPrep:prep,
           reverseRecruitmentOptIn: reverseOptIn,
         },
       });
@@ -125,11 +127,13 @@ export const CareerAgentPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-4 text-xs">
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" checked={autoApply} onChange={(e) => setAutoApply(e.target.checked)} />
-              <span>Allow Auto-Apply (when platform flag enabled; otherwise Review-First)</span>
+              <span>Allow automatic applications to eligible Workezzy jobs with active Job Assist</span>
             </label>
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" checked={reverseOptIn} onChange={(e) => setReverseOptIn(e.target.checked)} />
               <span>Opt-in to Reverse Recruitment Invites</span>
+            </label>
+            <label className="inline-flex items-center gap-2"><input type="checkbox" checked={prep} onChange={e=>setPrep(e.target.checked)}/>Interview practice
             </label>
           </div>
           <button type="submit" disabled={saving} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
@@ -138,6 +142,7 @@ export const CareerAgentPage: React.FC = () => {
           {saved && !error && <p role="status" className="text-sm font-medium text-emerald-700">Career preferences saved.</p>}
         </form>
 
+        {dashboard&&<Mentor data={dashboard}/>}
         {dashboard && <section className="rounded-2xl bg-white p-5 border space-y-3">
           <h2 className="font-bold">Open roles matching your saved preferences</h2>
           {!dashboard.recommendations?.length&&<p>Save a target role to see available jobs. No new matches yet.</p>}
@@ -145,8 +150,10 @@ export const CareerAgentPage: React.FC = () => {
             <strong>{job.title} · {job.location}</strong>
             <p>Skills on your profile · {job.matched.join(', ')||'No exact matches'}</p>
             {!!job.gaps.length&&<p>Check against your experience · {job.gaps.join(', ')}</p>}
-            <p>Interview practice · {job.practice}</p>
-            <button className="text-indigo-700 font-semibold" onClick={async()=>{try{await workezzy3Api.queueCareerAgentApplication({requirementId:job.id,mode:'review_first'});await load()}catch{setError('Unable to queue this job. Refresh to check availability.')}}}>Queue for review</button>
+            {job.practice&&<p>Interview practice · {job.practice}</p>}
+            {!!job.missing?.length&&<p>Mandatory skills without an exact profile match · {job.missing.join(', ')}</p>}
+            <Practice job={job}/>
+            {job.link?<a href={job.link} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">Continue on {new URL(job.link).hostname} · submit there yourself</a>:<button className="text-indigo-700 font-semibold" onClick={async()=>{try{await workezzy3Api.queueCareerAgentApplication({requirementId:job.id,mode:'review_first'});await load()}catch{setError('Unable to queue this job. Refresh to check availability.')}}}>Queue for review</button>}
           </article>)}
         </section>}
         {dashboard && (
@@ -177,7 +184,7 @@ export const CareerAgentPage: React.FC = () => {
                   <div className="text-slate-600">{app.tailoredSummary}</div>
                   {(app.interviewQuestions || []).length > 0 && (
                     <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-700">
-                      {app.interviewQuestions.slice(0, 3).map((q: string) => (
+                      {app.interviewQuestions.map((q: string) => (
                         <li key={q}>{q}</li>
                       ))}
                     </ul>

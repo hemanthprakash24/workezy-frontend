@@ -138,7 +138,7 @@ export const ExchangePage: React.FC = () => {
               Workezzy Exchange
             </h1>
             <p className="text-xs sm:text-sm text-[#64748B] mt-1">
-              Paid-only, client-anonymous B2B agency collaboration network. Incoming requests are unlimited and free.
+              Collaborate with other subscribed agencies while keeping client names private. Every paid plan includes unlimited incoming requests.
             </p>
           </div>
           {isSubscribed && (

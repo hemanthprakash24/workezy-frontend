@@ -1,3 +1,4 @@
+import {CompanyReview} from '../../components/CompanyReview';
 import React, { useEffect, useState } from 'react';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import { workezzy3Api } from '../../api/workezzy3Api';
@@ -13,11 +14,16 @@ export const AiCeoPage: React.FC = () => {
   const [interviewRate, setInterviewRate] = useState(35);
 
   // Employee Directory form
+  const [duties,setDuties]=useState('');
+  const [endMonth,setEndMonth]=useState('');
+  const [days,setDays]=useState(250);
+  const [preview,setPreview]=useState('');
   const [empName, setEmpName] = useState('');
   const [empEmail, setEmpEmail] = useState('');
   const [empDept, setEmpDept] = useState('recruitment');
   const [empRole, setEmpRole] = useState('');
-  const [empManager, setEmpManager] = useState('Founder / CEO');
+  const [empManager, setEmpManager] = useState('');
+  const [requirement,setRequirement]=useState('');
   const [empSalary, setEmpSalary] = useState(40000);
   const [empMetric, setEmpMetric] = useState('CVs Submitted');
   const [empTarget, setEmpTarget] = useState(5);
@@ -39,7 +45,7 @@ export const AiCeoPage: React.FC = () => {
       const data = await workezzy3Api.getAiCeoDashboard();
       setDashboard(data);
       if (data.goalPlan) {
-        setTarget(data.goalPlan.annualRevenueTargetRupees);
+        setEndMonth(data.progress?.monthly?.closed?'':data.progress?.monthly?.end||''); setDays(data.goalPlan.workdays||250); setTarget(data.goalPlan.annualRevenueTargetRupees);
         setAchieved(data.goalPlan.achievedRevenueRupees);
         setAvgFee(data.goalPlan.averageFeePerPlacementRupees);
         setOfferRate(data.goalPlan.offerToPlacementRatePercent);
@@ -61,7 +67,8 @@ export const AiCeoPage: React.FC = () => {
   const handleSavePlan = async (approve: boolean) => {
     setError(null);
     try {
-      await workezzy3Api.saveAiCeoGoalPlan({
+      const result=await workezzy3Api.saveAiCeoGoalPlan({
+        endMonth:endMonth||undefined,workdays:days,team:dashboard?.goalPlan?.team??[],
         annualRevenueTargetRupees: target,
         achievedRevenueRupees: achieved,
         averageFeePerPlacementRupees: avgFee,
@@ -69,7 +76,8 @@ export const AiCeoPage: React.FC = () => {
         interviewToOfferRatePercent: interviewRate,
         approve,
       });
-      await load();
+      setPreview(approve?'':result.goalPlan.formulaSummary);
+      if(approve) await load();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not save AI CEO goal plan.');
     }
@@ -83,13 +91,13 @@ export const AiCeoPage: React.FC = () => {
         fullName: empName,
         email: empEmail,
         department: empDept,
-        roleTitle: empRole,
-        reportingManagerName: empManager,
+        roleTitle: empRole,responsibilities:duties,
+        managerId: empManager,
         monthlySalaryRupees: empSalary,
         dailyTargetMetric: empMetric,
         dailyTargetCount: empTarget,
       });
-      setEmpName('');
+      setEmpName('');setDuties('');
       setEmpEmail('');
       setEmpRole('');
       await load();
@@ -104,7 +112,7 @@ export const AiCeoPage: React.FC = () => {
     setError(null);
     try {
       await workezzy3Api.createAiCeoAssignment({
-        managerName: 'Reporting Lead',
+        managerName:'Director',requirementId:requirement||undefined,
         assigneeEmployeeId: assignEmpId,
         assignmentTitle: assignTitle,
       });
@@ -164,7 +172,12 @@ export const AiCeoPage: React.FC = () => {
           </div>
         )}
 
-        {dashboard?.companyPulse && (
+        {dashboard&&<CompanyReview data={dashboard} edit={m=>{
+            setEmpName(m.fullName);setEmpEmail(m.email);setEmpRole(m.roleTitle);setEmpDept(m.department);setDuties(m.responsibilities||'');
+            setEmpManager(m.managerId||'');setEmpSalary(m.monthlySalaryRupees);setEmpMetric(m.dailyTargetMetric);setEmpTarget(m.dailyTargetCount);
+            document.querySelector<HTMLInputElement>('input[placeholder="Full Name"]')?.focus();
+          }}/>}
+          {dashboard?.companyPulse && (
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="text-xs text-slate-500">Total Employees</div>
@@ -202,7 +215,7 @@ export const AiCeoPage: React.FC = () => {
               <input type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700">Achieved (₹)</span>
+              <span className="font-semibold text-slate-700">Opening revenue at approval (₹)</span>
               <input type="number" value={achieved} onChange={(e) => setAchieved(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
             <label className="space-y-1">
@@ -218,6 +231,21 @@ export const AiCeoPage: React.FC = () => {
               <input type="number" value={interviewRate} onChange={(e) => setInterviewRate(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
             </label>
           </div>
+          <label className="block">Last month of plan <input type="month" value={endMonth} onChange={e=>setEndMonth(e.target.value)} className="border rounded p-2"/></label>
+          <p className="text-xs">Defaults to 12 months including approval month. Opening revenue excludes collections recorded after approval. Editing an active plan keeps its start date.</p>
+          <label>Remaining weekdays from approval <input type="number" className="border rounded p-2 w-24" min="1" max="366" value={days} onChange={e=>setDays(+e.target.value)}/></label>
+          {preview&&<p role="status">Preview · {preview}</p>}
+          {dashboard?.progress?.monthly&&[dashboard.progress.monthly,...(dashboard.goalPlan?.pastPlans||[])].map((plan:any,index:number)=>{
+            const money=(n:number)=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'});
+            return <details key={plan.end} open={!index} className="rounded-xl border p-3 text-sm">
+              <summary className="cursor-pointer font-bold">{plan.closed?'Final results':'Revenue progress'} through {plan.end} · {money(plan.achieved)} of {money(plan.target)} ({plan.percent}%)</summary>
+              <p className="my-2">At month-end the remaining goal is shared equally across all months left. A surplus reduces future targets.</p>
+              <div className="overflow-x-auto"><table className="w-full text-right tabular-nums"><thead><tr><th className="text-left">Month</th><th>Target</th><th>Collected</th><th>Above / below</th></tr></thead>
+                <tbody>{plan.rows.map((r:any)=><tr key={r.month} className={r.state==='Current'?'bg-indigo-50 font-bold':'border-t'}><td className="text-left py-2">{r.month} · {r.state}</td><td>{money(r.goal)}</td><td>{r.state==='Planned'?'—':money(r.actual)}</td><td>{r.state==='Planned'?'—':money(r.variance)}</td></tr>)}</tbody>
+              </table></div>
+            </details>
+          })}
+          {dashboard?.progress&&<p>Approved plan · ₹{dashboard.progress.received} collected since approval · ₹{dashboard.progress.gap} remaining · {dashboard.progress.remaining} weekdays left · ₹{dashboard.progress.daily??'—'} per weekday needed</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => handleSavePlan(false)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
               Preview Plan
@@ -240,6 +268,7 @@ export const AiCeoPage: React.FC = () => {
               Add Employee (Roles, Salary &amp; Daily Target)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input placeholder="Responsibilities" className="rounded-xl border px-3 py-2" value={duties} onChange={e=>setDuties(e.target.value)}/>
               <input required value={empName} onChange={(e) => setEmpName(e.target.value)} placeholder="Full Name" className="rounded-xl border border-slate-200 px-3 py-2" />
               <input required type="email" value={empEmail} onChange={(e) => setEmpEmail(e.target.value)} placeholder="Work Email" className="rounded-xl border border-slate-200 px-3 py-2" />
               <select value={empDept} onChange={(e) => setEmpDept(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2">
@@ -252,7 +281,7 @@ export const AiCeoPage: React.FC = () => {
                 <option value="operations">Operations</option>
               </select>
               <input required value={empRole} onChange={(e) => setEmpRole(e.target.value)} placeholder="Role Title (e.g. BD Manager)" className="rounded-xl border border-slate-200 px-3 py-2" />
-              <input value={empManager} onChange={(e) => setEmpManager(e.target.value)} placeholder="Reporting Manager" className="rounded-xl border border-slate-200 px-3 py-2" />
+              <label>Reports to<select className="w-full border rounded-xl p-2" value={empManager} onChange={e=>setEmpManager(e.target.value)}><option value="">Director</option>{dashboard?.employees?.filter((m:any)=>m.email!==empEmail).map((m:any)=><option key={m._id} value={m._id}>{m.fullName} · {m.roleTitle}</option>)}</select></label>
               <input type="number" value={empSalary} onChange={(e) => setEmpSalary(Number(e.target.value))} placeholder="Monthly Salary (₹)" className="rounded-xl border border-slate-200 px-3 py-2" />
               <input value={empMetric} onChange={(e) => setEmpMetric(e.target.value)} placeholder="Daily KPI (e.g. Leads)" className="rounded-xl border border-slate-200 px-3 py-2" />
               <input type="number" min={1} value={empTarget} onChange={(e) => setEmpTarget(Number(e.target.value))} placeholder="Daily Target Count" className="rounded-xl border border-slate-200 px-3 py-2" />
@@ -272,6 +301,7 @@ export const AiCeoPage: React.FC = () => {
                     <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.department})</option>
                   ))}
                 </select>
+                <select aria-label="Job requirement" value={requirement} className="rounded-xl border p-2" onChange={e=>{setRequirement(e.target.value);setAssignTitle(dashboard.requirements.find((r:any)=>r._id===e.target.value)?.title||'')}}><option value="">General task</option>{dashboard?.requirements?.map((r:any)=><option key={r._id} value={r._id}>{r.title}</option>)}</select>
                 <input value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} placeholder="Requirement / Daily Task Assigned" className="rounded-xl border border-slate-200 px-3 py-2" />
               </div>
               <button type="submit" className="rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800">
@@ -304,14 +334,17 @@ export const AiCeoPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
               <h2 className="text-sm font-bold text-slate-900">AI CEO Daily Standup Reviews</h2>
-              {(dashboard.standups || []).length === 0 && <p className="text-xs text-slate-400">No standups logged today yet.</p>}
+              <p>Today’s assignments</p>
+                {dashboard.assignments?.map((a:any)=><p key={a._id}>{a.assigneeName} · {a.assignmentTitle}</p>)}
+                <p>Waiting for updates · {dashboard.companyPulse?.missingStandupEmployees?.map((m:any)=>m.fullName).join(', ')||'None'}</p>
+                {(dashboard.standups || []).length === 0 && <p className="text-xs text-slate-400">No standups logged today yet.</p>}
               {(dashboard.standups || []).map((s: any) => (
                 <div key={s._id} className={`rounded-xl border p-3 text-xs space-y-1 ${s.ceoFeedbackType === 'appreciation' ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}>
                   <div className="font-bold flex items-center gap-1.5 text-slate-900">
                     {s.ceoFeedbackType === 'appreciation' ? <Award className="h-4 w-4 text-emerald-600" /> : <MessageSquareWarning className="h-4 w-4 text-amber-600" />}
                     {s.employeeName} ({s.department})
                   </div>
-                  <div className="text-slate-700">{s.ceoMessage}</div>
+                  <div className="text-slate-700">{s.ceoMessage}</div><p>{s.evidence}</p><p>{s.tip}</p><p>{s.completedSummary}</p>{s.employeeReply&&<p>Reply · {s.employeeReply}</p>}
                 </div>
               ))}
             </div>
