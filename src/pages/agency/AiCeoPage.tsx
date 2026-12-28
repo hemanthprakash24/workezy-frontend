@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
+import { ExecutiveInsights } from '../../components/ExecutiveInsights';
 import { workezzy3Api } from '../../api/workezzy3Api';
 import { Brain, Target, CheckCircle2, AlertTriangle, ShieldAlert, MessageSquareWarning, Award } from 'lucide-react';
 
@@ -140,6 +141,8 @@ export const AiCeoPage: React.FC = () => {
           </div>
         )}
 
+        {dashboard && <ExecutiveInsights version={dashboard}/>}
+        <div id="company-pulse" />
         {dashboard?.companyPulse && (
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
