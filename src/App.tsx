@@ -28,6 +28,7 @@ import { HireSmartLandingPage } from './pages/hiresmart/HireSmartLandingPage';
 import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
 import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
+import { CyberShieldPublic } from './pages/CyberShieldPublic';
 
 const CandidateDashboard = lazy(() => import('./pages/candidate/CandidateDashboard').then((m) => ({ default: m.CandidateDashboard })));
 const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard').then((m) => ({ default: m.AgencyDashboard })));
@@ -104,6 +105,7 @@ export const App: React.FC = () => {
             <Route path="/beat-workezzy" element={<BeatWorkezzyPage />} />
             <Route path="/resume-readiness" element={<ResumeReadinessPage />} />
             <Route path="/partners" element={<PartnerPortalPage />} />
+            <Route path="/cybershield" element={<CyberShieldPublic />} />
             <Route path="/admin/cybershield" element={<ProtectedRoute allowedRoles={['super_admin']}><CyberShieldAdmin /></ProtectedRoute>} />
             <Route
               path="/admin/growth"
