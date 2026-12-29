@@ -79,8 +79,14 @@ function Check({example,demo,data,updated}:{example:Example;demo:boolean;data:Da
     <button className={btn} disabled={busy}>{demo?'Run simulation':'Send for review'}</button>
     {error&&<p role="alert">{error}</p>}
     {result&&<div role="status" className="rounded-xl bg-slate-50 p-4 space-y-2">
-      <strong>{demo?'Simulation · ':''}{result.decision}</strong><p>{result.scope}</p>
+      <strong>{demo?'Simulation · ':''}{result.decision}{typeof result.riskScore==='number'?` · Risk ${result.riskScore}/100`:''}</strong><p>{result.scope}</p>
       {result.findings.map((f,i)=><p key={i}>{f}</p>)}<p>{result.advice}</p>
+      {result.tamilAdvice&&<div className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-amber-950 space-y-1">
+        <p className="font-semibold">{result.tamilAdvice}</p>
+        {typeof window!=='undefined'&&'speechSynthesis' in window&&<button type="button" className="text-xs font-semibold text-indigo-700 underline" onClick={()=>{
+          const u=new SpeechSynthesisUtterance(result.tamilAdvice!);u.lang='ta-IN';window.speechSynthesis.speak(u);
+        }}>தமிழ் எச்சரிக்கையைக் கேட்க (Listen)</button>}
+      </div>}
     </div>}
   </form>
 }
@@ -91,6 +97,8 @@ export default function AddOns(){
   const tab=path===base?'overview':path.slice(base.length+1);
   const [data,set]=useState<Dashboard>(),[error,fail]=useState(''),[refresh,reload]=useState(0);
   const [busy,wait]=useState(false),[engine,choose]=useState(1);
+  const [lang,setLang]=useState<'en'|'ta'>('en');
+  const [sosResult,setSosResult]=useState<{helpline:string;portal:string;checklist:string[]}|null>(null);
   const update=()=>reload(i=>i+1);
   useEffect(()=>{
     let live=true;
@@ -117,10 +125,15 @@ export default function AddOns(){
       {!data&&!error&&<p role="status">Loading availability…</p>}
       {path==='/agency/addons'?<Catalog data={data}/>:<>
         <Link to="/agency/addons" className="flex items-center gap-2 text-indigo-700"><ArrowLeft size={16}/> All add-ons</Link>
-        <header className="space-y-2 bg-slate-950 text-white p-6 rounded-2xl">
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck/> CyberShield AI</h1>
-          <p>In development · On-demand checks only. Continuous protection is unavailable.</p>
-          {data&&<p className="text-indigo-200">{active?'Paid subscription active':sub?'Subscription inactive':'No subscription'} {sub&&' · Term ends '+new Date(sub.expiresAt).toLocaleString()}</p>}
+        <header className="space-y-2 bg-slate-950 text-white p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck/> {lang==='ta'?'சைபர்ஷீல்ட் AI (CyberShield AI)':'CyberShield AI'}</h1>
+            <p>{lang==='ta'?'மக்களைப் பாதுகாக்கவும் · பணத்தைப் பாதுகாக்கவும் · வணிகத்தைப் பாதுகாக்கவும்':'In development · On-demand checks only. Continuous protection is unavailable.'}</p>
+            {data&&<p className="text-indigo-200">{active?'Paid subscription active':sub?'Subscription inactive':'No subscription'} {sub&&' · Term ends '+new Date(sub.expiresAt).toLocaleString()}</p>}
+          </div>
+          <button type="button" onClick={()=>setLang(l=>l==='en'?'ta':'en')} className="rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-semibold text-white shrink-0">
+            {lang==='en'?'தமிழ் (Tamil)':'English'}
+          </button>
         </header>
         <nav className="flex flex-wrap gap-2" aria-label="CyberShield">{links.map((name,i)=><NavLink key={name} end to={base+(i?'/'+name.toLowerCase():'')} className={({isActive})=>'px-3 py-2 rounded-xl font-semibold '+(isActive?'bg-indigo-700 text-white':'bg-white border')}>{name}</NavLink>)}</nav>
         {data&&<>
@@ -184,8 +197,21 @@ export default function AddOns(){
           </section>}
         </>}
       </>}
-      <details className={card}><summary className="cursor-pointer font-bold">Need emergency help in India?</summary>
-        <a className="text-indigo-700" href="tel:1930">Call 1930</a> · <a className="text-indigo-700" href="https://cybercrime.gov.in/">National Cyber Crime Reporting Portal</a></details>
+      <details className={card}><summary className="cursor-pointer font-bold">{lang==='ta'?'அவசர உதவி தேவையா? (Emergency SOS 1930)':'Need emergency help in India? (One-Touch SOS 1930)'}</summary>
+        <div className="space-y-3 pt-2">
+          <div className="flex flex-wrap gap-3">
+            <a className={btn} href="tel:1930">Call 1930</a>
+            <a className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-indigo-700" href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">National Cyber Crime Portal</a>
+            {data&&<button type="button" className="rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white" onClick={()=>run(async()=>{const res=await shield.sos({incidentType:'digital_arrest',summary:'Emergency SOS assistance requested from CyberShield'});setSosResult(res);})}>
+              {lang==='ta'?'அவசர உதவி பதிவு செய்':'Log Emergency SOS'}
+            </button>}
+          </div>
+          {sosResult&&<div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-950 space-y-1">
+            <strong>Helpline {sosResult.helpline} · {sosResult.portal}</strong>
+            {sosResult.checklist.map((c,i)=><p key={i}>• {c}</p>)}
+          </div>}
+        </div>
+      </details>
     </main>
   </div>
 }

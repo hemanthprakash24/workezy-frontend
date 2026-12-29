@@ -5,7 +5,7 @@ export type Plan = { name:string; code:string; employees:number; devices:number;
 export type Config = { plans:Plan[]; products:Product[]; enabled:number[] };
 export type AdminState = Config & { subscriptions:{ agencyId:string; expiresAt:string; revoked:boolean }[] };
 export type Example = { engine:number; name:string; input:Record<string,unknown> };
-export type Result = { findings:string[]; decision:string; advice:string; scope:string };
+export type Result = { findings:string[]; decision:string; advice:string; tamilAdvice?:string; riskScore?:number; scope:string };
 export type Dashboard = Config & {
   owner:boolean;
   myStatus:'accepted'|'invited'|null;
@@ -26,6 +26,10 @@ export const shield = {
   accept:()=>api.post(path+'/accept',{consent:true}),
   enrol:(label:string,kind:string)=>api.post(path+'/devices',{label,kind,consent:true}),
   remove:(kind:'seats'|'devices',id:string)=>api.delete(path+'/'+kind+'/'+encodeURIComponent(id)),
+  offboard:(userId:string)=>api.post(path+'/offboard',{userId}).then(r=>r.data),
+  sos:(payload:{incidentType:'digital_arrest'|'upi_fraud'|'remote_access'|'account_hack'|'other';summary:string;trustedContactName?:string})=>api.post(path+'/sos',payload).then(r=>r.data),
+  audit:()=>api.get<{logs:{actorUserId:string;action:string;targetId?:string;at:string}[]}>(path+'/audit').then(r=>r.data),
+  firewallEvaluate:(context:Record<string,unknown>)=>api.post(path+'/firewall/evaluate',context).then(r=>r.data),
   config:()=>api.get<AdminState>(path+'/admin').then(r=>r.data),
   save:({plans,products,enabled}:Config)=>api.put(path+'/admin',{plans,products,enabled}),
   revoke:(agencyId:string)=>api.post(path+'/admin/revoke',{agencyId}),
