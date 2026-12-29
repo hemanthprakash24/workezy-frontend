@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { workezzy3Api } from '../api/workezzy3Api';
 import {
   LayoutDashboard,
+  Blocks,
   Sparkles,
   Briefcase,
   Search,
@@ -136,6 +137,10 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
                 </Link>
               )}
 
+              <Link to="/agency/addons" className={itemClass(path.startsWith('/agency/addons'))}>
+                <Blocks className="h-4 w-4 shrink-0" />
+                <span>Add-ons</span>
+              </Link>
               {canShow('my_growth') && (
                 <Link to="/agency/my-growth" className={itemClass(path === '/agency/my-growth')}>
                   <Target className="h-4 w-4 shrink-0" />

@@ -40,6 +40,8 @@ const HiringPipelinePage = lazy(() => import('./pages/agency/HiringPipelinePage'
 const PipelineSettingsPage = lazy(() => import('./pages/agency/PipelineSettingsPage').then((m) => ({ default: m.PipelineSettingsPage })));
 const ExchangePage = lazy(() => import('./pages/agency/ExchangePage').then((m) => ({ default: m.ExchangePage })));
 const AiCeoPage = lazy(() => import('./pages/agency/AiCeoPage').then((m) => ({ default: m.AiCeoPage })));
+const AddOns = lazy(() => import('./pages/agency/AddOns'));
+const CyberShieldAdmin = lazy(() => import('./pages/admin/CyberShieldAdmin'));
 const TeamOpsPage = lazy(() => import('./pages/agency/TeamOpsPage').then((m) => ({ default: m.TeamOpsPage })));
 const MyGrowthPage = lazy(() => import('./pages/agency/MyGrowthPage').then((m) => ({ default: m.MyGrowthPage })));
 const CareerAgentPage = lazy(() => import('./pages/candidate/CareerAgentPage').then((m) => ({ default: m.CareerAgentPage })));
@@ -102,6 +104,7 @@ export const App: React.FC = () => {
             <Route path="/beat-workezzy" element={<BeatWorkezzyPage />} />
             <Route path="/resume-readiness" element={<ResumeReadinessPage />} />
             <Route path="/partners" element={<PartnerPortalPage />} />
+            <Route path="/admin/cybershield" element={<ProtectedRoute allowedRoles={['super_admin']}><CyberShieldAdmin /></ProtectedRoute>} />
             <Route
               path="/admin/growth"
               element={
@@ -221,6 +224,7 @@ export const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route path="/agency/addons/*" element={<ProtectedRoute allowedRoles={['agency_admin','recruiter','super_admin']}><AddOns /></ProtectedRoute>} />
             <Route
               path="/agency/ai-ceo"
               element={
