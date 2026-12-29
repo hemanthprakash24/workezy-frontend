@@ -44,6 +44,7 @@ export const AiCeoPage: React.FC = () => {
   const [offerRate, setOfferRate] = useState(50);
   const [interviewRate, setInterviewRate] = useState(35);
   const [replyByStandupId, setReplyByStandupId] = useState<Record<string, string>>({});
+  const [pulseSummary, setPulseSummary] = useState<any>(null);
 
   const load = async () => {
     setError(null);
@@ -115,6 +116,17 @@ export const AiCeoPage: React.FC = () => {
     }
   };
 
+  const handleRunDailyPulse = async () => {
+    setError(null);
+    try {
+      const res = await workezzy3Api.runAiCeoDailyPulse();
+      setPulseSummary(res);
+      await load();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Could not run AI CEO Daily Pulse.');
+    }
+  };
+
   const activePlan = previewPlan || dashboard?.goalPlan;
 
   return (
@@ -132,7 +144,25 @@ export const AiCeoPage: React.FC = () => {
               <Link to="/agency/team-ops" className="text-indigo-600 font-semibold underline">Team Ops &amp; Targets</Link>.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={handleRunDailyPulse}
+            className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 shrink-0"
+          >
+            Run AI CEO Daily Pulse (Ask Missing EODs)
+          </button>
         </div>
+
+        {pulseSummary && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950 space-y-1.5">
+            <div className="font-bold">
+              AI CEO Daily Pulse ({pulseSummary.date}): {pulseSummary.standupsSubmitted}/{pulseSummary.totalEmployees} EODs submitted · {pulseSummary.appreciationsCount} Appreciations · {pulseSummary.openQuestionsCount} Open Questions · {pulseSummary.missingStandupsCount} Missing Check-Ins
+            </div>
+            {(pulseSummary.generatedQuestions || []).map((q: any, i: number) => (
+              <div key={i} className="text-indigo-900">• {q.question}</div>
+            ))}
+          </div>
+        )}
 
         {error && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-800 flex items-center gap-2">

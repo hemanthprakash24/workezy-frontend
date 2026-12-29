@@ -123,6 +123,19 @@ export const workezzy3Api = {
     teamLeadFeatures?: string[];
     userOverrides?: Record<string, string[]>;
   }) => api.put('/ai-ceo/sidebar-permissions', payload).then((r) => r.data),
+  runAiCeoDailyPulse: () => api.post('/ai-ceo/pulse/run').then((r) => r.data),
+  getAdminAiCeoRentals: () => api.get('/ai-ceo/admin/rentals').then((r) => r.data),
+  updateAdminAiCeoRental: (
+    agencyId: string,
+    payload: {
+      enabled: boolean;
+      standaloneOnly?: boolean;
+      planName?: string;
+      monthlyPriceRupees?: number;
+      maxEmployees?: number;
+      durationDays?: number | null;
+    }
+  ) => api.put(`/ai-ceo/admin/rentals/${agencyId}`, payload).then((r) => r.data),
 
   // AI Career Agent
   getCareerAgentDashboard: () => api.get('/career-agent/dashboard').then((r) => r.data),

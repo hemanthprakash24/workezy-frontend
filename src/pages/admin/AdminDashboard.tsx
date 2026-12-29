@@ -105,6 +105,8 @@ export const AdminDashboard: React.FC = () => {
   const [savingLaunchControls, setSavingLaunchControls] = useState(false);
   const [workezzy3Config, setWorkezzy3Config] = useState<any>(null);
   const [savingWorkezzy3, setSavingWorkezzy3] = useState(false);
+  const [aiCeoRentals, setAiCeoRentals] = useState<any[]>([]);
+  const [savingRentalId, setSavingRentalId] = useState<string | null>(null);
   const [academyOverview, setAcademyOverview] = useState<any>(null);
   const [paymentsLoading, setPaymentsLoading] = useState(false);
   const [paymentsError, setPaymentsError] = useState<string | null>(null);
@@ -1028,6 +1030,73 @@ export const AdminDashboard: React.FC = () => {
                   ))}
                 </div>
               )}
+
+              {/* Standalone AI CEO Rental Licensing (Per Company) */}
+              <div className="pt-4 border-t border-slate-200 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">Standalone AI CEO Rental Licensing (Per Company)</h4>
+                    <p className="text-xs text-slate-500">
+                      Rent AI CEO alone to any company without enabling Talent Search, Screening, or Exchange.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await workezzy3Api.getAdminAiCeoRentals();
+                      setAiCeoRentals(res.agencies || []);
+                    }}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {aiCeoRentals.length > 0 ? 'Refresh Company Rentals' : 'Load Company Rentals'}
+                  </button>
+                </div>
+                {aiCeoRentals.length > 0 && (
+                  <div className="space-y-2">
+                    {aiCeoRentals.map((ag: any) => {
+                      const rental = ag.aiCeoRental || {};
+                      return (
+                        <div key={ag._id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                          <div>
+                            <div className="font-bold text-slate-900">{ag.name} ({ag.officialEmail})</div>
+                            <div className="text-slate-600">
+                              Status: <strong>{rental.enabled ? 'ACTIVE RENTAL' : 'NOT RENTED'}</strong>
+                              {rental.standaloneOnly ? ' · AI CEO Only Mode' : ''}
+                              {rental.monthlyPriceRupees ? ` · ₹${rental.monthlyPriceRupees}/mo` : ''}
+                              {rental.maxEmployees ? ` · Max ${rental.maxEmployees} employees` : ''}
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={savingRentalId === ag._id}
+                              onClick={async () => {
+                                setSavingRentalId(ag._id);
+                                try {
+                                  const res = await workezzy3Api.updateAdminAiCeoRental(ag._id, {
+                                    enabled: !rental.enabled,
+                                    standaloneOnly: true,
+                                    planName: 'AI CEO Standalone',
+                                    monthlyPriceRupees: rental.monthlyPriceRupees || 2999,
+                                    maxEmployees: rental.maxEmployees || 25,
+                                    durationDays: 30,
+                                  });
+                                  setAiCeoRentals((prev) => prev.map((x) => (x._id === ag._id ? res.agency : x)));
+                                } finally {
+                                  setSavingRentalId(null);
+                                }
+                              }}
+                              className={`rounded-lg px-3 py-1.5 font-semibold text-white ${rental.enabled ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}
+                            >
+                              {rental.enabled ? 'Pause AI CEO Rental' : 'Enable AI CEO Only (30d)'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
