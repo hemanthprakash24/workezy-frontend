@@ -1,11 +1,13 @@
 package co.workezzy.shield
 
+import android.content.Context
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Instant
 
 object CyberShieldApi {
     private fun ensureHttps(baseUrl: String): String {
@@ -67,6 +69,46 @@ object CyberShieldApi {
     fun syncRuleBundle(baseUrl: String, token: String): Pair<Int, JSONObject> {
         val base = ensureHttps(baseUrl)
         return request("GET", "$base/api/cybershield/rules/bundle", token, null)
+    }
+
+    fun syncAndVerifyRuleBundle(
+        context: Context,
+        baseUrl: String,
+        token: String,
+        publicKeyBase64: String
+    ): Pair<Int, Boolean> {
+        val (code, rbJson) = syncRuleBundle(baseUrl, token)
+        if (code !in 200..299) return code to false
+        val domainsArr = rbJson.optJSONArray("activeDomains")
+        val domains = List(domainsArr?.length() ?: 0) { i -> domainsArr!!.optString(i) }
+        val ipsArr = rbJson.optJSONArray("blockedIps")
+        val ips = List(ipsArr?.length() ?: 0) { i -> ipsArr!!.optString(i) }
+        val ok = RuleStore.verifyAndSaveSignedRuleBundle(
+            context = context,
+            version = rbJson.optInt("version", 0),
+            expiresAt = rbJson.optString("expiresAt", ""),
+            domains = domains,
+            ips = ips,
+            expectedSha256 = rbJson.optString("digestSha256", "").ifBlank { null },
+            signatureBase64 = rbJson.optString("signature", ""),
+            publicKeyBase64 = publicKeyBase64
+        )
+        return code to ok
+    }
+
+    fun sendHeartbeat(
+        baseUrl: String,
+        token: String,
+        deviceId: String,
+        posture: JSONObject,
+        ruleVersion: Int
+    ): Pair<Int, JSONObject> {
+        val base = ensureHttps(baseUrl)
+        return request("POST", "$base/api/cybershield/devices/$deviceId/heartbeat", token, JSONObject().apply {
+            put("posture", posture)
+            put("ruleVersion", ruleVersion)
+            put("timestamp", Instant.now().toString())
+        })
     }
 
     fun analyzeText(baseUrl: String, token: String, deviceId: String, text: String, qrPayload: String? = null): Pair<Int, JSONObject> {
