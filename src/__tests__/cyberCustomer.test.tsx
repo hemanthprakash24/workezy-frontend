@@ -8,8 +8,8 @@ import {
 } from '../pages/CyberShieldPublic';
 import {
   CyberShieldDashboardPage,
-  TAMIL_WARNING_TEXT,
 } from '../pages/cybershield/CyberShieldDashboardPage';
+import { CYBER_I18N } from '../data/cyberShieldI18n';
 
 vi.mock('../api/client', () => ({
   default: {
@@ -33,7 +33,12 @@ describe('CyberShieldPublic (/cybershield)', () => {
     expect(html).toContain('Protect what matters.');
     expect(html).toContain('Your money. Your family. Your business.');
     expect(html).toContain('What do you want to protect?');
-    expect(html).toContain('தமிழ்');
+    expect(html).toContain('English');
+    expect(html).toContain('हिन्दी (Hindi)');
+    expect(html).toContain('தமிழ் (Tamil)');
+    expect(html).toContain('മലയാളം (Malayalam)');
+    expect(html).toContain('తెలుగు (Telugu)');
+    expect(html).toContain('ಕನ್ನಡ (Kannada)');
 
     expect(PROTECT_CATEGORIES).toHaveLength(4);
     for (const label of ['My Mobile', 'My Family', 'My Shop', 'My Business']) {
@@ -69,14 +74,19 @@ describe('CyberShieldDashboardPage (/cybershield/dashboard)', () => {
       </MemoryRouter>,
     );
 
-    expect(html).toContain('CyberShield Protection Dashboard');
+    expect(html).toContain('CyberShield Security Dashboard');
     expect(html).toContain('My Mobile Protection');
     expect(html).toContain('My Family Protection');
     expect(html).toContain('My Shop Protection');
     expect(html).toContain('My Business Protection');
     expect(html).toContain('Enterprise Security Command Centre');
-    expect(html).toContain(TAMIL_WARNING_TEXT);
-    expect(html).toContain('Play Tamil Warning Voice');
+    expect(html).toContain('Warning! This may be a scam. Do not send money. Verify first.');
+    expect(html).toContain('Listen to Safety Warning');
+    expect(CYBER_I18N.hi.warningText).toContain('चेतावनी');
+    expect(CYBER_I18N.ta.warningText).toContain('எச்சரிக்கை');
+    expect(CYBER_I18N.ml.warningText).toContain('മുന്നറിയിപ്പ്');
+    expect(CYBER_I18N.te.warningText).toContain('హెచ్చరిక');
+    expect(CYBER_I18N.kn.warningText).toContain('ಎಚ್ಚರಿಕೆ');
     expect(html).toContain('Quick Scam, Link or QR Check');
     expect(html).toContain('Emergency Help — Call 1930');
     expect(html).toContain('Customer Account &amp; Device Enrollment');

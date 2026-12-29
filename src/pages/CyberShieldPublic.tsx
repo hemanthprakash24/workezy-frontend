@@ -11,6 +11,13 @@ import {
 } from 'lucide-react';
 import api from '../api/client';
 import { SeoHead } from '../components/SeoHead';
+import {
+  CYBER_I18N,
+  CYBER_LANGUAGES,
+  CyberLang,
+  getSavedCyberLang,
+  saveCyberLang,
+} from '../data/cyberShieldI18n';
 
 export type ProtectCategory = 'mobile' | 'family' | 'shop' | 'business';
 
@@ -169,11 +176,17 @@ function mapCodeToCategory(code: string): ProtectCategory {
 }
 
 export const CyberShieldPublic: React.FC = () => {
-  const [lang, setLang] = useState<'en' | 'ta'>('en');
+  const [lang, setLang] = useState<CyberLang>(() => getSavedCyberLang());
   const [selectedCategory, setSelectedCategory] = useState<ProtectCategory | null>(null);
   const [plans, setPlans] = useState<PaidPlanItem[]>(DEFAULT_PLANS);
 
-  const t = COPY[lang];
+  const t = COPY[lang === 'ta' ? 'ta' : 'en'];
+  const i18n = CYBER_I18N[lang];
+
+  const handleLangChange = (next: CyberLang) => {
+    setLang(next);
+    saveCyberLang(next);
+  };
 
   useEffect(() => {
     let active = true;
@@ -225,21 +238,28 @@ export const CyberShieldPublic: React.FC = () => {
               <span>{t.brand}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setLang((prev) => (prev === 'en' ? 'ta' : 'en'))}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20 transition cursor-pointer"
-            >
-              <Globe className="h-4 w-4" aria-hidden="true" />
-              <span>{t.toggleLabel}</span>
-            </button>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
+              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <select
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => handleLangChange(e.target.value as CyberLang)}
+                className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+              >
+                {CYBER_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="text-slate-900">
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            {t.headline}
+            {i18n.headline}
           </h1>
           <p className="mt-4 text-lg sm:text-xl font-medium text-slate-300">
-            {t.subheading}
+            {i18n.subheading}
           </p>
         </div>
       </section>
@@ -247,7 +267,7 @@ export const CyberShieldPublic: React.FC = () => {
       {/* Question + 4 Large Icon Cards */}
       <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <h2 className="text-center text-2xl sm:text-3xl font-extrabold text-slate-900">
-          {t.question}
+          {i18n.question}
         </h2>
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -277,10 +297,10 @@ export const CyberShieldPublic: React.FC = () => {
                 </span>
                 <div>
                   <span className="block text-xl font-extrabold text-slate-900">
-                    {lang === 'ta' ? cat.taLabel : cat.enLabel}
+                    {i18n.categories[cat.id].label}
                   </span>
                   <span className="mt-1 block text-sm text-slate-600">
-                    {lang === 'ta' ? cat.taHint : cat.enHint}
+                    {i18n.categories[cat.id].hint}
                   </span>
                 </div>
               </button>
@@ -320,12 +340,12 @@ export const CyberShieldPublic: React.FC = () => {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-100 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <p className="text-sm text-slate-700">{t.availabilityNotice}</p>
+              <p className="text-sm text-slate-700">{i18n.plansNotice}</p>
               <Link
                 to="/cybershield/dashboard"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition shrink-0"
               >
-                {t.signInLink} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {i18n.signInCta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

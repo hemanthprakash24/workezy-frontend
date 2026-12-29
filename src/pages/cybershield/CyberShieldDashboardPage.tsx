@@ -19,6 +19,13 @@ import {
 } from 'lucide-react';
 import api from '../../api/client';
 import { SeoHead } from '../../components/SeoHead';
+import {
+  CYBER_I18N,
+  CYBER_LANGUAGES,
+  CyberLang,
+  getSavedCyberLang,
+  saveCyberLang,
+} from '../../data/cyberShieldI18n';
 
 export type DashboardProfileKey = 'individual' | 'family' | 'shop' | 'manufacturing' | 'enterprise';
 
@@ -235,9 +242,15 @@ function analyzeQuickInput(raw: string, lang: 'en' | 'ta'): {
 }
 
 export const CyberShieldDashboardPage: React.FC = () => {
-  const [lang, setLang] = useState<'en' | 'ta'>('en');
+  const [lang, setLang] = useState<CyberLang>(() => getSavedCyberLang());
   const [activeProfile, setActiveProfile] = useState<DashboardProfileKey>('individual');
   const [voiceNotice, setVoiceNotice] = useState('');
+
+  const i18n = CYBER_I18N[lang];
+  const handleLangChange = (next: CyberLang) => {
+    setLang(next);
+    saveCyberLang(next);
+  };
 
   // Quick check state
   const [scanInput, setScanInput] = useState('');
@@ -269,7 +282,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [dashMsg, setDashMsg] = useState('');
   const [dashErr, setDashErr] = useState('');
 
-  const t = COPY[lang];
+  const t = COPY[lang === 'ta' ? 'ta' : 'en'];
   const selectedCard = PROFILE_CARDS.find((c) => c.key === activeProfile) ?? PROFILE_CARDS[0];
   const SelectedIcon = selectedCard.icon;
 
@@ -405,7 +418,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const handleQuickCheck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!scanInput.trim()) return;
-    setScanResult(analyzeQuickInput(scanInput, lang));
+    setScanResult(analyzeQuickInput(scanInput, lang === 'ta' ? 'ta' : 'en'));
   };
 
   const handleSos = () => {
@@ -445,14 +458,21 @@ export const CyberShieldDashboardPage: React.FC = () => {
               <span>{t.backPublic}</span>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => setLang((prev) => (prev === 'en' ? 'ta' : 'en'))}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20 transition cursor-pointer"
-            >
-              <Globe className="h-4 w-4" aria-hidden="true" />
-              <span>{t.toggleLabel}</span>
-            </button>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
+              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <select
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => handleLangChange(e.target.value as CyberLang)}
+                className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+              >
+                {CYBER_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="text-slate-900">
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="mt-6 flex items-center gap-3">
@@ -460,8 +480,8 @@ export const CyberShieldDashboardPage: React.FC = () => {
               <ShieldCheck className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{t.title}</h1>
-              <p className="mt-1 text-sm text-slate-300">{t.subtitle}</p>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{i18n.dashboardTitle}</h1>
+              <p className="mt-1 text-sm text-slate-300">{i18n.dashboardSubtitle}</p>
             </div>
           </div>
         </div>
@@ -469,8 +489,8 @@ export const CyberShieldDashboardPage: React.FC = () => {
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
         {/* 5 Protection Profile Cards */}
-        <section aria-label={t.chooseProfile} className="space-y-4">
-          <h2 className="text-lg font-extrabold text-slate-900">{t.chooseProfile}</h2>
+        <section aria-label={i18n.chooseProfile} className="space-y-4">
+          <h2 className="text-lg font-extrabold text-slate-900">{i18n.chooseProfile}</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {PROFILE_CARDS.map((card) => {
@@ -501,7 +521,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                     </span>
                   </div>
                   <span className="text-sm font-extrabold text-slate-900">
-                    {lang === 'ta' ? card.taTitle : card.enTitle}
+                    {i18n.profiles[card.key]}
                   </span>
                 </button>
               );
@@ -516,7 +536,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                   <SelectedIcon className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <h3 className="text-xl font-extrabold text-slate-900">
-                  {lang === 'ta' ? selectedCard.taTitle : selectedCard.enTitle}
+                  {i18n.profiles[selectedCard.key]}
                 </h3>
               </div>
 
@@ -526,7 +546,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition cursor-pointer"
               >
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
-                <span>{t.speakBtn}</span>
+                <span>{i18n.listenVoice}</span>
               </button>
             </div>
 
@@ -541,12 +561,12 @@ export const CyberShieldDashboardPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Tamil Safety Warning Banner */}
+            {/* Multilingual Safety Warning Banner */}
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
                 <p className="text-xs font-bold uppercase tracking-wider text-amber-800">{t.warningLabel}</p>
-                <p className="text-sm font-semibold text-slate-900">{TAMIL_WARNING_TEXT}</p>
+                <p className="text-sm font-semibold text-slate-900">{i18n.warningText}</p>
                 {voiceNotice && <p className="text-xs text-amber-900">{voiceNotice}</p>}
               </div>
             </div>
