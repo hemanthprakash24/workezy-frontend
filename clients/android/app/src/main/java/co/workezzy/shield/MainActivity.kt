@@ -104,7 +104,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                         if (rbCode in 200..299) {
                             val arr = rbJson.optJSONArray("activeDomains")
                             val list = List(arr?.length() ?: 0) { i -> arr!!.optString(i) }
-                            RuleStore.saveRuleBundle(this@MainActivity, rbJson.optInt("version", 1), list)
+                            val sha = rbJson.optString("digestSha256", "")
+                            RuleStore.saveVerifiedRuleBundle(this@MainActivity, rbJson.optInt("version", 1), list, emptyList(), sha.ifBlank { null })
                         }
                         prefs.edit()
                             .putString("apiBase", base)

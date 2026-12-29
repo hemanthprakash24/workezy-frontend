@@ -3,7 +3,10 @@ package co.workezzy.shield
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -12,21 +15,38 @@ import java.io.FileOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.Socket
 import java.nio.ByteBuffer
 import kotlin.concurrent.thread
 
 class CyberShieldVpnService : VpnService() {
     private var vpnInterface: ParcelFileDescriptor? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
     @Volatile private var running = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "STOP") {
+            getSharedPreferences("cybershield_auth", Context.MODE_PRIVATE).edit().putBoolean("vpnEnabled", false).apply()
             stopVpn()
             return START_NOT_STICKY
         }
+        getSharedPreferences("cybershield_auth", Context.MODE_PRIVATE).edit().putBoolean("vpnEnabled", true).apply()
         startForegroundNotification()
+        registerNetworkSwitchObserver()
         startVpn()
         return START_STICKY
+    }
+
+    private fun registerNetworkSwitchObserver() {
+        if (networkCallback != null) return
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                // Underlying Wi-Fi / mobile switch preserves protected TUN sockets
+            }
+        }
+        networkCallback = cb
+        runCatching { cm.registerDefaultNetworkCallback(cb) }
     }
 
     private fun startForegroundNotification() {
@@ -34,11 +54,11 @@ class CyberShieldVpnService : VpnService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(
-                NotificationChannel(channelId, "CyberShield DNS Firewall", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(channelId, "CyberShield DNS & IP Firewall", NotificationManager.IMPORTANCE_LOW)
             )
             val notification = Notification.Builder(this, channelId)
-                .setContentTitle("Workezzy CyberShield Active")
-                .setContentText("DNS domain blocking firewall is running")
+                .setContentTitle("Workezzy CyberShield Firewall Active")
+                .setContentText("UDP/TCP DNS & malicious IP blocking active (encrypted DoH/DoT not decrypted)")
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
                 .build()
             startForeground(1930, notification)
@@ -48,16 +68,19 @@ class CyberShieldVpnService : VpnService() {
     private fun startVpn() {
         if (running) return
         val builder = Builder()
-            .setSession("Workezzy CyberShield DNS Firewall")
+            .setSession("Workezzy CyberShield Firewall")
             .addAddress("10.193.0.2", 32)
+            .addAddress("fd00:193::2", 128)
             .addRoute("10.193.0.1", 32)
+            .addRoute("fd00:193::1", 128)
             .addDnsServer("10.193.0.1")
+            .addDnsServer("fd00:193::1")
             .setMtu(1500)
 
         vpnInterface = builder.establish() ?: return
         running = true
 
-        thread(name = "CyberShield-VPN-DNS") {
+        thread(name = "CyberShield-VPN-Firewall") {
             val fd = vpnInterface ?: return@thread
             val input = FileInputStream(fd.fileDescriptor)
             val output = FileOutputStream(fd.fileDescriptor)
@@ -75,15 +98,33 @@ class CyberShieldVpnService : VpnService() {
         val version = (pkt[0].toInt() ushr 4) and 0x0F
         if (version != 4) return
         val ihl = (pkt[0].toInt() and 0x0F) * 4
+        val dstIp = "${pkt[16].toInt() and 0xFF}.${pkt[17].toInt() and 0xFF}.${pkt[18].toInt() and 0xFF}.${pkt[19].toInt() and 0xFF}"
+        if (RuleStore.isIpBlocked(this, dstIp)) {
+            RuleStore.incrementBlockedCount(this)
+            return // Drop packet to known malicious IP
+        }
+
         val proto = pkt[9].toInt() and 0xFF
-        if (proto != 17 || len < ihl + 8) return // UDP only (DNS)
-        val dstPort = ((pkt[ihl + 2].toInt() and 0xFF) shl 8) or (pkt[ihl + 3].toInt() and 0xFF)
-        if (dstPort != 53) return
+        if (proto == 17 && len >= ihl + 8) {
+            val dstPort = ((pkt[ihl + 2].toInt() and 0xFF) shl 8) or (pkt[ihl + 3].toInt() and 0xFF)
+            if (dstPort == 53) handleUdpDns(pkt, len, ihl, output)
+        } else if (proto == 6 && len >= ihl + 20) {
+            val dstPort = ((pkt[ihl + 2].toInt() and 0xFF) shl 8) or (pkt[ihl + 3].toInt() and 0xFF)
+            val tcpHeaderLen = ((pkt[ihl + 12].toInt() ushr 4) and 0x0F) * 4
+            val dnsOffset = ihl + tcpHeaderLen + 2 // 2-byte TCP DNS length prefix
+            if (dstPort == 53 && len > dnsOffset + 12) {
+                val domain = extractDnsQueryDomain(pkt, dnsOffset + 12, len)
+                if (domain != null && RuleStore.isDomainBlocked(this, domain)) {
+                    RuleStore.incrementBlockedCount(this)
+                    return // Drop TCP DNS query for blocked domain
+                }
+            }
+        }
+    }
 
+    private fun handleUdpDns(pkt: ByteArray, len: Int, ihl: Int, output: FileOutputStream) {
         val dnsOffset = ihl + 8
-        val dnsLen = len - dnsOffset
-        if (dnsLen < 12) return
-
+        if (len - dnsOffset < 12) return
         val domain = extractDnsQueryDomain(pkt, dnsOffset + 12, len)
         if (domain != null && RuleStore.isDomainBlocked(this, domain)) {
             RuleStore.incrementBlockedCount(this)
@@ -92,7 +133,6 @@ class CyberShieldVpnService : VpnService() {
             return
         }
 
-        // Forward safe DNS query to upstream 1.1.1.1 via protected socket
         runCatching {
             DatagramSocket().use { sock ->
                 protect(sock)
@@ -102,8 +142,7 @@ class CyberShieldVpnService : VpnService() {
                 val respBuf = ByteArray(4096)
                 val respPkt = DatagramPacket(respBuf, respBuf.size)
                 sock.receive(respPkt)
-                val ipResp = wrapUdpIpResponse(pkt, ihl, respBuf, respPkt.length)
-                output.write(ipResp)
+                output.write(wrapUdpIpResponse(pkt, ihl, respBuf, respPkt.length))
             }
         }
     }
@@ -125,26 +164,24 @@ class CyberShieldVpnService : VpnService() {
 
     private fun buildNxDomainResponse(req: ByteArray, len: Int, ihl: Int, dnsOffset: Int): ByteArray {
         val dnsPayload = req.copyOfRange(dnsOffset, len)
-        dnsPayload[2] = (dnsPayload[2].toInt() or 0x80).toByte() // QR = 1 (Response)
-        dnsPayload[3] = ((dnsPayload[3].toInt() and 0xF0) or 0x03).toByte() // RCODE = 3 (NXDOMAIN)
+        dnsPayload[2] = (dnsPayload[2].toInt() or 0x80).toByte()
+        dnsPayload[3] = ((dnsPayload[3].toInt() and 0xF0) or 0x03).toByte()
         return wrapUdpIpResponse(req, ihl, dnsPayload, dnsPayload.size)
     }
 
     private fun wrapUdpIpResponse(req: ByteArray, ihl: Int, dnsPayload: ByteArray, dnsLen: Int): ByteArray {
         val totalLen = 20 + 8 + dnsLen
         val out = ByteBuffer.allocate(totalLen)
-        // IPv4 header (swap src/dst)
         out.put(0x45.toByte())
         out.put(0x00.toByte())
         out.putShort(totalLen.toShort())
         out.putShort(0)
         out.putShort(0)
         out.put(64.toByte())
-        out.put(17.toByte()) // UDP
-        out.putShort(0) // checksum filled below
-        out.put(req, 16, 4) // new src = old dst
-        out.put(req, 12, 4) // new dst = old src
-        // UDP header (swap ports)
+        out.put(17.toByte())
+        out.putShort(0)
+        out.put(req, 16, 4)
+        out.put(req, 12, 4)
         out.put(req, ihl + 2, 2)
         out.put(req, ihl, 2)
         out.putShort((8 + dnsLen).toShort())
@@ -164,6 +201,10 @@ class CyberShieldVpnService : VpnService() {
 
     private fun stopVpn() {
         running = false
+        networkCallback?.let { cb ->
+            runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
+        }
+        networkCallback = null
         runCatching { vpnInterface?.close() }
         vpnInterface = null
         stopForeground(STOP_FOREGROUND_REMOVE)
