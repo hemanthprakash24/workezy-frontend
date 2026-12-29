@@ -1,0 +1,9 @@
+{
+  "manifest_version":3,
+  "name":"Workezzy CyberShield · Review link",
+  "version":"0.1.0",
+  "description":"Review the current web address for manual handoff. No browsing history or background monitoring.",
+  "permissions":["activeTab"],
+  "action":{"default_popup":"popup.html"},
+  "content_security_policy":{"extension_pages":"default-src 'none'; script-src 'self'; style-src 'self'"}
+}

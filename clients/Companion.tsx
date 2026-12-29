@@ -21,7 +21,7 @@ export function Companion() {
     try {
       const body=prepare(data,device,engine,raw);
       const {data:result}=await api.post('/cybershield/analyze',body,{timeout:15000});
-      setMessage([...(result.findings.length?result.findings:['No indicators in this limited check. Safety is not guaranteed.']),result.advice].join(' '));
+      setMessage([...(result.findings.length?result.findings:['No indicators in this limited check. Safety is not guaranteed.']),result.scope,result.advice].join(' '));
       setRaw('');
     } catch(e) {
       setMessage(e instanceof Error && e.name==='Error' ? e.message : 'Check unavailable. Confirm your device and subscription before retrying.');

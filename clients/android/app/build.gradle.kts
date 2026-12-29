@@ -1,0 +1,15 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+android {
+    namespace = "co.workezzy.shield"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "co.workezzy.shield"
+        minSdk = 28
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1"
+    }
+}
