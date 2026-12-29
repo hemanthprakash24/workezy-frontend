@@ -18,6 +18,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import api from '../api/client';
+import { CyberShieldCustomerProfiles } from '../components/CyberShieldCustomerProfiles';
 
 export type CustomerAccountType =
   | 'individual'
@@ -546,6 +547,7 @@ export const CyberShieldPublic: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
+        <CyberShieldCustomerProfiles lang={lang} onSpeakTamil={speakTamil} />
         {/* 1. 100% Paid Plans */}
         <section aria-labelledby="cybershield-plans-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

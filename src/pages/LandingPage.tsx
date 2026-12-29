@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
+  Bot,
   Briefcase,
   CheckCircle2,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
   Layers,
   Lock,
   MapPin,
+  Package,
   Search,
   Shield,
   ShieldCheck,
@@ -19,6 +21,7 @@ import {
   UserCheck,
   Wallet,
 } from 'lucide-react';
+import { AI_CHIEFS_CATALOG, DEFAULT_PUBLISHED_PACKAGES, formatInr } from '../data/workezzyCatalog';
 import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 import {
   BusinessCommandPreview,
@@ -198,11 +201,37 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
-        title="Workezzy — Hiring Intelligence OS | RaaS, HireSmart & Job Assist"
-        description="One Intelligence Engine. Every Hiring Decision. Workezzy is a Hiring Intelligence OS with RaaS (Result as a Service), HireSmart recruiter intelligence, Skill Passport, and Job Assist."
+        title="Workezzy — Run. Grow. Protect. | CyberShield AI, AI Chiefs & HireSmart"
+        description="Intelligent solutions for your life and business. Explore CyberShield AI, AI Chiefs, HireSmart recruitment intelligence, and Workezzy Packages."
         canonicalPath="/"
         jsonLd={homepageJsonLd}
       />
+
+      {/* COMPACT WORKEZZY QUICK-NAV STRIP */}
+      <nav
+        aria-label="Workezzy homepage links"
+        className="border-b border-slate-800/80 bg-[#04091e] text-slate-300"
+      >
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/" className="font-extrabold tracking-tight text-white">
+              Workezzy
+            </Link>
+            <a href="#products" className="hover:text-white transition">Products</a>
+            <Link to="/packages" className="hover:text-white transition">Packages</Link>
+            <Link to="/cybershield" className="hover:text-emerald-300 transition">For Individuals</Link>
+            <Link to="/ai-chiefs" className="hover:text-amber-300 transition">For Businesses</Link>
+            <Link to="/contact" className="hover:text-white transition">Support</Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/jobs" className="text-teal-300 font-semibold hover:underline">Public Jobs</Link>
+            <Link to="/candidate/login" className="text-emerald-300 font-semibold hover:underline">Candidate Login</Link>
+            <Link to="/my-products" className="rounded-lg border border-white/20 px-2.5 py-1 font-semibold text-white hover:bg-white/10 transition">
+              Login
+            </Link>
+          </div>
+        </div>
+      </nav>
 
       {/* 1. VISUAL HERO SECTION */}
       <section className="relative overflow-hidden bg-[#04091e] text-white">
@@ -214,34 +243,33 @@ export const LandingPage: React.FC = () => {
             <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-teal-400/35 bg-teal-500/10 px-3.5 py-1.5 text-xs font-bold text-teal-300">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>RaaS — Result as a Service</span>
-                <span className="text-slate-400 font-medium">· Our Service Model</span>
+                <span>One Platform · Three Intelligent Divisions</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
-                Workezzy — Hiring Intelligence OS
+              <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+                Run. Grow. Protect.
               </h1>
 
-              <p className="text-base sm:text-lg font-semibold text-teal-300">
-                One Intelligence Engine. Every Hiring Decision.
+              <p className="text-base sm:text-xl font-semibold text-teal-300">
+                Intelligent solutions for your life and business.
               </p>
 
               <p className="text-sm sm:text-base text-slate-300 max-w-xl">
-                Discover talent, validate skills and turn recruitment intelligence into actionable results.
+                Protect your money, mobile, family and business with CyberShield AI, lead with AI Chiefs, and hire with HireSmart intelligence.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/candidate/login?mode=register"
+                <a
+                  href="#products"
                   className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-teal-400 transition"
                 >
-                  Create Free Profile <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                  Explore Products <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
                 <Link
-                  to="/hiresmart"
+                  to="/packages"
                   className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/40 bg-indigo-500/20 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500/30 transition"
                 >
-                  Explore HireSmart <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  View Workezzy Packages <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
 
@@ -296,6 +324,179 @@ export const LandingPage: React.FC = () => {
             <div className="lg:col-span-6">
               <HeroEcosystemVisual />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 1B. THREE PROMINENT DIVISION CARDS */}
+      <section id="products" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Three Core Divisions</p>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Choose Your Workezzy Division
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Independent workspaces built for security, leadership, and talent intelligence.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Division 1: CyberShield AI */}
+          <article className="flex flex-col justify-between rounded-3xl border-2 border-emerald-200 bg-white p-6 shadow-sm hover:shadow-md transition">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                  Protect
+                </span>
+              </div>
+              <h3 className="mt-4 text-xl font-extrabold text-slate-900">CyberShield AI</h3>
+              <p className="mt-2 text-sm font-medium text-slate-700">
+                Protect your money, mobile, family and business.
+              </p>
+              <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Personal, Family, Shop/Tally &amp; Business plans</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Scam link, QR &amp; payment fraud quick analyzer</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> English &amp; Tamil warnings + 1930 SOS</li>
+              </ul>
+            </div>
+            <Link
+              to="/cybershield"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition"
+            >
+              Explore CyberShield <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </article>
+
+          {/* Division 2: AI Chiefs */}
+          <article className="flex flex-col justify-between rounded-3xl border-2 border-amber-200 bg-white p-6 shadow-sm hover:shadow-md transition">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 border border-amber-200">
+                  <Bot className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold text-amber-800">
+                  Run &amp; Grow
+                </span>
+              </div>
+              <h3 className="mt-4 text-xl font-extrabold text-slate-900">AI Chiefs</h3>
+              <p className="mt-2 text-sm font-medium text-slate-700">
+                Your intelligent business leadership team.
+              </p>
+              <div className="mt-4 space-y-2">
+                {AI_CHIEFS_CATALOG.map((chief) => (
+                  <div
+                    key={chief.id}
+                    className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                  >
+                    <span className="font-bold text-slate-800">{chief.name}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        chief.status === 'Available'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {chief.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Link
+              to="/ai-chiefs"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-700 transition"
+            >
+              Explore AI Chiefs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </article>
+
+          {/* Division 3: HireSmart */}
+          <article className="flex flex-col justify-between rounded-3xl border-2 border-indigo-200 bg-white p-6 shadow-sm hover:shadow-md transition">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <Briefcase className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-[11px] font-bold text-indigo-800">
+                  Grow Talent
+                </span>
+              </div>
+              <h3 className="mt-4 text-xl font-extrabold text-slate-900">HireSmart</h3>
+              <p className="mt-2 text-sm font-medium text-slate-700">
+                Intelligence behind every hire.
+              </p>
+              <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-indigo-600 shrink-0" /> RaaS Talent Search &amp; Smart Screening</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-indigo-600 shrink-0" /> Private CV Screening &amp; Requirement Feasibility</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-indigo-600 shrink-0" /> Candidate Skill Passport &amp; Public Jobs</li>
+              </ul>
+            </div>
+            <Link
+              to="/hiresmart"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 transition"
+            >
+              Explore HireSmart <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </article>
+        </div>
+      </section>
+
+      {/* 1C. SEPARATE WORKEZZY PACKAGES SECTION */}
+      <section className="border-y border-slate-200 bg-white py-14 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-[11px] font-bold text-indigo-700">
+                <Package className="h-3.5 w-3.5" aria-hidden="true" /> Combination Bundles
+              </div>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Workezzy Packages
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Combine CyberShield AI, AI Chiefs, and HireSmart in curated packages with built-in bundle savings.
+              </p>
+            </div>
+            <Link
+              to="/packages"
+              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-xs font-bold text-white hover:bg-slate-800 transition"
+            >
+              Explore All Workezzy Packages <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {DEFAULT_PUBLISHED_PACKAGES.slice(0, 3).map((pkg) => {
+              const savings = pkg.regularPriceInr - pkg.discountedPriceInr;
+              return (
+                <div key={pkg.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                        {pkg.category}
+                      </span>
+                      <span className="text-[11px] font-bold text-emerald-700">
+                        Save {formatInr(savings)}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-base font-extrabold text-slate-900">{pkg.name}</h3>
+                    <p className="mt-1 text-xs text-slate-600">{pkg.tagline}</p>
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex items-baseline justify-between">
+                    <div>
+                      <span className="text-xs line-through text-slate-400 mr-2">{formatInr(pkg.regularPriceInr)}</span>
+                      <span className="text-lg font-extrabold text-slate-900">{formatInr(pkg.discountedPriceInr)}</span>
+                      <span className="text-[11px] text-slate-500"> / {pkg.billingPeriod}</span>
+                    </div>
+                    <Link to="/packages" className="text-xs font-bold text-indigo-600 hover:underline">
+                      Compare →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

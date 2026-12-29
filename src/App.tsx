@@ -29,6 +29,9 @@ import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
 import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
 import { CyberShieldPublic } from './pages/CyberShieldPublic';
+import { AiChiefsPublic } from './pages/AiChiefsPublic';
+import { PackagesPublic } from './pages/PackagesPublic';
+import { MyProductsPage } from './pages/MyProductsPage';
 
 const CandidateDashboard = lazy(() => import('./pages/candidate/CandidateDashboard').then((m) => ({ default: m.CandidateDashboard })));
 const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard').then((m) => ({ default: m.AgencyDashboard })));
@@ -54,6 +57,7 @@ const BeatWorkezzyPage = lazy(() => import('./pages/campaigns/BeatWorkezzyPage')
 const ResumeReadinessPage = lazy(() => import('./pages/campaigns/ResumeReadinessPage').then((m) => ({ default: m.ResumeReadinessPage })));
 const PartnerPortalPage = lazy(() => import('./pages/partners/PartnerPortalPage').then((m) => ({ default: m.PartnerPortalPage })));
 const GrowthCommandCentrePage = lazy(() => import('./pages/admin/GrowthCommandCentrePage').then((m) => ({ default: m.GrowthCommandCentrePage })));
+const PackageBuilderPage = lazy(() => import('./pages/admin/PackageBuilderPage').then((m) => ({ default: m.PackageBuilderPage })));
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-slate-50">
@@ -106,7 +110,18 @@ export const App: React.FC = () => {
             <Route path="/resume-readiness" element={<ResumeReadinessPage />} />
             <Route path="/partners" element={<PartnerPortalPage />} />
             <Route path="/cybershield" element={<CyberShieldPublic />} />
+            <Route path="/ai-chiefs" element={<AiChiefsPublic />} />
+            <Route path="/packages" element={<PackagesPublic />} />
+            <Route path="/my-products" element={<MyProductsPage />} />
             <Route path="/admin/cybershield" element={<ProtectedRoute allowedRoles={['super_admin']}><CyberShieldAdmin /></ProtectedRoute>} />
+            <Route
+              path="/admin/packages"
+              element={
+                <ProtectedRoute allowedRoles={['super_admin']}>
+                  <PackageBuilderPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin/growth"
               element={
