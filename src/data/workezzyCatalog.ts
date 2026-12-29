@@ -35,7 +35,7 @@ export const WORK_DIVISIONS: Record<DivisionId, DivisionMeta> = {
       'Scam link & QR analyzer, UPI & payment fraud defense, device protection, and 1930 cyber SOS for individuals, families, shops, and businesses.',
     ctaLabel: 'Explore CyberShield',
     publicPath: '/cybershield',
-    workspacePath: '/cybershield',
+    workspacePath: '/cybershield/dashboard',
     accentClass: 'emerald',
   },
   ai_chiefs: {

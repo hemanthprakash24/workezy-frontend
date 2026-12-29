@@ -1,0 +1,838 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Building2,
+  Factory,
+  Globe,
+  Laptop,
+  Lock,
+  PhoneCall,
+  ShieldAlert,
+  ShieldCheck,
+  Smartphone,
+  Store,
+  UserPlus,
+  Users,
+  Volume2,
+} from 'lucide-react';
+import api from '../../api/client';
+import { SeoHead } from '../../components/SeoHead';
+
+export type DashboardProfileKey = 'individual' | 'family' | 'shop' | 'manufacturing' | 'enterprise';
+
+export type CustomerAccountType =
+  | 'individual'
+  | 'family_admin'
+  | 'family_member'
+  | 'shop_owner'
+  | 'business_admin'
+  | 'corporate_employee';
+
+export interface CustomerDevice {
+  id: string;
+  label: string;
+  kind: 'mobile' | 'computer';
+  enrolledAt?: string;
+}
+
+export interface CustomerDashboardData {
+  customerId: string;
+  email: string;
+  fullName: string;
+  accountType: CustomerAccountType;
+  subscriptionStatus: 'inactive' | 'active';
+  planCode: string;
+  deviceLimit: number;
+  devices: CustomerDevice[];
+  familyMembersCount: number;
+  annualExpiresAt: string | null;
+}
+
+export const TAMIL_WARNING_TEXT =
+  'எச்சரிக்கை! இது மோசடியாக இருக்கலாம். பணம் அனுப்ப வேண்டாம். முதலில் சரிபார்க்கவும்.';
+
+const PROFILE_CARDS: Array<{
+  key: DashboardProfileKey;
+  enTitle: string;
+  taTitle: string;
+  enBadge: string;
+  taBadge: string;
+  icon: React.ElementType;
+  actionsEn: string[];
+  actionsTa: string[];
+}> = [
+  {
+    key: 'individual',
+    enTitle: 'My Mobile Protection',
+    taTitle: 'எனது மொபைல் பாதுகாப்பு',
+    enBadge: 'Individual',
+    taBadge: 'தனிநபர்',
+    icon: Smartphone,
+    actionsEn: ['Check a Call', 'Check a Message', 'Check a Link', 'Check a QR Code', 'Money Safety', 'Emergency Help (1930)'],
+    actionsTa: ['அழைப்பைச் சரிபார்', 'செய்தியைச் சரிபார்', 'இணைப்பைச் சரிபார்', 'QR குறியீட்டைச் சரிபார்', 'பண பாதுகாப்பு', 'அவசர உதவி (1930)'],
+  },
+  {
+    key: 'family',
+    enTitle: 'My Family Protection',
+    taTitle: 'எனது குடும்ப பாதுகாப்பு',
+    enBadge: 'Family',
+    taBadge: 'குடும்பம்',
+    icon: Users,
+    actionsEn: ['Add Family Member', 'View Coverage (Private)', 'Consent-Based Alerts', 'Emergency Help (1930)'],
+    actionsTa: ['குடும்ப உறுப்பினரைச் சேர்', 'பாதுகாப்பு நிலை', 'அவசர எச்சரிக்கை', 'அவசர உதவி (1930)'],
+  },
+  {
+    key: 'shop',
+    enTitle: 'My Shop Protection',
+    taTitle: 'எனது கடை பாதுகாப்பு',
+    enBadge: 'Shop',
+    taBadge: 'கடை',
+    icon: Store,
+    actionsEn: ['Money Safety', 'Check a Message', 'Check a Bill', 'Business Backup', 'CCTV Safety', 'Emergency Help (1930)'],
+    actionsTa: ['பண பாதுகாப்பு', 'செய்தியைச் சரிபார்', 'பில்லை சரிபார்', 'தகவல் பாதுகாப்பு', 'CCTV பாதுகாப்பு', 'அவசர உதவி (1930)'],
+  },
+  {
+    key: 'manufacturing',
+    enTitle: 'My Business Protection',
+    taTitle: 'எனது தொழில் பாதுகாப்பு',
+    enBadge: 'Manufacturing',
+    taBadge: 'உற்பத்தி & தொழில்',
+    icon: Factory,
+    actionsEn: ['Owner Mobile Protection', 'Accounts Computer Safety', 'Tally & Billing Backup', 'Supplier Payment Safety', 'CCTV & Network Safety', 'Business Recovery'],
+    actionsTa: ['உரிமையாளர் மொபைல்', 'கணக்கு கணினி பாதுகாப்பு', 'Tally & பில்லிங் காப்பு', 'சப்ளையர் பண பாதுகாப்பு', 'CCTV & நெட்வொர்க்', 'தொழில் மீட்பு'],
+  },
+  {
+    key: 'enterprise',
+    enTitle: 'Enterprise Security Command Centre',
+    taTitle: 'நிறுவன பாதுகாப்பு கட்டுப்பாட்டு மையம்',
+    enBadge: 'Enterprise',
+    taBadge: 'நிறுவனம்',
+    icon: Building2,
+    actionsEn: ['Security Overview', 'AI Chief Security Officer (Included)', 'Incidents & Devices', 'Network & Data Protection', 'Backup & Recovery', 'Vendor & AI Agent Security'],
+    actionsTa: ['பாதுகாப்பு சுருக்கம்', 'AI தலைமை பாதுகாப்பு அதிகாரி', 'சம்பவங்கள் & சாதனங்கள்', 'நெட்வொர்க் & தரவு', 'காப்பு & மீட்பு', 'சப்ளையர் & AI பாதுகாப்பு'],
+  },
+];
+
+const COPY = {
+  en: {
+    backPublic: 'Back to CyberShield',
+    title: 'CyberShield Protection Dashboard',
+    subtitle: 'Simple safety tools for your mobile, family, shop, and business.',
+    toggleLabel: 'தமிழ்',
+    chooseProfile: 'Choose Your Protection View',
+    speakBtn: 'Play Tamil Warning Voice',
+    speechUnavailable: 'Voice playback is not supported in this browser. Please read the warning above.',
+    warningLabel: 'Safety Warning',
+    scamHeading: 'Quick Scam, Link or QR Check',
+    scamPlaceholder: 'Paste a suspicious SMS, link, or UPI message...',
+    scamButton: 'Check Now',
+    sosHeading: 'Emergency Help — Call 1930',
+    sosDesc: 'If money was sent by mistake or you suspect fraud, call 1930 immediately or report at cybercrime.gov.in.',
+    sosButton: 'Log Emergency SOS',
+    accountHeading: 'Customer Account & Device Enrollment',
+    loginTab: 'Sign In',
+    registerTab: 'Register',
+    fullName: 'Full Name',
+    email: 'Email Address',
+    password: 'Password',
+    accountType: 'Account Type',
+    referralCode: 'Partner Referral Code (Optional)',
+    signInBtn: 'Sign In',
+    registerBtn: 'Create Account',
+    busy: 'Please wait...',
+    addDevice: 'Add Device',
+    deviceName: 'Device Name (e.g. My Phone)',
+    mobileOpt: 'Mobile',
+    computerOpt: 'Computer',
+    inviteHeading: 'Invite Family Member',
+    inviteEmail: 'Family Member Email',
+    inviteBtn: 'Send Invite',
+    acceptInviteBtn: 'Accept Family Invite',
+    enrolledDevices: 'Protected Devices',
+    noDevices: 'No devices added yet.',
+  },
+  ta: {
+    backPublic: 'CyberShield முகப்பிற்குச் செல்ல',
+    title: 'CyberShield பாதுகாப்பு டாஷ்போர்டு',
+    subtitle: 'உங்கள் மொபைல், குடும்பம், கடை மற்றும் தொழிலுக்கான எளிய பாதுகாப்பு கருவிகள்.',
+    toggleLabel: 'English',
+    chooseProfile: 'உங்கள் பாதுகாப்புப் பிரிவைத் தேர்ந்தெடுக்கவும்',
+    speakBtn: 'தமிழ் எச்சரிக்கை குரலைக் கேட்க',
+    speechUnavailable: 'இந்த உலாவியில் குரல் இயக்கம் கிடைக்கவில்லை. மேலே உள்ள எச்சரிக்கையைப் படிக்கவும்.',
+    warningLabel: 'பாதுகாப்பு எச்சரிக்கை',
+    scamHeading: 'மோசடி, இணைப்பு அல்லது QR விரைவு சோதனை',
+    scamPlaceholder: 'சந்தேகமான SMS, இணைப்பு அல்லது UPI செய்தியை இங்கே ஒட்டவும்...',
+    scamButton: 'இப்போது சரிபார்',
+    sosHeading: 'அவசர உதவி — 1930 அழைக்கவும்',
+    sosDesc: 'தவறுதலாக பணம் அனுப்பப்பட்டாலோ அல்லது மோசடி என சந்தேகித்தாலோ உடனே 1930-க்கு அழைக்கவும் அல்லது cybercrime.gov.in-ல் புகார் செய்யவும்.',
+    sosButton: 'அவசர SOS பதிவு செய்',
+    accountHeading: 'வாடிக்கையாளர் கணக்கு & சாதனப் பதிவு',
+    loginTab: 'உள்நுழைவு',
+    registerTab: 'புதிய பதிவு',
+    fullName: 'முழு பெயர்',
+    email: 'மின்னஞ்சல் முகவரி',
+    password: 'கடவுச்சொல்',
+    accountType: 'கணக்கு வகை',
+    referralCode: 'பார்ட்னர் குறியீடு (விருப்பம்)',
+    signInBtn: 'உள்நுழையவும்',
+    registerBtn: 'கணக்கு உருவாக்கவும்',
+    busy: 'காத்திருக்கவும்...',
+    addDevice: 'சாதனத்தைச் சேர்',
+    deviceName: 'சாதனத்தின் பெயர் (எ.கா. எனது மொபைல்)',
+    mobileOpt: 'மொபைல்',
+    computerOpt: 'கணினி',
+    inviteHeading: 'குடும்ப உறுப்பினரை அழைக்க',
+    inviteEmail: 'குடும்ப உறுப்பினரின் மின்னஞ்சல்',
+    inviteBtn: 'அழைப்பு அனுப்பு',
+    acceptInviteBtn: 'குடும்ப அழைப்பை ஏற்றுக்கொள்',
+    enrolledDevices: 'பாதுகாக்கப்பட்ட சாதனங்கள்',
+    noDevices: 'இதுவரை சாதனங்கள் சேர்க்கப்படவில்லை.',
+  },
+} as const;
+
+function getErrMsg(err: unknown, fallback: string): string {
+  const msg = (err as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+  return typeof msg === 'string' && msg.trim() ? msg : fallback;
+}
+
+function analyzeQuickInput(raw: string, lang: 'en' | 'ta'): {
+  risk: 'HIGH' | 'MEDIUM' | 'LOW';
+  message: string;
+} {
+  const text = raw.trim().toLowerCase();
+  const hasHighRiskWords = /upi|collect|pin|otp|kyc|refund|lottery|prize|digital\s*arrest|cbi|police|customs/.test(text);
+  const hasSuspiciousLink = /http:\/\/|bit\.ly|tinyurl|t\.co|\.apk|ngrok/.test(text);
+  const hasQrLure = /qr|scan\s*to\s*receive|paytm|gpay|phonepe/.test(text);
+
+  const hits = [hasHighRiskWords, hasSuspiciousLink, hasQrLure].filter(Boolean).length;
+  if (hits >= 2) {
+    return {
+      risk: 'HIGH',
+      message:
+        lang === 'ta'
+          ? TAMIL_WARNING_TEXT
+          : 'High risk: Do not click, scan, or share OTP/PIN. Call 1930 if money was debited.',
+    };
+  }
+  if (hits === 1) {
+    return {
+      risk: 'MEDIUM',
+      message:
+        lang === 'ta'
+          ? 'எச்சரிக்கை! இது சந்தேகமாக உள்ளது. அதிகாரப்பூர்வ எண்ணில் உறுதிப்படுத்திய பிறகே செயல்படவும்.'
+          : 'Suspicious — please verify independently through official channels before acting.',
+    };
+  }
+  return {
+    risk: 'LOW',
+    message:
+      lang === 'ta'
+        ? 'இந்தச் சோதனையில் வெளிப்படையான மோசடி அடையாளம் காணப்படவில்லை. இருப்பினும் கவனமாக இருங்கள்.'
+        : 'No known threat found in this check. Stay cautious with unknown senders.',
+  };
+}
+
+export const CyberShieldDashboardPage: React.FC = () => {
+  const [lang, setLang] = useState<'en' | 'ta'>('en');
+  const [activeProfile, setActiveProfile] = useState<DashboardProfileKey>('individual');
+  const [voiceNotice, setVoiceNotice] = useState('');
+
+  // Quick check state
+  const [scanInput, setScanInput] = useState('');
+  const [scanResult, setScanResult] = useState<ReturnType<typeof analyzeQuickInput> | null>(null);
+
+  // SOS state
+  const [sosAck, setSosAck] = useState('');
+
+  // Customer auth & dashboard state
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const [customerToken, setCustomerToken] = useState('');
+  const [dashboard, setDashboard] = useState<CustomerDashboardData | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
+
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  const [regFullName, setRegFullName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regAccountType, setRegAccountType] = useState<CustomerAccountType>('individual');
+  const [regReferralCode, setRegReferralCode] = useState('');
+
+  const [deviceLabel, setDeviceLabel] = useState('');
+  const [deviceKind, setDeviceKind] = useState<'mobile' | 'computer'>('mobile');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [dashMsg, setDashMsg] = useState('');
+  const [dashErr, setDashErr] = useState('');
+
+  const t = COPY[lang];
+  const selectedCard = PROFILE_CARDS.find((c) => c.key === activeProfile) ?? PROFILE_CARDS[0];
+  const SelectedIcon = selectedCard.icon;
+
+  const speakTamilWarning = () => {
+    setVoiceNotice('');
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      setVoiceNotice(t.speechUnavailable);
+      return;
+    }
+    try {
+      const utterance = new SpeechSynthesisUtterance(TAMIL_WARNING_TEXT);
+      utterance.lang = 'ta-IN';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setVoiceNotice(t.speechUnavailable);
+    }
+  };
+
+  const loadDashboard = async (token: string) => {
+    try {
+      const res = await api.get<CustomerDashboardData>('/cybershield/customer/dashboard', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setDashboard(res.data);
+    } catch (err) {
+      setDashErr(getErrMsg(err, 'Unable to load dashboard.'));
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      const res = await api.post<{ token: string }>('/cybershield/customer/login', {
+        email: loginEmail,
+        password: loginPassword,
+      });
+      setCustomerToken(res.data.token);
+      setAuthNotice(lang === 'ta' ? 'வெற்றிகரமாக உள்நுழைந்துள்ளீர்கள்.' : 'Signed in successfully.');
+      await loadDashboard(res.data.token);
+    } catch (err) {
+      setAuthError(getErrMsg(err, lang === 'ta' ? 'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.' : 'Invalid email or password.'));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      const res = await api.post<{ token: string }>('/cybershield/customer/register', {
+        fullName: regFullName,
+        email: regEmail,
+        password: regPassword,
+        accountType: regAccountType,
+        ...(regReferralCode.trim() ? { partnerReferralCode: regReferralCode.trim().toUpperCase() } : {}),
+      });
+      setCustomerToken(res.data.token);
+      setAuthNotice(
+        lang === 'ta'
+          ? 'கணக்கு பதிவு செய்யப்பட்டது. சாதனங்களைச் சேர்க்க கட்டணத் திட்டத்தை செயல்படுத்தவும்.'
+          : 'Account registered. Paid activation is required to enable device enrollment.',
+      );
+      await loadDashboard(res.data.token);
+    } catch (err) {
+      setAuthError(getErrMsg(err, lang === 'ta' ? 'பதிவு தோல்வியடைந்தது.' : 'Registration failed.'));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleEnrolDevice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerToken) return;
+    setDashErr('');
+    setDashMsg('');
+    try {
+      await api.post(
+        '/cybershield/customer/devices',
+        { label: deviceLabel, kind: deviceKind },
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setDeviceLabel('');
+      setDashMsg(lang === 'ta' ? 'சாதனம் வெற்றிகரமாகச் சேர்க்கப்பட்டது.' : 'Device added successfully.');
+      await loadDashboard(customerToken);
+    } catch (err) {
+      setDashErr(getErrMsg(err, lang === 'ta' ? 'சாதனத்தைச் சேர்க்க முடியவில்லை.' : 'Could not add device.'));
+    }
+  };
+
+  const handleFamilyInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerToken) return;
+    setDashErr('');
+    setDashMsg('');
+    try {
+      await api.post(
+        '/cybershield/customer/family/invite',
+        { memberEmail: inviteEmail },
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setInviteEmail('');
+      setDashMsg(lang === 'ta' ? 'குடும்ப அழைப்பு அனுப்பப்பட்டது.' : 'Family invitation sent.');
+      await loadDashboard(customerToken);
+    } catch (err) {
+      setDashErr(getErrMsg(err, lang === 'ta' ? 'அழைப்பு அனுப்ப முடியவில்லை.' : 'Could not send invite.'));
+    }
+  };
+
+  const handleAcceptFamilyInvite = async () => {
+    if (!customerToken) return;
+    setDashErr('');
+    setDashMsg('');
+    try {
+      await api.post(
+        '/cybershield/customer/family/accept',
+        { consent: true },
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setDashMsg(lang === 'ta' ? 'குடும்ப அழைப்பு ஏற்கப்பட்டது.' : 'Family invitation accepted.');
+      await loadDashboard(customerToken);
+    } catch (err) {
+      setDashErr(getErrMsg(err, lang === 'ta' ? 'நிலுவையில் உள்ள அழைப்பு இல்லை.' : 'No pending invitation found.'));
+    }
+  };
+
+  const handleQuickCheck = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!scanInput.trim()) return;
+    setScanResult(analyzeQuickInput(scanInput, lang));
+  };
+
+  const handleSos = () => {
+    setSosAck(
+      lang === 'ta'
+        ? 'அவசர உதவி பதிவு செய்யப்பட்டது. உடனே 1930-க்கு அழைக்கவும் மற்றும் cybercrime.gov.in-ல் புகார் செய்யவும்.'
+        : 'SOS logged. Call 1930 immediately and report at cybercrime.gov.in.',
+    );
+    if (customerToken) {
+      api
+        .post(
+          '/cybershield/sos',
+          { incidentType: 'upi_fraud', summary: 'Emergency SOS 1930 triggered' },
+          { headers: { Authorization: `Bearer ${customerToken}` } },
+        )
+        .catch(() => {});
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] pb-16">
+      <SeoHead
+        title="CyberShield Protection Dashboard"
+        description="Protect your mobile, family, shop, business, or enterprise with CyberShield."
+        canonicalPath="/cybershield/dashboard"
+      />
+
+      {/* Top Bar */}
+      <section className="bg-[#04091e] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Link
+              to="/cybershield"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white transition"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>{t.backPublic}</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setLang((prev) => (prev === 'en' ? 'ta' : 'en'))}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20 transition cursor-pointer"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+              <span>{t.toggleLabel}</span>
+            </button>
+          </div>
+
+          <div className="mt-6 flex items-center gap-3">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300">
+              <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{t.title}</h1>
+              <p className="mt-1 text-sm text-slate-300">{t.subtitle}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+        {/* 5 Protection Profile Cards */}
+        <section aria-label={t.chooseProfile} className="space-y-4">
+          <h2 className="text-lg font-extrabold text-slate-900">{t.chooseProfile}</h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {PROFILE_CARDS.map((card) => {
+              const Icon = card.icon;
+              const isSelected = activeProfile === card.key;
+              return (
+                <button
+                  key={card.key}
+                  type="button"
+                  onClick={() => setActiveProfile(card.key)}
+                  aria-pressed={isSelected}
+                  className={`flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'border-emerald-600 bg-emerald-50 shadow-xs'
+                      : 'border-slate-200 bg-white hover:border-emerald-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${
+                        isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-500">
+                      {lang === 'ta' ? card.taBadge : card.enBadge}
+                    </span>
+                  </div>
+                  <span className="text-sm font-extrabold text-slate-900">
+                    {lang === 'ta' ? card.taTitle : card.enTitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Profile Card + Actions */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                  <SelectedIcon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="text-xl font-extrabold text-slate-900">
+                  {lang === 'ta' ? selectedCard.taTitle : selectedCard.enTitle}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={speakTamilWarning}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition cursor-pointer"
+              >
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t.speakBtn}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {(lang === 'ta' ? selectedCard.actionsTa : selectedCard.actionsEn).map((action) => (
+                <div
+                  key={action}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-900"
+                >
+                  {action}
+                </div>
+              ))}
+            </div>
+
+            {/* Tamil Safety Warning Banner */}
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-800">{t.warningLabel}</p>
+                <p className="text-sm font-semibold text-slate-900">{TAMIL_WARNING_TEXT}</p>
+                {voiceNotice && <p className="text-xs text-amber-900">{voiceNotice}</p>}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Quick Scam Check + Emergency 1930 */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2.5">
+              <ShieldAlert className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              <h2 className="text-lg font-extrabold text-slate-900">{t.scamHeading}</h2>
+            </div>
+
+            <form onSubmit={handleQuickCheck} className="space-y-3">
+              <textarea
+                rows={3}
+                value={scanInput}
+                onChange={(e) => setScanInput(e.target.value)}
+                placeholder={t.scamPlaceholder}
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition cursor-pointer"
+              >
+                {t.scamButton}
+              </button>
+            </form>
+
+            {scanResult && (
+              <div
+                className={`rounded-xl border p-4 text-sm font-semibold ${
+                  scanResult.risk === 'HIGH'
+                    ? 'border-rose-200 bg-rose-50 text-rose-900'
+                    : scanResult.risk === 'MEDIUM'
+                    ? 'border-amber-200 bg-amber-50 text-amber-900'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                }`}
+              >
+                {scanResult.message}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-3xl border border-rose-200 bg-rose-50/70 p-6 shadow-xs flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5 text-rose-800">
+                <PhoneCall className="h-5 w-5" aria-hidden="true" />
+                <h2 className="text-lg font-extrabold">{t.sosHeading}</h2>
+              </div>
+              <p className="text-sm text-rose-900">{t.sosDesc}</p>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={handleSos}
+                className="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700 transition cursor-pointer"
+              >
+                {t.sosButton}
+              </button>
+              {sosAck && <p className="text-xs font-semibold text-rose-900">{sosAck}</p>}
+            </div>
+          </div>
+        </section>
+
+        {/* Customer Sign In / Register & Device Management */}
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Lock className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+              <h2 className="text-lg font-extrabold text-slate-900">{t.accountHeading}</h2>
+            </div>
+
+            {!customerToken && (
+              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+                <button
+                  type="button"
+                  onClick={() => setAuthTab('login')}
+                  className={`rounded-lg px-4 py-1.5 text-xs font-bold cursor-pointer ${
+                    authTab === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  {t.loginTab}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthTab('register')}
+                  className={`rounded-lg px-4 py-1.5 text-xs font-bold cursor-pointer ${
+                    authTab === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  {t.registerTab}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {authError && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">{authError}</p>}
+          {authNotice && <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800">{authNotice}</p>}
+
+          {!customerToken ? (
+            authTab === 'login' ? (
+              <form onSubmit={handleLogin} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.email}</label>
+                  <input
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.password}</label>
+                  <input
+                    type="password"
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  {authBusy ? t.busy : t.signInBtn}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.fullName}</label>
+                  <input
+                    type="text"
+                    required
+                    value={regFullName}
+                    onChange={(e) => setRegFullName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.email}</label>
+                  <input
+                    type="email"
+                    required
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.password}</label>
+                  <input
+                    type="password"
+                    required
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.accountType}</label>
+                  <select
+                    value={regAccountType}
+                    onChange={(e) => setRegAccountType(e.target.value as CustomerAccountType)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                  >
+                    <option value="individual">{lang === 'ta' ? 'தனிநபர்' : 'Individual'}</option>
+                    <option value="family_admin">{lang === 'ta' ? 'குடும்ப நிர்வாகி' : 'Family Administrator'}</option>
+                    <option value="family_member">{lang === 'ta' ? 'குடும்ப உறுப்பினர்' : 'Family Member'}</option>
+                    <option value="shop_owner">{lang === 'ta' ? 'கடை உரிமையாளர்' : 'Shop Owner'}</option>
+                    <option value="business_admin">{lang === 'ta' ? 'வணிக நிர்வாகி' : 'Business Administrator'}</option>
+                    <option value="corporate_employee">{lang === 'ta' ? 'நிறுவன ஊழியர்' : 'Corporate Employee'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t.referralCode}</label>
+                  <input
+                    type="text"
+                    value={regReferralCode}
+                    onChange={(e) => setRegReferralCode(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  {authBusy ? t.busy : t.registerBtn}
+                </button>
+              </form>
+            )
+          ) : (
+            <div className="space-y-6">
+              {dashErr && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2 text-sm text-rose-800">{dashErr}</p>}
+              {dashMsg && <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800">{dashMsg}</p>}
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <form onSubmit={handleEnrolDevice} className="space-y-3 rounded-2xl border border-slate-200 p-4">
+                  <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <Laptop className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    <span>{t.addDevice}</span>
+                  </h3>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={deviceLabel}
+                      onChange={(e) => setDeviceLabel(e.target.value)}
+                      placeholder={t.deviceName}
+                      className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                    <select
+                      value={deviceKind}
+                      onChange={(e) => setDeviceKind(e.target.value as 'mobile' | 'computer')}
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="mobile">{t.mobileOpt}</option>
+                      <option value="computer">{t.computerOpt}</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 cursor-pointer"
+                    >
+                      {t.addDevice}
+                    </button>
+                  </div>
+                </form>
+
+                <div className="space-y-3 rounded-2xl border border-slate-200 p-4">
+                  <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <UserPlus className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    <span>{t.inviteHeading}</span>
+                  </h3>
+                  <form onSubmit={handleFamilyInvite} className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="email"
+                      required
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      placeholder={t.inviteEmail}
+                      className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                    >
+                      {t.inviteBtn}
+                    </button>
+                  </form>
+                  <button
+                    type="button"
+                    onClick={handleAcceptFamilyInvite}
+                    className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+                  >
+                    {t.acceptInviteBtn}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 mb-2">{t.enrolledDevices}</h3>
+                {dashboard?.devices && dashboard.devices.length > 0 ? (
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {dashboard.devices.map((d) => (
+                      <li key={d.id} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium">
+                        {d.label} ({d.kind})
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-slate-500">{t.noDevices}</p>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default CyberShieldDashboardPage;

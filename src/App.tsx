@@ -29,6 +29,7 @@ import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
 import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
 import { CyberShieldPublic } from './pages/CyberShieldPublic';
+import { CyberShieldDashboardPage } from './pages/cybershield/CyberShieldDashboardPage';
 import { AiChiefsPublic } from './pages/AiChiefsPublic';
 import { PackagesPublic } from './pages/PackagesPublic';
 import { MyProductsPage } from './pages/MyProductsPage';
@@ -110,6 +111,7 @@ export const App: React.FC = () => {
             <Route path="/resume-readiness" element={<ResumeReadinessPage />} />
             <Route path="/partners" element={<PartnerPortalPage />} />
             <Route path="/cybershield" element={<CyberShieldPublic />} />
+            <Route path="/cybershield/dashboard" element={<CyberShieldDashboardPage />} />
             <Route path="/ai-chiefs" element={<AiChiefsPublic />} />
             <Route path="/packages" element={<PackagesPublic />} />
             <Route path="/my-products" element={<MyProductsPage />} />
