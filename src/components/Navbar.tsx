@@ -3,17 +3,12 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { AuthModal } from './AuthModal';
 import {
-  Sparkles,
   User,
   Briefcase,
   Shield,
   LogOut,
   ArrowLeft,
-  ChevronDown,
   Layers,
-  Coins,
-  FileCheck,
-  Zap,
   LogIn
 } from 'lucide-react';
 
@@ -156,17 +151,27 @@ export const Navbar: React.FC = () => {
             </div>
           ) : (
             /* Commercial Public Navigation Links */
-            <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
-              <Link to="/jobs" className="flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">
-                <Briefcase className="h-4 w-4" /> Find Jobs
+            <nav aria-label="Primary navigation" className="hidden items-center gap-5 text-sm font-medium text-slate-600 lg:flex">
+              <button
+                type="button"
+                onClick={() => scrollToSection('products')}
+                className="font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap cursor-pointer"
+              >
+                Products
+              </button>
+              <Link to="/packages" className="font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
+                Packages
               </Link>
-              <Link to="/academy" className="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
-                <Layers className="h-4 w-4 text-indigo-600" /> Academy
+              <Link to="/cybershield" className="font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap">
+                For Individuals
               </Link>
-              <Link to="/hiresmart" className="flex items-center gap-1.5 font-semibold text-indigo-600 hover:text-indigo-700 whitespace-nowrap">
-                <Sparkles className="h-4 w-4" /> Explore HireSmart
+              <Link to="/hiresmart" className="font-semibold text-indigo-600 hover:text-indigo-700 whitespace-nowrap">
+                For Businesses
               </Link>
-            </div>
+              <Link to="/contact" className="font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
+                Support
+              </Link>
+            </nav>
           )}
         </div>
 
@@ -208,18 +213,24 @@ export const Navbar: React.FC = () => {
               </Link>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
+              <Link
+                to="/my-products"
+                className="hidden sm:inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                My Products
+              </Link>
               <Link
                 to="/candidate/login"
-                className="flex min-h-11 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-2 sm:px-4 text-center text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+                className="flex min-h-10 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 sm:px-3.5 text-center text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
               >
                 Candidate Login
               </Link>
               <Link
                 to="/hiresmart/login"
-                className="flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-2 sm:px-4 text-center text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+                className="flex min-h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 sm:px-3.5 text-center text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
               >
-                <LogIn className="hidden sm:block h-4 w-4" /> Agency Login
+                <LogIn className="hidden sm:block h-3.5 w-3.5" /> Login
               </Link>
             </div>
           )}

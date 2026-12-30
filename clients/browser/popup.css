@@ -1,0 +1,5 @@
+body {width:305px;padding:15px;color:#132042;font:14px/1.5 system-ui;background:#f8faff}
+header {font-weight:bold;font-size:11px;color:#4338ca;letter-spacing:.06em}
+h1 {font-size:22px}
+input {display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px;border:1px solid #bcc8df;border-radius:8px}
+p {font-size:13px}

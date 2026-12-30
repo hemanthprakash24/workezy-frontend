@@ -28,6 +28,11 @@ import { HireSmartLandingPage } from './pages/hiresmart/HireSmartLandingPage';
 import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
 import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
 import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
+import { CyberShieldPublic } from './pages/CyberShieldPublic';
+import { CyberShieldDashboardPage } from './pages/cybershield/CyberShieldDashboardPage';
+import { AiChiefsPublic } from './pages/AiChiefsPublic';
+import { PackagesPublic } from './pages/PackagesPublic';
+import { MyProductsPage } from './pages/MyProductsPage';
 
 const CandidateDashboard = lazy(() => import('./pages/candidate/CandidateDashboard').then((m) => ({ default: m.CandidateDashboard })));
 const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard').then((m) => ({ default: m.AgencyDashboard })));
@@ -40,6 +45,9 @@ const HiringPipelinePage = lazy(() => import('./pages/agency/HiringPipelinePage'
 const PipelineSettingsPage = lazy(() => import('./pages/agency/PipelineSettingsPage').then((m) => ({ default: m.PipelineSettingsPage })));
 const ExchangePage = lazy(() => import('./pages/agency/ExchangePage').then((m) => ({ default: m.ExchangePage })));
 const AiCeoPage = lazy(() => import('./pages/agency/AiCeoPage').then((m) => ({ default: m.AiCeoPage })));
+const AiChiefSalesPage = lazy(() => import('./pages/agency/AiChiefSalesPage').then((m) => ({ default: m.AiChiefSalesPage })));
+const AddOns = lazy(() => import('./pages/agency/AddOns'));
+const CyberShieldAdmin = lazy(() => import('./pages/admin/CyberShieldAdmin'));
 const TeamOpsPage = lazy(() => import('./pages/agency/TeamOpsPage').then((m) => ({ default: m.TeamOpsPage })));
 const MyGrowthPage = lazy(() => import('./pages/agency/MyGrowthPage').then((m) => ({ default: m.MyGrowthPage })));
 const CareerAgentPage = lazy(() => import('./pages/candidate/CareerAgentPage').then((m) => ({ default: m.CareerAgentPage })));
@@ -51,6 +59,7 @@ const BeatWorkezzyPage = lazy(() => import('./pages/campaigns/BeatWorkezzyPage')
 const ResumeReadinessPage = lazy(() => import('./pages/campaigns/ResumeReadinessPage').then((m) => ({ default: m.ResumeReadinessPage })));
 const PartnerPortalPage = lazy(() => import('./pages/partners/PartnerPortalPage').then((m) => ({ default: m.PartnerPortalPage })));
 const GrowthCommandCentrePage = lazy(() => import('./pages/admin/GrowthCommandCentrePage').then((m) => ({ default: m.GrowthCommandCentrePage })));
+const PackageBuilderPage = lazy(() => import('./pages/admin/PackageBuilderPage').then((m) => ({ default: m.PackageBuilderPage })));
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-slate-50">
@@ -102,6 +111,20 @@ export const App: React.FC = () => {
             <Route path="/beat-workezzy" element={<BeatWorkezzyPage />} />
             <Route path="/resume-readiness" element={<ResumeReadinessPage />} />
             <Route path="/partners" element={<PartnerPortalPage />} />
+            <Route path="/cybershield" element={<CyberShieldPublic />} />
+            <Route path="/cybershield/dashboard" element={<CyberShieldDashboardPage />} />
+            <Route path="/ai-chiefs" element={<AiChiefsPublic />} />
+            <Route path="/packages" element={<PackagesPublic />} />
+            <Route path="/my-products" element={<MyProductsPage />} />
+            <Route path="/admin/cybershield" element={<ProtectedRoute allowedRoles={['super_admin']}><CyberShieldAdmin /></ProtectedRoute>} />
+            <Route
+              path="/admin/packages"
+              element={
+                <ProtectedRoute allowedRoles={['super_admin']}>
+                  <PackageBuilderPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin/growth"
               element={
@@ -221,11 +244,20 @@ export const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route path="/agency/addons/*" element={<ProtectedRoute allowedRoles={['agency_admin','recruiter','super_admin']}><AddOns /></ProtectedRoute>} />
             <Route
               path="/agency/ai-ceo"
               element={
                 <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <AiCeoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/ai-cso"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <AiChiefSalesPage />
                 </ProtectedRoute>
               }
             />
