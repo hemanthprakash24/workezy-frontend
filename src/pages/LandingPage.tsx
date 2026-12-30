@@ -38,10 +38,14 @@ import {
   type FaqItem,
 } from '../components/ui/DesignSystem';
 
-const COMPACT_PRODUCT_CARDS = [
+const FEATURED_PRODUCT_CARDS = [
   {
     id: 'cybershield',
     name: 'Cyber THaD',
+    category: 'Digital safety',
+    description: 'Scam checks and security guidance for your family, devices and business.',
+    image: '/images/workezzy/cybershield-showcase.jpg',
+    cta: 'Explore Cyber THaD',
     to: '/cybershield',
     icon: ShieldCheck,
     cardClass:
@@ -53,6 +57,10 @@ const COMPACT_PRODUCT_CARDS = [
   {
     id: 'ai-chiefs',
     name: 'AI Chiefs',
+    category: 'AI business leadership',
+    description: 'Plan revenue, manage team goals and follow up on your sales pipeline.',
+    image: '/images/workezzy/ai-chiefs-showcase.jpg',
+    cta: 'Explore AI Chiefs',
     to: '/ai-chiefs',
     icon: Bot,
     cardClass:
@@ -64,6 +72,10 @@ const COMPACT_PRODUCT_CARDS = [
   {
     id: 'hiresmart',
     name: 'HireSmart',
+    category: 'Hiring intelligence',
+    description: 'Analyze job descriptions, screen CVs and identify relevant talent.',
+    image: '/images/workezzy/hiresmart-showcase.jpg',
+    cta: 'Explore HireSmart',
     to: '/hiresmart',
     icon: Briefcase,
     cardClass:
@@ -186,7 +198,7 @@ export const LandingPage: React.FC = () => {
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-[#6246EA]/25 blur-3xl"
         />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-9 pb-12 sm:px-6 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FDE68A]">
               INTELLIGENT TECHNOLOGY FOR A BETTER TOMORROW
@@ -213,8 +225,8 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-xl">
+          <div className="hidden sm:block lg:col-span-6">
+            <div className="relative mx-auto max-w-md">
               <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-[#121836] shadow-2xl shadow-black/50 animate-wz-float">
                 <img
                   src="/images/workezzy/hero-ecosystem.jpg"
@@ -229,29 +241,39 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Simple Product Navigation Cards (Zero descriptions / bullets / pricing) */}
-      <section id="products" className="mx-auto max-w-6xl px-4 -mt-8 relative z-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {COMPACT_PRODUCT_CARDS.map((card) => {
+      {/* Three featured products: clear value and direct product access. */}
+      <section id="products" aria-label="Explore Workezzy products" className="relative z-10 mx-auto -mt-7 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {FEATURED_PRODUCT_CARDS.map((card) => {
             const Icon = card.icon;
             return (
               <Link
                 key={card.id}
                 to={card.to}
-                className={`group flex items-center justify-between rounded-2xl border p-6 shadow-xl transition-all duration-200 hover:-translate-y-1 ${card.cardClass}`}
+                className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border shadow-xl transition duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 ${card.cardClass}`}
               >
-                <div className="flex items-center gap-4">
-                  <span
-                    className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.iconClass}`}
-                  >
-                    <Icon className="h-6 w-6" aria-hidden="true" />
+                <div className="relative aspect-[2/1] overflow-hidden border-b border-white/15">
+                  <img
+                    src={card.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" aria-hidden="true" />
+                  <span className={`absolute bottom-3 left-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl backdrop-blur-md ${card.iconClass}`}>
+                    <Icon className="h-7 w-7" aria-hidden="true" />
                   </span>
-                  <h2 className={`text-xl font-extrabold ${card.titleClass}`}>{card.name}</h2>
                 </div>
-                <ArrowRight
-                  className={`h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 ${card.arrowClass}`}
-                  aria-hidden="true"
-                />
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <p className={`text-xs font-bold uppercase tracking-wider ${card.arrowClass}`}>{card.category}</p>
+                  <h2 className={`mt-2 text-2xl font-extrabold tracking-tight lg:text-3xl ${card.titleClass}`}>{card.name}</h2>
+                  <p className="mb-6 mt-3 text-sm leading-relaxed text-white/90">{card.description}</p>
+                  <span className={`mt-auto flex items-center justify-between gap-3 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold group-hover:bg-white/20 ${card.arrowClass}`}>
+                    {card.cta}
+                    <ArrowRight className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
               </Link>
             );
           })}

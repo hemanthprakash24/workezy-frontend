@@ -24,7 +24,7 @@ vi.mock('../api/client', () => ({
 }));
 
 describe('Workezzy Three-Division Platform Architecture', () => {
-  it('renders the corporate homepage with split hero, 3 compact product cards, showcases, packages CTA, and no job search bar', () => {
+  it('renders the corporate homepage with split hero, 3 featured product cards, showcases, packages CTA, and no job search bar', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/']}>
         <LandingPage />
@@ -53,6 +53,12 @@ describe('Workezzy Three-Division Platform Architecture', () => {
     expect(html).toContain('HireSmart');
     expect(html).toContain('The intelligence behind every hire.');
     expect(html).toContain('href="/hiresmart"');
+
+    // Featured cards show product benefits before the company introduction.
+    for (const label of ['Digital safety', 'AI business leadership', 'Hiring intelligence', 'Explore Cyber THaD', 'Explore AI Chiefs', 'Explore HireSmart']) {
+      expect(html).toContain(label);
+      expect(html.indexOf(label)).toBeLessThan(html.indexOf('Technology that makes life and business simpler.'));
+    }
 
     // About, Packages, Partners, Final CTA & discreet job seeker links
     expect(html).toContain('Technology that makes life and business simpler.');

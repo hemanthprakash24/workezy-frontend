@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { getAiChiefsLoginPath } from '../utils/aiChiefsNavigation';
 import { ShieldAlert, ArrowLeft, LogOut, UserCheck } from 'lucide-react';
 
 interface ProtectedRouteProps {
@@ -12,6 +13,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
   const { isAuthenticated, user, logout } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
+  const aiChiefsLoginPath = getAiChiefsLoginPath(location.pathname);
 
   // 1. Unauthenticated Redirection
   if (!isAuthenticated || !user) {
@@ -19,7 +21,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
       return <Navigate to="/admin/login" state={{ from: location }} replace />;
     }
     if (allowedRoles && allowedRoles.includes('agency_admin')) {
-      return <Navigate to="/agency/login" state={{ from: location }} replace />;
+      return <Navigate to={aiChiefsLoginPath || "/agency/login"} state={{ from: location }} replace />;
     }
     if (allowedRoles && allowedRoles.includes('candidate')) {
       return <Navigate to="/candidate/login" state={{ from: location }} replace />;
@@ -47,14 +49,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
       allowedRoles.includes('candidate')
         ? '/candidate/login'
         : allowedRoles.includes('agency_admin')
-        ? '/agency/login'
+        ? (aiChiefsLoginPath || '/agency/login')
         : '/admin/login';
 
     const targetRoleName =
       allowedRoles.includes('candidate')
         ? 'Candidate'
         : allowedRoles.includes('agency_admin')
-        ? 'Agency Recruiter'
+        ? (aiChiefsLoginPath ? 'Business Account' : 'Agency Recruiter')
         : 'Super Admin';
 
     const handleSwitchRole = () => {
