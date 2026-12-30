@@ -25,7 +25,7 @@ import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
 const CYBER_FAQS: FaqItem[] = [
   {
     q: 'Are there any free trials or free Cyber THaD plans?',
-    a: 'No free plans are offered. Cyber THaD is a paid subscription product; online checkout is currently closed pending verified protection and commercial release.',
+    a: 'Cyber THaD is a paid subscription product with no free plan or trial. Online checkout is closed pending commercial release.',
   },
   {
     q: 'Which languages does Cyber THaD support?',
@@ -33,7 +33,7 @@ const CYBER_FAQS: FaqItem[] = [
   },
   {
     q: 'Do I need HireSmart to use Cyber THaD?',
-    a: 'No. Individuals, families, shops, and businesses can subscribe to Cyber THaD independently.',
+    a: 'No. Individuals, families, shops and businesses can explore Cyber THaD independently. Paid activation is closed.',
   },
 ];
 
@@ -295,7 +295,7 @@ export const CyberShieldPublic: React.FC = () => {
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D1FAE5]">
-                WORKEZZY Cyber THaD
+                Cyber THaD — Intelligent Cybersecurity
               </span>
               <h1 className="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                 {i18n.headline}

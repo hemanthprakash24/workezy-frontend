@@ -143,7 +143,7 @@ export const HireSmartLandingPage: React.FC = () => {
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#DBEAFE]">
-                WORKEZZY HIRESMART
+                HireSmart — Intelligent Hiring OS
               </div>
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.12]">
                 Intelligence behind every hire.

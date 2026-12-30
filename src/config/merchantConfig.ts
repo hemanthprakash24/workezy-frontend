@@ -12,7 +12,7 @@ export const MERCHANT_IDENTITY = {
   legalBusinessName: env('VITE_LEGAL_BUSINESS_NAME') || null,
   businessConstitution: env('VITE_BUSINESS_CONSTITUTION') || null,
   registeredAddress: env('VITE_BUSINESS_ADDRESS') || null,
-  websiteUrl: env('VITE_PUBLIC_SITE_URL') || 'https://workezzy.co.in',
+  websiteUrl: env('VITE_PUBLIC_SITE_URL') || 'https://www.workezzy.co.in',
   supportEmail: env('VITE_SUPPORT_EMAIL') || null,
   supportPhone: env('VITE_SUPPORT_PHONE') || null,
   supportHours: env('VITE_SUPPORT_HOURS') || 'Monday to Friday, 10:00 AM – 6:00 PM IST (excluding public holidays)',

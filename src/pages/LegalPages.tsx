@@ -119,7 +119,7 @@ export const TermsPage: React.FC = () => (
     icon={<FileText className="h-5 w-5" />}
   >
     <div className="grid gap-4 sm:grid-cols-2">
-      <section><h2 className="font-bold text-slate-900">1. Legal Business Identity</h2><p className="mt-1">Workezzy ({MERCHANT_IDENTITY.legalBusinessName || 'Legal Entity Pending Founder Verification'}) operates {MERCHANT_IDENTITY.websiteUrl} as a career development and recruitment technology platform.</p></section>
+      <section><h2 className="font-bold text-slate-900">1. Legal Business Identity</h2><p className="mt-1">Workezzy ({MERCHANT_IDENTITY.legalBusinessName || 'Legal Entity Pending Founder Verification'}) operates {MERCHANT_IDENTITY.websiteUrl} as a technology platform for recruitment, AI business management and cybersecurity.</p></section>
       <section><h2 className="font-bold text-slate-900">2. Acceptance of Terms</h2><p className="mt-1">By accessing Workezzy, creating an account, or completing a purchase, you agree to these Terms and our referenced policies.</p></section>
       <section><h2 className="font-bold text-slate-900">3. Account Eligibility</h2><p className="mt-1">Users must be legally competent to contract under Indian law and provide accurate, truthful registration information.</p></section>
       <section><h2 className="font-bold text-slate-900">4. Candidate Responsibilities</h2><p className="mt-1">Candidates must provide truthful resume, experience, and skill details. Free candidate registration and manual job applications carry no fee.</p></section>

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Workezzy",
   "short_name": "Workezzy",
-  "description": "CyberShield, AI Chiefs, and HireSmart by Workezzy.",
+  "description": "Workezzy offers HireSmart for recruitment, AI Chiefs for business management and Cyber THaD for cybersecurity.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -20,7 +20,7 @@
     {
       "name": "Cyber THaD",
       "short_name": "Cyber THaD",
-      "description": "Open CyberShield threat dashboard",
+      "description": "Open the Cyber THaD dashboard",
       "url": "/cybershield/dashboard",
       "icons": [
         {

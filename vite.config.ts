@@ -4,7 +4,13 @@ import { generate } from './scripts/generate-seo.mjs';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), { name: 'workezzy-static-seo', apply: 'build', closeBundle() { generate('dist'); } }],
+  plugins: [react(), {
+    name: 'workezzy-static-seo',
+    apply: 'build',
+    writeBundle: { order: 'post', sequential: true, handler(output) {
+      if (output.dir) generate(output.dir);
+    } }
+  }],
   build: {
     sourcemap: false,
     rollupOptions: {

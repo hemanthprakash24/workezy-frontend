@@ -1,12 +1,25 @@
 # Workezzy
 
-> Workezzy (spelled with two Zs) is an Indian technology product brand at www.workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
+> Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
 
-Official canonical website: https://www.workezzy.co.in/
+Official website: https://www.workezzy.co.in/
 
-## Public pages
-- [Workezzy](https://www.workezzy.co.in/): Workezzy (spelled with two Zs) is an Indian technology product brand at www.workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
-- [HireSmart](https://www.workezzy.co.in/hiresmart): Explore Workezzy HireSmart recruiter workflows, job description analysis, evidence-based candidate matching and recruitment screening.
+## Company and products
+
+- [Workezzy](https://www.workezzy.co.in/): Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
+- [About Workezzy](https://www.workezzy.co.in/about): Learn how Workezzy serves job seekers, recruiters, business owners and families through HireSmart, AI Chiefs and Cyber THaD.
+- [HireSmart — Intelligent Hiring OS](https://www.workezzy.co.in/hiresmart): HireSmart is Workezzy’s recruitment platform for agencies, hiring teams and job seekers. It brings job description analysis, talent search, CV screening and application tracking into one workflow.
+- [AI Chiefs — Intelligent Business Management](https://www.workezzy.co.in/ai-chiefs): Compare Workezzy AI CEO and AI Chief Sales Officer for revenue planning, team performance monitoring, sales pipelines and follow-ups.
+- [Workezzy AI CEO](https://www.workezzy.co.in/ai-ceo): AI CEO breaks annual revenue targets into monthly goals, tracks daily employee updates and highlights missed targets or blockers. Managers can review the evidence and decide where to help.
+- [Workezzy AI Chief Sales Officer](https://www.workezzy.co.in/ai-chief-sales-officer): AI Chief Sales Officer organizes sales opportunities and follow-up tasks so teams can review their pipeline, identify overdue conversations and prepare outreach.
+- [Cyber THaD — Intelligent Cybersecurity](https://www.workezzy.co.in/cybershield): Explore Cyber THaD by Workezzy for scam awareness, digital arrest warnings, phishing and suspicious-link assessment. Commercial activation is closed.
+- [Workezzy product pricing](https://www.workezzy.co.in/pricing): Compare HireSmart profile reveal and Job Assist prices in INR, review AI Chiefs billing options and check Cyber THaD availability.
+- [Workezzy downloads](https://www.workezzy.co.in/downloads): Check web app installation options for HireSmart, AI Chiefs and Cyber THaD and see which downloads are available for your device.
+- [Contact Workezzy](https://www.workezzy.co.in/contact): Contact Workezzy about HireSmart, AI Chiefs or Cyber THaD. Request product support, ask about billing or submit a grievance.
+- [Frequently asked questions](https://www.workezzy.co.in/faq): Find answers about Workezzy, HireSmart, AI Chiefs and Cyber THaD, including features, customer access, pricing and installation.
+
+## Other public resources
+
 - [Talent Search](https://www.workezzy.co.in/talent-search): Explore contextual candidate search and matching based on skills and project experience.
 - [Application Screening](https://www.workezzy.co.in/application-screening): Explore shareable recruitment application links and screening of submitted applications against role requirements.
 - [Private CV Screening](https://www.workezzy.co.in/private-cv-screening): Explore recruiter CV screening against job descriptions in a private agency workspace.
@@ -15,18 +28,12 @@ Official canonical website: https://www.workezzy.co.in/
 - [Job Assist](https://www.workezzy.co.in/job-assist): Discover Workezzy candidate job-matching tools. Job Assist does not guarantee a placement.
 - [Browse Jobs](https://www.workezzy.co.in/jobs): Explore public job listings on Workezzy. Current vacancies depend on employers posting jobs.
 - [Workezzy Academy](https://www.workezzy.co.in/academy): Explore Workezzy Academy's career development course catalog.
-- [Pricing](https://www.workezzy.co.in/pricing): Find publicly listed Workezzy HireSmart pricing and product information.
 - [Recruitment Demo](https://www.workezzy.co.in/demo): Explore an interactive Workezzy recruiting demonstration using sample data.
-- [About Workezzy](https://www.workezzy.co.in/about): Workezzy develops technology products for recruitment, business leadership and digital safety. The official website is www.workezzy.co.in.
-- [Contact Workezzy](https://www.workezzy.co.in/contact): Find official Workezzy contact and customer support information.
 - [Privacy Policy](https://www.workezzy.co.in/privacy-policy): Read the Workezzy privacy policy for information about data handling and privacy.
 - [Terms and Conditions](https://www.workezzy.co.in/terms-and-conditions): Read the terms and conditions governing use of Workezzy products.
 - [Refund Policy](https://www.workezzy.co.in/refund-policy): Read Workezzy's refund policy.
 - [Cancellation Policy](https://www.workezzy.co.in/cancellation-policy): Read Workezzy's cancellation policy.
 - [Shipping and Delivery Policy](https://www.workezzy.co.in/shipping-and-delivery-policy): Read Workezzy's delivery policy.
 - [Grievance Redressal](https://www.workezzy.co.in/grievance-redressal): Find official Workezzy grievance redressal information.
-- [Cyber THaD](https://www.workezzy.co.in/cybershield): Cyber THaD is Workezzy's digital safety product initiative. Explore the product overview and available activation information.
-- [AI Chiefs](https://www.workezzy.co.in/ai-chiefs): Explore Workezzy AI Chiefs, including AI CEO and AI Chief Sales Officer product information. Availability and activation vary by product.
 - [Packages](https://www.workezzy.co.in/packages): Explore Workezzy product packages and current plan information.
-- [Downloads](https://www.workezzy.co.in/downloads): Find Workezzy's official product download page and installation information.
 - [Partners](https://www.workezzy.co.in/partners): Explore Workezzy's partner programme and enquiry options.

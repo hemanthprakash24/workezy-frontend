@@ -143,10 +143,10 @@ const PARTNER_TYPES = [
 ] as const;
 
 const HOME_FAQS: FaqItem[] = [
-    { q: 'What is Workezzy?', a: 'Workezzy (spelled with two Zs) is an Indian technology product brand at www.workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.' },
+    { q: 'What is Workezzy?', a: 'Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.' },
   {
     q: 'Can I buy Cyber THaD, AI Chiefs, or HireSmart separately?',
-    a: 'Yes. Each Workezzy division has its own independent registration, workspace, and subscription. You only pay for what you use.',
+    a: 'Each product is independent. Check availability before subscribing. Cyber THaD checkout is currently closed.',
   },
   {
     q: 'Do you offer combination packages if I need more than one product?',
@@ -182,8 +182,8 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
-        title="Workezzy — Run. Grow. Protect."
-        description="Intelligent solutions for protecting your digital life, growing your business and finding the right talent."
+        title="Workezzy | HireSmart, AI Chiefs & Cyber THaD"
+        description="Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD."
         canonicalPath="/"
         jsonLd={homepageJsonLd}
       />
@@ -204,10 +204,10 @@ export const LandingPage: React.FC = () => {
               INTELLIGENT TECHNOLOGY FOR A BETTER TOMORROW
             </p>
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-[1.08]">
-              Run. Grow. Protect.
+              <span className="sr-only">Workezzy. </span>Run. Grow. Protect.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Intelligent solutions for protecting your digital life, growing your business and finding the right talent.
+              Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
@@ -231,7 +231,7 @@ export const LandingPage: React.FC = () => {
                 <img
                   src="/images/workezzy/hero-ecosystem.jpg"
                   alt="Workezzy connected technology ecosystem across Cyber THaD security, AI Chiefs intelligence, and HireSmart talent"
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   className="aspect-[16/10] w-full object-cover"
                 />

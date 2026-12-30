@@ -48,7 +48,7 @@ export const CYBER_I18N: Record<CyberLang, CyberI18nStrings> = {
     warningText: 'Warning! This may be a scam. Do not send money. Verify first.',
     listenVoice: 'Listen to Safety Warning',
     categories: {
-      mobile: { label: 'My Mobile', hint: 'Phone, UPI & scam protection' },
+      mobile: { label: 'My Mobile', hint: 'Phone scam awareness' },
       family: { label: 'My Family', hint: 'Protect parents & family' },
       shop: { label: 'My Shop', hint: 'Billing, QR & Tally safety' },
       business: { label: 'My Business', hint: 'Office, factory & team devices' },
@@ -73,7 +73,7 @@ export const CYBER_I18N: Record<CyberLang, CyberI18nStrings> = {
     warningText: 'चेतावनी! यह धोखाधड़ी हो सकती है। पैसे न भेजें। पहले जांच लें।',
     listenVoice: 'हिन्दी में चेतावनी सुनें',
     categories: {
-      mobile: { label: 'मेरा मोबाइल', hint: 'फोन, UPI और धोखाधड़ी सुरक्षा' },
+      mobile: { label: 'मेरा मोबाइल', hint: 'फोन और धोखाधड़ी सुरक्षा' },
       family: { label: 'मेरा परिवार', hint: 'माता-पिता और परिवार की सुरक्षा' },
       shop: { label: 'मेरी दुकान', hint: 'बिलिंग, QR और Tally सुरक्षा' },
       business: { label: 'मेरा व्यवसाय', hint: 'ऑफिस, फैक्ट्री और टीम डिवाइस' },
@@ -98,7 +98,7 @@ export const CYBER_I18N: Record<CyberLang, CyberI18nStrings> = {
     warningText: 'எச்சரிக்கை! இது மோசடியாக இருக்கலாம். பணம் அனுப்ப வேண்டாம். முதலில் சரிபார்க்கவும்.',
     listenVoice: 'தமிழ் எச்சரிக்கை குரலைக் கேட்க',
     categories: {
-      mobile: { label: 'எனது மொபைல்', hint: 'போன், UPI & மோசடி பாதுகாப்பு' },
+      mobile: { label: 'எனது மொபைல்', hint: 'போன் & மோசடி பாதுகாப்பு' },
       family: { label: 'எனது குடும்பம்', hint: 'பெற்றோர் & குடும்பப் பாதுகாப்பு' },
       shop: { label: 'எனது கடை', hint: 'பில்லிங், QR & Tally பாதுகாப்பு' },
       business: { label: 'எனது தொழில்', hint: 'அலுவலகம், ஆலை & குழு சாதனங்கள்' },
@@ -123,7 +123,7 @@ export const CYBER_I18N: Record<CyberLang, CyberI18nStrings> = {
     warningText: 'മുന്നറിയിപ്പ്! ഇത് തട്ടിപ്പായിരിക്കാം. പണം അയക്കരുത്. ആദ്യം പരിശോധിക്കുക.',
     listenVoice: 'സുരക്ഷാ മുന്നറിയിപ്പ് കേൾക്കുക',
     categories: {
-      mobile: { label: 'എന്റെ മൊബൈൽ', hint: 'ഫോൺ, UPI, തട്ടിപ്പ് സുരക്ഷ' },
+      mobile: { label: 'എന്റെ മൊബൈൽ', hint: 'ഫോൺ, തട്ടിപ്പ് സുരക്ഷ' },
       family: { label: 'എന്റെ കുടുംബം', hint: 'മാതാപിതാക്കളെയും കുടുംബത്തെയും സംരക്ഷിക്കുക' },
       shop: { label: 'എന്റെ കട', hint: 'ബില്ലിംഗ്, QR & Tally സുരക്ഷ' },
       business: { label: 'എന്റെ ബിസിനസ്സ്', hint: 'ഓഫീസ്, ഫാക്ടറി & ടീം ഉപകരണങ്ങൾ' },
@@ -148,7 +148,7 @@ export const CYBER_I18N: Record<CyberLang, CyberI18nStrings> = {
     warningText: 'హెచ్చరిక! ఇది మోసం కావచ్చు. డబ్బు పంపవద్దు. ముందుగా సరిచూసుకోండి.',
     listenVoice: 'భద్రతా హెచ్చరిక వినండి',
     categories: {
-      mobile: { label: 'నా మొబైల్', hint: 'ఫోన్, UPI & మోసం రక్షణ' },
+      mobile: { label: 'నా మొబైల్', hint: 'ఫోన్ & మోసం రక్షణ' },
       family: { label: 'నా కుటుంబం', hint: 'తల్లిదండ్రులు & కుటుంబ రక్షణ' },
       shop: { label: 'నా దుకాణం', hint: 'బిల్లింగ్, QR & Tally రక్షణ' },
       business: { label: 'నా వ్యాపారం', hint: 'ఆఫీసు, ఫ్యాక్టరీ & టీమ్ పరికరాలు' },
@@ -173,7 +173,7 @@ export const CYBER_I18N: Record<CyberLang, CyberI18nStrings> = {
     warningText: 'ಎಚ್ಚರಿಕೆ! ಇದು ವಂಚನೆಯಾಗಿರಬಹುದು. ಹಣ ಕಳುಹಿಸಬೇಡಿ. ಮೊದಲು ಪರಿಶೀಲಿಸಿ.',
     listenVoice: 'ಭದ್ರತಾ ಎಚ್ಚರಿಕೆ ಕೇಳಿ',
     categories: {
-      mobile: { label: 'ನನ್ನ ಮೊಬೈಲ್', hint: 'ಫೋನ್, UPI & ವಂಚನೆ ರಕ್ಷಣೆ' },
+      mobile: { label: 'ನನ್ನ ಮೊಬೈಲ್', hint: 'ಫೋನ್ & ವಂಚನೆ ರಕ್ಷಣೆ' },
       family: { label: 'ನನ್ನ ಕುಟುಂಬ', hint: 'ಪೋಷಕರು & ಕುಟುಂಬ ರಕ್ಷಣೆ' },
       shop: { label: 'ನನ್ನ ಅಂಗಡಿ', hint: 'ಬಿಲ್ಲಿಂಗ್, QR & Tally ಸುರಕ್ಷತೆ' },
       business: { label: 'ನನ್ನ ವ್ಯಾಪಾರ', hint: 'ಕಚೇರಿ, ಕಾರ್ಖಾನೆ & ತಂಡದ ಸಾಧನಗಳು' },

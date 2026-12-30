@@ -173,7 +173,7 @@ export const DownloadsPage: React.FC = () => {
       await api.post('/cybershield/customer/hybrid/sync', { timezone: tz, dailyScanTime: '20:00' }, { headers });
       setInstallStatus(
         tr(
-          'Smart Protection activated! Daily 8:00 PM assessments, recovery sync, and reports are now active.',
+          'Daily assessment preferences saved. Device protection depends on your permissions and available services.',
           'ஸ்மார்ட் பாதுகாப்பு இயக்கப்பட்டது! தினமும் இரவு 8:00 மணி சோதனை மற்றும் அறிக்கைகள் செயலில் உள்ளன.',
         ),
       );
@@ -193,7 +193,7 @@ export const DownloadsPage: React.FC = () => {
       theme: 'cybershield' as const,
       title: tr('Cyber THaD Security', 'சைபர் THaD பாதுகாப்பு'),
       subtitle: tr(
-        'Protect yourself and your business from online scams, fake links, impersonation calls, and account threats.',
+        'Explore scam awareness in the Cyber THaD web app. Commercial checkout and continuous device protection are unavailable.',
         'ஆன்லைன் மோசடிகள், போலி இணைப்புகள், ஆள்மாறாட்ட அழைப்புகள் மற்றும் கணக்கு அச்சுறுத்தல்களிலிருந்து பாதுகாக்கவும்.',
       ),
       borderClass: 'border-[#A7F3D0]',
@@ -203,8 +203,8 @@ export const DownloadsPage: React.FC = () => {
       dashboardRoute: '/cybershield/dashboard',
       btnClass: 'bg-[#064E3B] hover:bg-[#053E2F] text-white',
       features: [
-        tr('Daily 8:00 PM automatic online security checks', 'தினமும் இரவு 8:00 மணி தானியங்கி ஆன்லைன் சோதனை'),
-        tr('Scam message, fake link & QR protection', 'மோசடி செய்தி, போலி இணைப்பு & QR பாதுகாப்பு'),
+        tr('Smart Daily Protection settings for eligible accounts', 'தினமும் இரவு 8:00 மணி தானியங்கி ஆன்லைன் சோதனை'),
+        tr('Scam message, suspicious link and QR checks', 'மோசடி செய்தி, போலி இணைப்பு & QR பாதுகாப்பு'),
         tr('AI Chief Security Officer & daily reports', 'AI பாதுகாப்பு அதிகாரி & தினசரி அறிக்கைகள்'),
       ],
       exploreTo: '/cybershield',
@@ -299,7 +299,7 @@ export const DownloadsPage: React.FC = () => {
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
         title="Install Workezzy Apps — Cyber THaD Security, AI Chiefs & HireSmart"
-        description="Install Cyber THaD Security, AI Chiefs, and HireSmart directly on Windows, Android, macOS, and Linux."
+        description="Check available web apps, installation instructions and device support for Workezzy products."
         canonicalPath="/downloads"
       />
 
@@ -420,7 +420,7 @@ export const DownloadsPage: React.FC = () => {
                         >
                           <span className="inline-flex items-center gap-2">
                             <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                            {tr('Activate Smart Protection', 'ஸ்மார்ட் பாதுகாப்பை இயக்கு')}
+                            {tr('Set daily check preferences', 'தினசரி சோதனை விருப்பங்களை அமைக்கவும்')}
                           </span>
                           <span className="text-[11px] font-semibold text-emerald-700">
                             {tr('1-Click', '1-கிளிக்')}

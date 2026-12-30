@@ -70,7 +70,7 @@ export const ContactPage: React.FC<{ defaultGrievance?: boolean }> = ({ defaultG
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
       <SeoHead
         title={pageTitle}
-        description="Contact Workezzy support for HireSmart recruitment intelligence, Job Assist, Workezzy Academy access, billing, GST invoices, or grievance redressal."
+        description="Contact Workezzy for HireSmart, AI Chiefs, Cyber THaD, Academy access, billing or grievance redressal."
         canonicalPath={pagePath}
         jsonLd={{
           '@context': 'https://schema.org',
@@ -92,7 +92,7 @@ export const ContactPage: React.FC<{ defaultGrievance?: boolean }> = ({ defaultG
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
             <h1 className="text-xl font-bold text-slate-900">Contact &amp; Customer Support</h1>
             <p className="text-xs leading-relaxed text-slate-600">
-              Reach out for Academy course access, billing, refund requests, invoice copies, recruitment tools, or
+              Ask about HireSmart, AI Chiefs, Cyber THaD, Academy courses, billing, refunds, or
               privacy inquiries. No login or resume upload is required to contact support.
             </p>
 

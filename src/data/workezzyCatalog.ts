@@ -33,7 +33,7 @@ export const WORK_DIVISIONS: Record<DivisionId, DivisionMeta> = {
     shortName: 'Cyber THaD',
     tagline: 'Protect your money, mobile, family and business.',
     description:
-      'Scam link & QR analyzer, UPI & payment fraud defense, device protection, and 1930 cyber SOS for individuals, families, shops, and businesses.',
+      'Scam and suspicious-link guidance for individuals, families, shops and businesses. Commercial activation is closed.',
     ctaLabel: 'Explore Cyber THaD',
     publicPath: '/cybershield',
     workspacePath: '/cybershield/dashboard',
@@ -167,7 +167,7 @@ export interface ProductOption {
 export const PACKAGE_PRODUCT_OPTIONS: ProductOption[] = [
   { id: 'cs-personal', division: 'cybershield', name: 'Cyber THaD Personal (2 Devices)', defaultEntitlement: '2 devices · Scam/QR guard' },
   { id: 'cs-family', division: 'cybershield', name: 'Cyber THaD Family (5 Members / 10 Devices)', defaultEntitlement: '5 members · 10 devices' },
-  { id: 'cs-shop', division: 'cybershield', name: 'Cyber THaD Shop / MSME / Tally', defaultEntitlement: '5 seats · 10 devices · UPI/Tally guard' },
+  { id: 'cs-shop', division: 'cybershield', name: 'Cyber THaD Shop / MSME / Tally', defaultEntitlement: '5 seats · 10 devices' },
   { id: 'cs-business', division: 'cybershield', name: 'Cyber THaD Business & Manufacturing', defaultEntitlement: '25 seats · 50 devices' },
   { id: 'ac-ceo', division: 'ai_chiefs', name: 'AI CEO Executive Agent', defaultEntitlement: '1 executive workspace · Unlimited briefs' },
   { id: 'ac-cso', division: 'ai_chiefs', name: 'AI Chief Sales Officer', defaultEntitlement: '1 sales command seat · Client DNA' },
@@ -288,7 +288,7 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
     description: 'Combines Cyber THaD Shop/MSME/Tally defense with AI Chief Sales Officer insights for retail and local businesses.',
     divisions: ['cybershield', 'ai_chiefs'],
     products: [
-      { productId: 'cs-shop', name: 'Cyber THaD Shop / MSME / Tally', division: 'cybershield', entitlement: '5 seats · 10 devices · UPI/Tally guard' },
+      { productId: 'cs-shop', name: 'Cyber THaD Shop / MSME / Tally', division: 'cybershield', entitlement: '5 seats · 10 devices' },
       { productId: 'ac-cso', name: 'AI Chief Sales Officer', division: 'ai_chiefs', entitlement: '1 sales command seat · Client DNA' },
     ],
     billingPeriod: 'Annual',

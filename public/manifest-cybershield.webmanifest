@@ -2,7 +2,7 @@
   "id": "/cybershield",
   "name": "Workezzy Cyber THaD",
   "short_name": "Cyber THaD",
-  "description": "Smart Daily Protection, AI Scam Shield, Financial Shield, and Security Repair Centre.",
+  "description": "Cyber THaD by Workezzy provides guided scam checks and digital safety assistance.",
   "start_url": "/cybershield/dashboard",
   "scope": "/cybershield",
   "display": "standalone",

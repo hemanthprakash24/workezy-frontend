@@ -40,7 +40,8 @@ describe('Hybrid Downloads, Dashboard & Super Admin Update Centre', () => {
     expect(html).toContain('Install Cyber THaD');
     expect(html).toContain('Install AI Chiefs');
     expect(html).toContain('Install HireSmart');
-    expect(html).toContain('Activate Smart Protection');
+    expect(html).toContain('Set daily check preferences');
+    expect(html).not.toContain('Activate Smart Protection');
     expect(html).toContain('Upcoming Protection Upgrades');
     expect(html).not.toContain('PWA');
     expect(html).not.toContain('hybrid architecture');

@@ -82,8 +82,8 @@ export const AboutPage: React.FC = () => {
               <ShieldCheck className="h-5 w-5 text-[#10B981]" /> Cyber THaD
             </div>
             <p className="mt-2 text-sm text-slate-600">
-              Digital safety for individuals, families, shops, and businesses — scam checks, UPI fraud awareness, device
-              security, and encrypted backups in 6 Indian languages.
+              Digital safety for individuals, families, shops, and businesses — scam checks, suspicious link assessment,
+              and guidance in six languages. Commercial checkout is closed.
             </p>
           </div>
 

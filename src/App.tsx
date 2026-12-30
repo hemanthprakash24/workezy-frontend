@@ -4,11 +4,12 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } f
 import { warmupBackend } from './api/client';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { PublicGuide, ProductNotes } from './pages/PublicGuide';
 import { SeoRouteHead } from './components/SeoHead';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
-import { PublicSolutionPage } from './pages/PublicSolutionPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+const PublicSolutionPage = lazy(() => import('./pages/PublicSolutionPage').then(m => ({default: m.PublicSolutionPage})));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({default: m.NotFoundPage})));
 import {
   PrivacyPolicyPage,
   TermsPage,
@@ -17,27 +18,27 @@ import {
   ShippingDeliveryPolicyPage,
   GrievanceRedressalPage,
 } from './pages/LegalPages';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { PricingPage } from './pages/PricingPage';
-import { CandidateLogin } from './pages/candidate/CandidateLogin';
-import { BrowseJobs } from './pages/candidate/BrowseJobs';
-import { AgencyLogin } from './pages/agency/AgencyLogin';
-import { AiChiefsBusinessLogin } from './pages/AiChiefsBusinessLogin';
-import { AiChiefsPricingPage } from './pages/admin/AiChiefsPricingPage';
-import { FreeJobPosting } from './pages/agency/FreeJobPosting';
-import { AdminLogin } from './pages/admin/AdminLogin';
-import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
-import { HireSmartLandingPage } from './pages/hiresmart/HireSmartLandingPage';
-import { AcademyCatalogPage } from './pages/academy/AcademyCatalogPage';
-import { AcademyCourseDetailPage } from './pages/academy/AcademyCourseDetailPage';
-import { CertificateVerifyPage } from './pages/academy/CertificateVerifyPage';
-import { CyberShieldPublic } from './pages/CyberShieldPublic';
-import { CyberShieldDashboardPage } from './pages/cybershield/CyberShieldDashboardPage';
-import { AiChiefsPublic } from './pages/AiChiefsPublic';
-import { PackagesPublic } from './pages/PackagesPublic';
-import { MyProductsPage } from './pages/MyProductsPage';
-import { DownloadsPage } from './pages/DownloadsPage';
+const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({default: m.AboutPage})));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({default: m.ContactPage})));
+const PricingPage = lazy(() => import('./pages/PricingPage').then(m => ({default: m.PricingPage})));
+const CandidateLogin = lazy(() => import('./pages/candidate/CandidateLogin').then(m => ({default: m.CandidateLogin})));
+const BrowseJobs = lazy(() => import('./pages/candidate/BrowseJobs').then(m => ({default: m.BrowseJobs})));
+const AgencyLogin = lazy(() => import('./pages/agency/AgencyLogin').then(m => ({default: m.AgencyLogin})));
+const AiChiefsBusinessLogin = lazy(() => import('./pages/AiChiefsBusinessLogin').then(m => ({default: m.AiChiefsBusinessLogin})));
+const AiChiefsPricingPage = lazy(() => import('./pages/admin/AiChiefsPricingPage').then(m => ({default: m.AiChiefsPricingPage})));
+const FreeJobPosting = lazy(() => import('./pages/agency/FreeJobPosting').then(m => ({default: m.FreeJobPosting})));
+const AdminLogin = lazy(() => import('./pages/admin/AdminLogin').then(m => ({default: m.AdminLogin})));
+const DemoRecruiterWorkspace = lazy(() => import('./pages/demo/DemoRecruiterWorkspace').then(m => ({default: m.DemoRecruiterWorkspace})));
+const HireSmartLandingPage = lazy(() => import('./pages/hiresmart/HireSmartLandingPage').then(m => ({default: m.HireSmartLandingPage})));
+const AcademyCatalogPage = lazy(() => import('./pages/academy/AcademyCatalogPage').then(m => ({default: m.AcademyCatalogPage})));
+const AcademyCourseDetailPage = lazy(() => import('./pages/academy/AcademyCourseDetailPage').then(m => ({default: m.AcademyCourseDetailPage})));
+const CertificateVerifyPage = lazy(() => import('./pages/academy/CertificateVerifyPage').then(m => ({default: m.CertificateVerifyPage})));
+const CyberShieldPublic = lazy(() => import('./pages/CyberShieldPublic').then(m => ({default: m.CyberShieldPublic})));
+const CyberShieldDashboardPage = lazy(() => import('./pages/cybershield/CyberShieldDashboardPage').then(m => ({default: m.CyberShieldDashboardPage})));
+const AiChiefsPublic = lazy(() => import('./pages/AiChiefsPublic').then(m => ({default: m.AiChiefsPublic})));
+const PackagesPublic = lazy(() => import('./pages/PackagesPublic').then(m => ({default: m.PackagesPublic})));
+const MyProductsPage = lazy(() => import('./pages/MyProductsPage').then(m => ({default: m.MyProductsPage})));
+const DownloadsPage = lazy(() => import('./pages/DownloadsPage').then(m => ({default: m.DownloadsPage})));
 
 const CandidateDashboard = lazy(() => import('./pages/candidate/CandidateDashboard').then((m) => ({ default: m.CandidateDashboard })));
 const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard').then((m) => ({ default: m.AgencyDashboard })));
@@ -120,6 +121,9 @@ export const App: React.FC = () => {
             <Route path="/cybershield" element={<CyberShieldPublic />} />
             <Route path="/cybershield/dashboard" element={<CyberShieldDashboardPage />} />
             <Route path="/ai-chiefs" element={<AiChiefsPublic />} />
+            <Route path="/ai-ceo" element={<PublicGuide />} />
+            <Route path="/ai-chief-sales-officer" element={<PublicGuide />} />
+            <Route path="/faq" element={<PublicGuide />} />
             <Route path="/packages" element={<PackagesPublic />} />
             <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="/my-products" element={<MyProductsPage />} />
@@ -371,6 +375,7 @@ export const App: React.FC = () => {
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          <ProductNotes />
           </Suspense>
         </main>
         <Footer />

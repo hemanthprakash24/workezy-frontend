@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "redirects": [
+    {"source": "/index.html", "destination": "/", "permanent": true},
+    {"source": "/:page(about|contact|hiresmart|ai-chiefs|ai-ceo|ai-chief-sales-officer|cybershield|pricing|downloads|faq|talent-search|application-screening|private-cv-screening|requirement-feasibility|skill-passport|job-assist|jobs|academy|demo|privacy-policy|terms-and-conditions|refund-policy|cancellation-policy|shipping-and-delivery-policy|grievance-redressal|packages|partners).html", "destination": "/:page", "permanent": true},
     {"source": "/downloads/Workezzy-AI-Chiefs-Desktop.exe", "destination": "/downloads", "permanent": false},
     {"source": "/downloads/Workezzy-HireSmart-Desktop.exe", "destination": "/downloads", "permanent": false},
     {"source": "/downloads/Workezzy-CyberShield-Windows.exe", "destination": "/downloads", "permanent": false},
@@ -105,6 +108,18 @@
       "destination": "/ai-chiefs.html"
     },
     {
+      "source": "/ai-ceo",
+      "destination": "/ai-ceo.html"
+    },
+    {
+      "source": "/ai-chief-sales-officer",
+      "destination": "/ai-chief-sales-officer.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
       "source": "/packages",
       "destination": "/packages.html"
     },
@@ -117,7 +132,7 @@
       "destination": "/partners.html"
     },
     {
-      "source": "/((?!assets/|downloads/|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$).*)",
+      "source": "/((?!.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$)(?:(?:agency|admin|candidate)(?:/.*)?|(?:jobs|academy)/.+|hiresmart/(?:login|register)|ai-chiefs/login|cybershield/dashboard|my-products|beat-workezzy|resume-readiness))",
       "destination": "/spa.html"
     }
   ],

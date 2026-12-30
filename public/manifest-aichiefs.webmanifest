@@ -2,7 +2,7 @@
   "id": "/ai-chiefs",
   "name": "Workezzy AI Chiefs",
   "short_name": "AI Chiefs",
-  "description": "AI CEO and AI Chief Sales Officer autonomous business execution workspace.",
+  "description": "AI CEO and AI Chief Sales Officer for business planning and sales follow-ups.",
   "start_url": "/ai-chiefs",
   "scope": "/",
   "display": "standalone",

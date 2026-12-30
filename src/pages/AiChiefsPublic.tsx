@@ -89,7 +89,7 @@ export const AiChiefsPublic: React.FC = () => {
     <div className="bg-[#F8FAFC] text-[#0F172A] min-h-screen">
       <SeoHead
         title="AI Chiefs — Your Intelligent Business Leadership Team | Workezzy"
-        description="Deploy AI CEO and AI Chief Sales Officer today, plus upcoming AI Finance Officer and AI Operations Officer. Independent pricing and workspaces."
+        description="Compare AI CEO and AI Chief Sales Officer for revenue targets, team performance and sales follow-ups. Review current plan availability."
         canonicalPath="/ai-chiefs"
       />
 
@@ -99,7 +99,7 @@ export const AiChiefsPublic: React.FC = () => {
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 py-1 text-xs font-bold text-[#FDE68A]">
               <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Workezzy Division · AI Chiefs</span>
+              <span>AI Chiefs — Intelligent Business Management</span>
             </div>
             <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight">
               Your Intelligent Business Leadership Team

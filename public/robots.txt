@@ -1,4 +1,5 @@
-# Public search and AI retrieval; authentication remains enforced by application.
+# One policy for search and answer crawlers, including Googlebot, Bingbot,
+# OAI-SearchBot, Claude-SearchBot and PerplexityBot. Keep assets crawlable.
 User-agent: *
 Allow: /
 Disallow: /admin
@@ -12,5 +13,8 @@ Disallow: /academy/verify/
 Disallow: /hiresmart/login
 Disallow: /hiresmart/register
 Disallow: /ai-chiefs/login
+Disallow: /auth/
+Disallow: /uploads/
+Disallow: /billing/
 Disallow: /spa.html
 Sitemap: https://www.workezzy.co.in/sitemap.xml
