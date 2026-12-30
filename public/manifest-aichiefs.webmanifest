@@ -1,0 +1,24 @@
+{
+  "id": "/ai-chiefs",
+  "name": "Workezzy AI Chiefs",
+  "short_name": "AI Chiefs",
+  "description": "AI CEO and AI Chief Sales Officer autonomous business execution workspace.",
+  "start_url": "/ai-chiefs",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1E0B3B",
+  "theme_color": "#4C1D95",
+  "icons": [
+    {
+      "src": "/pwa-aichiefs.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/workezzy-logo.png?v=3e5424f2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

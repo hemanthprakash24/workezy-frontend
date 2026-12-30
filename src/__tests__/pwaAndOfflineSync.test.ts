@@ -51,6 +51,22 @@ describe('manifest.webmanifest', () => {
       expect.arrayContaining(['/cybershield/dashboard', '/ai-chiefs', '/hiresmart'])
     );
   });
+
+  it('provides independent installable manifests & icons for Cyber THaD, HireSmart, and AI Chiefs', () => {
+    const specs = [
+      { file: 'manifest-cybershield.webmanifest', id: '/cybershield', startUrl: '/cybershield/dashboard', icon: '/pwa-cybershield.svg' },
+      { file: 'manifest-hiresmart.webmanifest', id: '/hiresmart', startUrl: '/hiresmart', icon: '/pwa-hiresmart.svg' },
+      { file: 'manifest-aichiefs.webmanifest', id: '/ai-chiefs', startUrl: '/ai-chiefs', icon: '/pwa-aichiefs.svg' },
+    ];
+    for (const s of specs) {
+      const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', s.file), 'utf8'));
+      expect(m.id).toBe(s.id);
+      expect(m.start_url).toBe(s.startUrl);
+      expect(m.display).toBe('standalone');
+      expect(m.icons.some((i: { src: string }) => i.src === s.icon)).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, 'public', s.icon.slice(1)))).toBe(true);
+    }
+  });
 });
 
 describe('public/sw.js security invariants', () => {

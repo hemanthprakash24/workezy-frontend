@@ -1,0 +1,24 @@
+{
+  "id": "/cybershield",
+  "name": "Workezzy Cyber THaD",
+  "short_name": "Cyber THaD",
+  "description": "Smart Daily Protection, AI Scam Shield, Financial Shield, and Security Repair Centre.",
+  "start_url": "/cybershield/dashboard",
+  "scope": "/cybershield",
+  "display": "standalone",
+  "background_color": "#042F25",
+  "theme_color": "#064E3B",
+  "icons": [
+    {
+      "src": "/pwa-cybershield.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/workezzy-logo.png?v=3e5424f2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

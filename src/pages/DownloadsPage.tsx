@@ -16,6 +16,7 @@ import {
 import api from '../api/cyberCustomerApi';
 import { SeoHead } from '../components/SeoHead';
 import { ProductBadge } from '../components/ui/DesignSystem';
+import { syncDivisionManifest } from '../utils/pwaManager';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -222,7 +223,8 @@ export const DownloadsPage: React.FC = () => {
     };
   }, []);
 
-  const handleInstallPwa = async (appName = 'Workezzy') => {
+  const handleInstallPwa = async (appName = 'Workezzy', divisionId = 'workezzy') => {
+    syncDivisionManifest(divisionId);
     if (!installPrompt) {
       setInstallStatus(
         `To install ${appName} on ${platform.os} (${platform.browser}): open your browser menu and choose "Install app" or "Add to Home screen".`,
@@ -373,7 +375,7 @@ export const DownloadsPage: React.FC = () => {
                       </p>
                       <button
                         type="button"
-                        onClick={() => void handleInstallPwa(div.pwaLabel.replace('Install ', ''))}
+                        onClick={() => void handleInstallPwa(div.pwaLabel.replace('Install ', ''), div.id === 'ai-chiefs' ? 'aichiefs' : div.id)}
                         className="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 hover:bg-slate-100 transition cursor-pointer"
                       >
                         <span className="inline-flex items-center gap-2">

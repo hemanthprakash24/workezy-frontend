@@ -1,0 +1,24 @@
+{
+  "id": "/hiresmart",
+  "name": "Workezzy HireSmart",
+  "short_name": "HireSmart",
+  "description": "Deterministic Talent Matching, ATS Pipeline, and Hiring Intelligence OS.",
+  "start_url": "/hiresmart",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1E3A8A",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/pwa-hiresmart.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/workezzy-logo.png?v=3e5424f2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -190,13 +190,104 @@ export async function requestSecurityPushPermission(): Promise<
   return Notification.requestPermission();
 }
 
+export type PwaDivision = 'cybershield' | 'hiresmart' | 'aichiefs' | 'workezzy';
+
+const DIVISION_MANIFEST_MAP: Record<
+  PwaDivision,
+  { manifest: string; themeColor: string; startUrl: string }
+> = {
+  cybershield: {
+    manifest: '/manifest-cybershield.webmanifest',
+    themeColor: '#064E3B',
+    startUrl: '/cybershield/dashboard',
+  },
+  hiresmart: {
+    manifest: '/manifest-hiresmart.webmanifest',
+    themeColor: '#2563EB',
+    startUrl: '/hiresmart',
+  },
+  aichiefs: {
+    manifest: '/manifest-aichiefs.webmanifest',
+    themeColor: '#4C1D95',
+    startUrl: '/ai-chiefs',
+  },
+  workezzy: {
+    manifest: '/manifest.webmanifest',
+    themeColor: '#6246EA',
+    startUrl: '/',
+  },
+};
+
+export function resolvePwaDivision(pathname: string): PwaDivision {
+  const p = (pathname || '/').toLowerCase();
+  if (p.startsWith('/cybershield')) return 'cybershield';
+  if (p.startsWith('/ai-chiefs') || p.startsWith('/ai-ceo') || p.startsWith('/ai-cso')) {
+    return 'aichiefs';
+  }
+  if (
+    p.startsWith('/hiresmart') ||
+    p.startsWith('/agency') ||
+    p.startsWith('/candidate') ||
+    p.startsWith('/jobs')
+  ) {
+    return 'hiresmart';
+  }
+  return 'workezzy';
+}
+
+/**
+ * Updates <link rel="manifest"> and <meta name="theme-color"> so each division
+ * (Cyber THaD, HireSmart, AI Chiefs) can be installed as an independent PWA.
+ */
+export function syncDivisionManifest(pathnameOrDivision: string): PwaDivision {
+  const division: PwaDivision =
+    pathnameOrDivision === 'cybershield' ||
+    pathnameOrDivision === 'hiresmart' ||
+    pathnameOrDivision === 'aichiefs' ||
+    pathnameOrDivision === 'workezzy'
+      ? pathnameOrDivision
+      : resolvePwaDivision(pathnameOrDivision);
+
+  const meta = DIVISION_MANIFEST_MAP[division];
+  if (typeof document !== 'undefined') {
+    const link = document.querySelector('link[rel="manifest"]');
+    if (link) {
+      link.setAttribute('href', meta.manifest);
+    }
+    const theme = document.querySelector('meta[name="theme-color"]');
+    if (theme) {
+      theme.setAttribute('content', meta.themeColor);
+    }
+  }
+  return division;
+}
+
 /**
  * Initializes PWA install prompt capture, service worker registration,
- * and automatic offline sync queue flushing on reconnect.
+ * dynamic per-division manifest switching, and offline sync queue flushing.
  */
 export function initPwaManager(): void {
   if (typeof window === 'undefined' || initialized) return;
   initialized = true;
+
+  syncDivisionManifest(window.location?.pathname ?? '/');
+
+  window.addEventListener('popstate', () => {
+    syncDivisionManifest(window.location?.pathname ?? '/');
+  });
+
+  if (typeof history !== 'undefined') {
+    const origPush = history.pushState.bind(history);
+    const origReplace = history.replaceState.bind(history);
+    history.pushState = (...args) => {
+      origPush(...args);
+      syncDivisionManifest(window.location?.pathname ?? '/');
+    };
+    history.replaceState = (...args) => {
+      origReplace(...args);
+      syncDivisionManifest(window.location?.pathname ?? '/');
+    };
+  }
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
