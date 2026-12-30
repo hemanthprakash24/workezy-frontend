@@ -45,6 +45,7 @@ const HiringPipelinePage = lazy(() => import('./pages/agency/HiringPipelinePage'
 const PipelineSettingsPage = lazy(() => import('./pages/agency/PipelineSettingsPage').then((m) => ({ default: m.PipelineSettingsPage })));
 const ExchangePage = lazy(() => import('./pages/agency/ExchangePage').then((m) => ({ default: m.ExchangePage })));
 const AiCeoPage = lazy(() => import('./pages/agency/AiCeoPage').then((m) => ({ default: m.AiCeoPage })));
+const AiChiefSalesPage = lazy(() => import('./pages/agency/AiChiefSalesPage').then((m) => ({ default: m.AiChiefSalesPage })));
 const AddOns = lazy(() => import('./pages/agency/AddOns'));
 const CyberShieldAdmin = lazy(() => import('./pages/admin/CyberShieldAdmin'));
 const TeamOpsPage = lazy(() => import('./pages/agency/TeamOpsPage').then((m) => ({ default: m.TeamOpsPage })));
@@ -249,6 +250,14 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <AiCeoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/ai-cso"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <AiChiefSalesPage />
                 </ProtectedRoute>
               }
             />

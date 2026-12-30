@@ -23,6 +23,7 @@ import {
   IndianRupee,
   Users,
   ChevronDown,
+  TrendingUp,
 } from 'lucide-react';
 
 interface HireSmartSidebarProps {
@@ -260,6 +261,10 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
               <Link to="/agency/ai-ceo" className={itemClass(path === '/agency/ai-ceo')}>
                 <BarChart3 className="h-4 w-4 shrink-0" />
                 <span>AI CEO</span>
+              </Link>
+              <Link to="/agency/ai-cso" className={itemClass(path === '/agency/ai-cso')}>
+                <TrendingUp className="h-4 w-4 shrink-0" />
+                <span>AI Chief Sales Officer</span>
               </Link>
             </nav>
           )}

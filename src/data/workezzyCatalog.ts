@@ -109,7 +109,7 @@ export const AI_CHIEFS_CATALOG: AiChiefAgent[] = [
     ],
     monthlyPriceInr: 3999,
     annualPriceInr: 38390,
-    workspacePath: '/agency/ai-ceo',
+    workspacePath: '/agency/ai-cso',
     workspaceLabel: 'Open AI CSO Workspace',
   },
   {
