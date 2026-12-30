@@ -157,7 +157,43 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             }
         })
 
-        // 5. Emergency SOS 1930
+        // 5. UPI Shield Pre-Payment Check & Safe UPI Redirect
+        content.addView(Button(this).apply {
+            text = if (isTamil) "UPI Shield — பணம் அனுப்பும் முன் சரிபார்க்கவும்" else "UPI Shield — Check Payee & Open UPI App"
+            setOnClickListener {
+                val raw = msgBox.text.toString().trim()
+                if (!raw.startsWith("upi://pay", ignoreCase = true)) {
+                    analysisResult.text = if (isTamil) "upi://pay QR உரையை உள்ளிடவும்." else "Paste or share a upi://pay QR string to verify before opening your UPI app."
+                    return@setOnClickListener
+                }
+                val uri = runCatching { Uri.parse(raw) }.getOrNull()
+                val pa = uri?.getQueryParameter("pa").orEmpty()
+                val pn = uri?.getQueryParameter("pn").orEmpty()
+                val tn = uri?.getQueryParameter("tn").orEmpty()
+                val refundTrap = Regex("refund|cashback|receive|prize|kyc|unlock", RegexOption.IGNORE_CASE).containsMatchIn(tn)
+                val summary = buildString {
+                    append(if (isTamil) "பெறுநர் UPI: $pa" else "Payee UPI: $pa")
+                    if (pn.isNotBlank()) append("\nName: $pn")
+                    if (refundTrap) append("\nWARNING: Note contains refund/receive wording. Scanning a QR sends money, not receives.")
+                    append(if (isTamil) "\nகுறிப்பு: தெரியாத பெறுநர்கள் பாதுகாப்பானவர்கள் என உறுதி செய்யப்படவில்லை." else "\nNote: Unknown payees are NOT guaranteed safe. Verify before entering UPI PIN.")
+                }
+                if (refundTrap) speakTamil("எச்சரிக்கை! பணம் பெற QR ஸ்கேன் செய்யத் தேவையில்லை.")
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("UPI Shield Review")
+                    .setMessage(summary)
+                    .setNegativeButton(if (isTamil) "ரத்து" else "Cancel", null)
+                    .setPositiveButton(if (isTamil) "UPI செயலியில் தொடரவும்" else "Continue to UPI App") { _, _ ->
+                        runCatching {
+                            startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, uri), "Choose UPI App"))
+                        }.onFailure {
+                            analysisResult.text = "No supported UPI app found on this device."
+                        }
+                    }
+                    .show()
+            }
+        })
+
+        // 6. Emergency SOS 1930
         content.addView(Button(this).apply {
             text = if (isTamil) "அவசர உதவி SOS — 1930" else "Emergency Cyber SOS — Call 1930"
             setOnClickListener {

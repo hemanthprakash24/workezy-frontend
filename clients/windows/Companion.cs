@@ -21,6 +21,12 @@ class Companion : Form {
     readonly Button pair = new Button { Left = 20, Top = 286, Width = 180, Height = 36, Text = "Pair this device" };
     readonly Button check = new Button { Left = 215, Top = 286, Width = 215, Height = 36, Text = "Check connection" };
     readonly Label connection = new Label { Left = 20, Top = 334, Width = 410, Height = 48, Text = "Not checked. A connection is not proof of protection." };
+    readonly NotifyIcon trayIcon = new NotifyIcon { Visible = true, Text = "Workezzy Cyber THaD Companion", Icon = System.Drawing.SystemIcons.Shield };
+    readonly Timer bgTimer = new Timer { Interval = 300000 };
+    FileSystemWatcher downloadsWatcher;
+    int recentDownloadBurst = 0;
+    DateTime burstWindowStart = DateTime.UtcNow;
+    bool exitingApp = false;
     bool connectionBusy;
     const string CustomerApi = "https://workezy-backend.onrender.com/api/cybershield/customer";
     static string CredentialPath() {
@@ -100,6 +106,7 @@ class Companion : Form {
             finally {connectionBusy=false;pair.Enabled=true;check.Enabled=true;}
         };
 
+        InitTrayAndBackground();
         read.Click += async (s, e) => {
             read.Enabled = false;
             output.Text = "Reading…";
@@ -120,6 +127,94 @@ class Companion : Form {
                 scanBtn.Enabled = true;
             }
         };
+    }
+
+    void InitTrayAndBackground() {
+        var trayMenu = new ContextMenuStrip();
+        trayMenu.Items.Add("Open Cyber THaD", null, (s, e) => { Show(); WindowState = FormWindowState.Normal; });
+        trayMenu.Items.Add("Exit Background Monitor", null, (s, e) => { exitingApp = true; trayIcon.Visible = false; Application.Exit(); });
+        trayIcon.ContextMenuStrip = trayMenu;
+        trayIcon.DoubleClick += (s, e) => { Show(); WindowState = FormWindowState.Normal; };
+
+        FormClosing += (s, e) => {
+            if (!exitingApp && e.CloseReason == CloseReason.UserClosing && ReadCredential() != null) {
+                e.Cancel = true;
+                Hide();
+                trayIcon.ShowBalloonTip(3000, "Cyber THaD", "Background monitoring remains active in the system tray.", ToolTipIcon.Info);
+            } else {
+                trayIcon.Visible = false;
+                if (downloadsWatcher != null) downloadsWatcher.Dispose();
+                bgTimer.Stop();
+            }
+        };
+        StartBackgroundMonitors();
+    }
+
+    static string DetectRemoteAccessTools() {
+        string[] known = { "anydesk", "teamviewer", "rustdesk", "ultraviewer", "remoting_host" };
+        try {
+            var found = Process.GetProcesses()
+                .Select(p => { try { return p.ProcessName.ToLowerInvariant(); } catch { return ""; } })
+                .Where(n => known.Any(k => n.Contains(k)))
+                .Distinct()
+                .ToArray();
+            return found.Length > 0 ? string.Join(",", found) : "";
+        } catch { return ""; }
+    }
+
+    static async Task PostDeviceEventAsync(PairingData data, string eventType, string severity, string detectionSource, string title, string detail, string processName) {
+        if (data == null) return;
+        Guid id;
+        if (!Guid.TryParse(data.deviceId, out id)) return;
+        try {
+            var json = new JavaScriptSerializer().Serialize(new {
+                eventType = eventType,
+                severity = severity,
+                detectionSource = detectionSource,
+                title = title,
+                detail = detail,
+                processName = processName
+            });
+            using (var client = CreateHttpsClient(data.deviceCredential))
+            using (var content = new StringContent(json, Encoding.UTF8, "application/json")) {
+                await client.PostAsync(CustomerApi + "/devices/" + id.ToString() + "/events", content);
+            }
+        } catch { }
+    }
+
+    void StartBackgroundMonitors() {
+        try {
+            string dl = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            if (Directory.Exists(dl)) {
+                downloadsWatcher = new FileSystemWatcher(dl) { IncludeSubdirectories = false, EnableRaisingEvents = true };
+                downloadsWatcher.Created += async (s, e) => {
+                    string ext = Path.GetExtension(e.Name ?? "").ToLowerInvariant();
+                    if (new[] { ".exe", ".bat", ".ps1", ".vbs", ".scr", ".msi" }.Contains(ext)) {
+                        await PostDeviceEventAsync(ReadCredential(), "malware_defender_assisted", "medium", "CYBER_THAD_HEURISTIC", "Executable downloaded: " + e.Name, "Verify publisher before running.", e.Name);
+                    }
+                    if ((DateTime.UtcNow - burstWindowStart).TotalSeconds > 5) {
+                        burstWindowStart = DateTime.UtcNow;
+                        recentDownloadBurst = 1;
+                    } else {
+                        recentDownloadBurst++;
+                        if (recentDownloadBurst == 15) {
+                            await PostDeviceEventAsync(ReadCredential(), "ransomware_behavior", "high", "CYBER_THAD_HEURISTIC", "Rapid file creation burst in Downloads", "15+ files created within 5 seconds.", "");
+                        }
+                    }
+                };
+            }
+        } catch { }
+
+        bgTimer.Tick += async (s, e) => {
+            var cred = ReadCredential();
+            if (cred == null) return;
+            try { await CheckCustomerDeviceAsync(cred); } catch { }
+            string remote = DetectRemoteAccessTools();
+            if (!string.IsNullOrEmpty(remote)) {
+                await PostDeviceEventAsync(cred, "remote_access_detected", "medium", "OS_TELEMETRY", "Remote access tool active: " + remote, "Do not approve UPI or banking actions while screen sharing.", remote);
+            }
+        };
+        bgTimer.Start();
     }
 
     // --- 1. Device Security Posture (BitLocker, Windows Updates, Windows Defender Firewall) ---
