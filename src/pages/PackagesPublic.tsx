@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Package, Sparkles } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, CreditCard, Package, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
 import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
+import { useAuthStore } from '../store/authStore';
+import { startRazorpayCheckout } from '../utils/razorpayCheckout';
 
 const PACKAGE_FAQS: FaqItem[] = [
   {
@@ -28,7 +30,47 @@ interface PackagesPublicProps {
 }
 
 export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages }) => {
-  const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>('All');
+  const [searchParams] = useSearchParams();
+  const initialCatParam = searchParams.get('category');
+  const validInitialCat =
+    initialCatParam && (PACKAGE_CATEGORIES as readonly string[]).includes(initialCatParam)
+      ? (initialCatParam as PackageCategory)
+      : 'All';
+  const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>(validInitialCat);
+  const [payingPkgId, setPayingPkgId] = useState<string | null>(null);
+  const [payFeedback, setPayFeedback] = useState<string | null>(null);
+  const { isAuthenticated, user } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handlePayPackage = async (pkg: WorkezzyPackage) => {
+    if (!isAuthenticated) {
+      navigate(`/hiresmart/login?next=${encodeURIComponent('/packages')}`);
+      return;
+    }
+    setPayFeedback(null);
+    setPayingPkgId(pkg.id);
+    await startRazorpayCheckout({
+      orderParams: {
+        itemType: 'wallet_topup',
+        amountRupees: pkg.discountedPriceInr,
+        policyAccepted: true,
+        policyVersion: '2026-12',
+      },
+      description: `${pkg.name} (${pkg.billingPeriod})`,
+      prefill: { name: user?.fullName, email: user?.email },
+      themeColor: '#6246EA',
+      onSuccess: () => {
+        setPayingPkgId(null);
+        setPayFeedback(`Payment verified for ${pkg.name}.`);
+        navigate('/my-products');
+      },
+      onCancel: () => setPayingPkgId(null),
+      onError: (msg: string) => {
+        setPayingPkgId(null);
+        setPayFeedback(msg);
+      },
+    });
+  };
   const allPackages = useMemo(
     () => (initialPackages ?? loadPackagesCatalog()).filter((p) => p.status === 'published'),
     [initialPackages],
@@ -87,6 +129,11 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
 
       {/* Package Cards */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {payFeedback && (
+          <div className="mb-6 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs font-semibold text-indigo-900">
+            {payFeedback}
+          </div>
+        )}
         {filteredPackages.length === 0 ? (
           <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
             No published packages in the {selectedCategory} category yet.
@@ -161,12 +208,15 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
                   </div>
 
                   <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <Link
-                      to="/contact"
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
+                    <button
+                      type="button"
+                      disabled={payingPkgId === pkg.id}
+                      onClick={() => handlePayPackage(pkg)}
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#6246EA] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#5237D6] transition cursor-pointer disabled:opacity-60"
                     >
-                      Request Activation <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                      <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                      {payingPkgId === pkg.id ? 'Opening Razorpay...' : `Pay ${formatInr(pkg.discountedPriceInr)}`}
+                    </button>
                     <Link
                       to="/my-products"
                       className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"

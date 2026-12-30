@@ -388,13 +388,21 @@ export const CyberShieldPublic: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="sm:text-right shrink-0">
-                    <span className="text-2xl font-extrabold text-slate-900">
-                      {formatInr(plan.pricePaise)}
-                    </span>
-                    <span className="ml-1 text-sm font-medium text-slate-500">
-                      {t.perYear}
-                    </span>
+                  <div className="sm:text-right shrink-0 flex flex-col sm:items-end gap-2">
+                    <div>
+                      <span className="text-2xl font-extrabold text-slate-900">
+                        {formatInr(plan.pricePaise)}
+                      </span>
+                      <span className="ml-1 text-sm font-medium text-slate-500">
+                        {t.perYear}
+                      </span>
+                    </div>
+                    <Link
+                      to={`/cybershield/dashboard?plan=${encodeURIComponent(plan.code)}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053E2F] transition"
+                    >
+                      Pay &amp; Activate <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
                   </div>
                 </article>
               ))}

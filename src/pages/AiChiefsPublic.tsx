@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Bot, CheckCircle2, Clock, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Bot, CheckCircle2, Clock, CreditCard, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
 import { AI_CHIEFS_CATALOG, formatInr } from '../data/workezzyCatalog';
 import { FaqAccordion, ProductBadge, type FaqItem } from '../components/ui/DesignSystem';
+import { useAuthStore } from '../store/authStore';
+import { startRazorpayCheckout } from '../utils/razorpayCheckout';
 
 const AI_CHIEFS_FAQS: FaqItem[] = [
   {
@@ -22,9 +24,42 @@ const AI_CHIEFS_FAQS: FaqItem[] = [
 
 export const AiChiefsPublic: React.FC = () => {
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
+  const [payMsg, setPayMsg] = useState<string | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const { isAuthenticated, user } = useAuthStore();
+  const navigate = useNavigate();
 
   const availableChiefs = AI_CHIEFS_CATALOG.filter((c) => c.status === 'Available');
   const plannedChiefs = AI_CHIEFS_CATALOG.filter((c) => c.status === 'Planned');
+
+  const handleDirectPay = async (chiefName: string, chiefId: string, amountRupees: number, workspacePath: string) => {
+    if (!isAuthenticated) {
+      navigate(`/hiresmart/login?next=${encodeURIComponent('/ai-chiefs')}`);
+      return;
+    }
+    setPayMsg(null);
+    setPayingId(chiefId);
+    await startRazorpayCheckout({
+      orderParams: {
+        itemType: 'wallet_topup',
+        amountRupees,
+        policyAccepted: true,
+        policyVersion: '2026-12',
+      },
+      description: `${chiefName} (${billing === 'monthly' ? 'Monthly' : 'Annual'})`,
+      prefill: { name: user?.fullName, email: user?.email },
+      themeColor: '#4C1D95',
+      onSuccess: () => {
+        setPayingId(null);
+        navigate(workspacePath);
+      },
+      onCancel: () => setPayingId(null),
+      onError: (msg: string) => {
+        setPayingId(null);
+        setPayMsg(msg);
+      },
+    });
+  };
 
   return (
     <div className="bg-[#F8FAFC] text-[#0F172A] min-h-screen">
@@ -71,7 +106,7 @@ export const AiChiefsPublic: React.FC = () => {
                 </button>
               </div>
               <Link
-                to="/packages"
+                to="/packages?category=AI%20Leadership"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition"
               >
                 View Leadership Bundles <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -104,6 +139,12 @@ export const AiChiefsPublic: React.FC = () => {
             {availableChiefs.length} Live Agents
           </span>
         </div>
+
+        {payMsg && (
+          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+            {payMsg}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {availableChiefs.map((chief) => {
@@ -148,15 +189,24 @@ export const AiChiefsPublic: React.FC = () => {
                   </ul>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    disabled={payingId === chief.id}
+                    onClick={() => handleDirectPay(chief.name, chief.id, price, chief.workspacePath)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C1D95] px-4 py-3 text-xs font-bold text-white hover:bg-[#3E167A] transition cursor-pointer disabled:opacity-60"
+                  >
+                    <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                    {payingId === chief.id ? 'Opening Checkout...' : `Pay ${formatInr(price)} & Activate`}
+                  </button>
                   <Link
                     to={chief.workspacePath}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C1D95] px-4 py-3 text-xs font-bold text-white hover:bg-[#3E167A] transition"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF5FF] px-4 py-3 text-xs font-bold text-[#4C1D95] hover:bg-[#F3E8FF] transition"
                   >
                     {chief.workspaceLabel} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link
-                    to="/packages"
+                    to="/packages?category=AI%20Leadership"
                     className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
                   >
                     View Bundles
@@ -174,6 +224,12 @@ export const AiChiefsPublic: React.FC = () => {
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Roadmap</p>
           <h2 className="mt-1 text-xl font-extrabold text-slate-900">Planned Future AI Chiefs</h2>
         </div>
+
+        {payMsg && (
+          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+            {payMsg}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {plannedChiefs.map((chief) => (
