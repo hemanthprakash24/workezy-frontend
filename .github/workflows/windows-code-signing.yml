@@ -1,0 +1,80 @@
+name: Windows Cyber THaD Build & Code Signing
+
+on:
+  workflow_dispatch:
+    inputs:
+      signing_mode:
+        description: 'Signing backend (TrustedSigning or Pfx)'
+        required: true
+        default: 'TrustedSigning'
+        type: choice
+        options:
+          - TrustedSigning
+          - Pfx
+  push:
+    tags:
+      - 'v*-windows*'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-sign-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Cyber THaD Windows Companion & Service
+        shell: pwsh
+        run: |
+          .\clients\windows\build.ps1
+          .\clients\windows\build-service.ps1
+
+      - name: Sign Windows Artifacts with Azure Trusted Signing
+        if: ${{ inputs.signing_mode != 'Pfx' && secrets.TRUSTED_SIGNING_ENDPOINT != '' }}
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.TRUSTED_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ secrets.TRUSTED_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.TRUSTED_SIGNING_PROFILE }}
+          files-folder: 'clients/windows/build'
+          files-folder-filter: 'CyberShield.exe,CyberShieldService.exe,AIChiefs.exe,HireSmart.exe'
+          file-digest: 'SHA256'
+          timestamp-rfc3161: 'http://timestamp.acs.microsoft.com'
+          timestamp-digest: 'SHA256'
+
+      - name: Sign Windows Artifacts with Authenticode PFX (Fallback)
+        if: ${{ inputs.signing_mode == 'Pfx' && secrets.CODESIGN_PFX_BASE64 != '' }}
+        shell: pwsh
+        env:
+          CODESIGN_PFX_PASSWORD: ${{ secrets.CODESIGN_PFX_PASSWORD }}
+        run: |
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String('${{ secrets.CODESIGN_PFX_BASE64 }}'))
+          try {
+            .\clients\windows\sign-release.ps1 -Mode Pfx -PfxPath $pfxPath -IncludeLaunchers
+          } finally {
+            Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Verify Authenticode Signatures & Generate SHA-256 Manifest
+        shell: pwsh
+        run: |
+          .\clients\windows\sign-release.ps1 -Mode VerifyOnly -IncludeLaunchers
+
+      - name: Upload Signed Windows Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyber-thad-windows-signed
+          path: |
+            clients/windows/build/CyberShield.exe
+            clients/windows/build/CyberShieldService.exe
+            clients/windows/build/windows-release-manifest.json
+            clients/windows/install-service.ps1
+            clients/windows/uninstall-service.ps1
+          if-no-files-found: error

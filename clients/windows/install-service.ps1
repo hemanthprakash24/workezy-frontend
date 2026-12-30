@@ -6,6 +6,11 @@ if (-not (Test-Path $exePath)) {
     throw "Service binary not found at $exePath. Run build-service.ps1 first."
 }
 
+$sig = Get-AuthenticodeSignature -FilePath $exePath
+if ($sig.Status -ne 'Valid') {
+    throw "Service binary $exePath is $($sig.Status). Sign with a trusted Authenticode certificate via sign-release.ps1 before installing."
+}
+
 $existing = sc.exe query $serviceName 2>$null
 if ($LASTEXITCODE -eq 0) {
     Write-Output "Stopping existing $serviceName..."
