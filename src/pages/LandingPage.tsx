@@ -42,9 +42,10 @@ const COMPACT_PRODUCT_CARDS = [
     to: '/cybershield',
     icon: ShieldCheck,
     cardClass:
-      'border-[#A7F3D0] bg-gradient-to-br from-white to-[#ECFDF5] hover:border-[#10B981] hover:shadow-emerald-100/70',
-    iconClass: 'bg-[#D1FAE5] text-[#064E3B]',
-    arrowClass: 'text-[#064E3B]',
+      'border-[#10B981]/30 bg-gradient-to-br from-[#071D18] to-[#064E3B] text-white hover:border-[#34D399] hover:shadow-emerald-950/30',
+    iconClass: 'bg-[#10B981]/20 text-[#6EE7B7] border border-[#10B981]/30',
+    titleClass: 'text-white',
+    arrowClass: 'text-[#6EE7B7]',
   },
   {
     id: 'ai-chiefs',
@@ -52,9 +53,10 @@ const COMPACT_PRODUCT_CARDS = [
     to: '/ai-chiefs',
     icon: Bot,
     cardClass:
-      'border-[#DDD6FE] bg-gradient-to-br from-white to-[#FAF5FF] hover:border-[#8B5CF6] hover:shadow-violet-100/70',
-    iconClass: 'bg-[#F3E8FF] text-[#4C1D95]',
-    arrowClass: 'text-[#4C1D95]',
+      'border-[#D4AF37]/35 bg-gradient-to-br from-[#1A1033] to-[#4C1D95] text-white hover:border-[#F59E0B] hover:shadow-purple-950/30',
+    iconClass: 'bg-[#F59E0B]/20 text-[#FDE68A] border border-[#F59E0B]/30',
+    titleClass: 'text-white',
+    arrowClass: 'text-[#FDE68A]',
   },
   {
     id: 'hiresmart',
@@ -62,9 +64,10 @@ const COMPACT_PRODUCT_CARDS = [
     to: '/hiresmart',
     icon: Briefcase,
     cardClass:
-      'border-[#BFDBFE] bg-gradient-to-br from-white to-[#EFF6FF] hover:border-[#2563EB] hover:shadow-blue-100/70',
-    iconClass: 'bg-[#DBEAFE] text-[#1E3A8A]',
-    arrowClass: 'text-[#1E3A8A]',
+      'border-[#38BDF8]/30 bg-gradient-to-br from-[#0F1B3D] to-[#1E3A8A] text-white hover:border-[#38BDF8] hover:shadow-blue-950/30',
+    iconClass: 'bg-[#38BDF8]/20 text-[#BAE6FD] border border-[#38BDF8]/30',
+    titleClass: 'text-white',
+    arrowClass: 'text-[#BAE6FD]',
   },
 ] as const;
 
@@ -161,7 +164,7 @@ export const LandingPage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
+    <div className="bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
         title="Workezzy — Run. Grow. Protect."
         description="Intelligent solutions for protecting your digital life, growing your business and finding the right talent."
@@ -169,18 +172,22 @@ export const LandingPage: React.FC = () => {
         jsonLd={homepageJsonLd}
       />
 
-      {/* 4. Split-Screen Corporate Hero */}
-      <section className="relative overflow-hidden bg-[#10162F] text-white">
+      {/* 4. Split-Screen Luxury Obsidian & Gold Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#090D1C] via-[#10162F] to-[#1E133D] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-[#6246EA]/25 blur-3xl"
+          className="pointer-events-none absolute -top-28 right-0 h-[420px] w-[420px] rounded-full bg-[#D4AF37]/15 blur-3xl"
         />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-[#6246EA]/25 blur-3xl"
+        />
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E9E5FF]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FDE68A]">
               INTELLIGENT TECHNOLOGY FOR A BETTER TOMORROW
             </p>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-[1.08]">
               Run. Grow. Protect.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -189,13 +196,13 @@ export const LandingPage: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href="#products"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#6246EA] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#6246EA]/25 hover:bg-[#5237D6] transition"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] px-6 py-3 text-sm font-extrabold text-[#0B0F19] shadow-lg shadow-[#D4AF37]/20 hover:brightness-105 transition"
               >
                 Explore Products <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href="#about-workezzy"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-600 bg-white/5 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition"
               >
                 Discover Workezzy
               </a>
@@ -204,7 +211,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="lg:col-span-6">
             <div className="relative mx-auto max-w-xl">
-              <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#161F42] shadow-2xl animate-wz-float">
+              <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-[#121836] shadow-2xl shadow-black/50 animate-wz-float">
                 <img
                   src="/images/workezzy/hero-ecosystem.jpg"
                   alt="Workezzy connected technology ecosystem across CyberShield security, AI Chiefs intelligence, and HireSmart talent"
@@ -219,7 +226,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 5. Simple Product Navigation Cards (Zero descriptions / bullets / pricing) */}
-      <section id="products" className="mx-auto max-w-6xl px-4 -mt-7 relative z-10 sm:px-6 lg:px-8">
+      <section id="products" className="mx-auto max-w-6xl px-4 -mt-8 relative z-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {COMPACT_PRODUCT_CARDS.map((card) => {
             const Icon = card.icon;
@@ -227,7 +234,7 @@ export const LandingPage: React.FC = () => {
               <Link
                 key={card.id}
                 to={card.to}
-                className={`group flex items-center justify-between rounded-2xl border p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${card.cardClass}`}
+                className={`group flex items-center justify-between rounded-2xl border p-6 shadow-xl transition-all duration-200 hover:-translate-y-1 ${card.cardClass}`}
               >
                 <div className="flex items-center gap-4">
                   <span
@@ -235,7 +242,7 @@ export const LandingPage: React.FC = () => {
                   >
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <h2 className="text-xl font-extrabold text-slate-900">{card.name}</h2>
+                  <h2 className={`text-xl font-extrabold ${card.titleClass}`}>{card.name}</h2>
                 </div>
                 <ArrowRight
                   className={`h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 ${card.arrowClass}`}
@@ -247,8 +254,8 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. About Workezzy */}
-      <section id="about-workezzy" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      {/* 6. About Workezzy (Warm Champagne Editorial Band) */}
+      <section id="about-workezzy" className="bg-[#FAF7F2] mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <SectionHeading
@@ -258,14 +265,14 @@ export const LandingPage: React.FC = () => {
               subtitle="Workezzy is an Indian technology company developing intelligent solutions across cybersecurity, business leadership and recruitment."
             />
             <div className="mt-7 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 shadow-xs">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#6246EA]">Vision</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Make trusted enterprise-grade intelligence accessible to every household, shop, and growing business.
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#6246EA]">Mission</p>
+              <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 shadow-xs">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#B45309]">Mission</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Deliver practical software that protects digital finances, drives daily business accountability, and connects talent transparently.
                 </p>
@@ -282,24 +289,26 @@ export const LandingPage: React.FC = () => {
             <ImageContainer
               src="/images/workezzy/about-innovation.jpg"
               alt="Workezzy people, technology, and business innovation"
-              className="aspect-[16/10]"
+              className="aspect-[16/10] border-[#E6DFD3] shadow-lg"
             />
           </div>
         </div>
       </section>
 
-      {/* 7. CyberShield Product Showcase */}
-      <section className="bg-gradient-to-br from-[#ECFDF5] via-white to-[#D1FAE5]/40 py-16 sm:py-24">
+      {/* 7. CyberShield Product Showcase (Rich Deep Emerald Band) */}
+      <section className="bg-gradient-to-br from-[#042F25] via-[#064E3B] to-[#0D5C4B] text-white py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
-            <ProductBadge theme="cybershield">WORKEZZY CYBERSHIELD</ProductBadge>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#064E3B] sm:text-4xl">
+            <span className="inline-flex items-center rounded-full border border-[#34D399]/35 bg-[#10B981]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#A7F3D0]">
+              WORKEZZY CYBERSHIELD
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Protect what matters.
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-lg">
+            <p className="mt-3 text-base leading-relaxed text-[#D1FAE5] sm:text-lg">
               Intelligent digital safety solutions for your money, family, devices and business.
             </p>
-            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 text-sm text-slate-700">
+            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 text-sm text-emerald-50">
               {[
                 'Scam awareness & suspicious message checking',
                 'Financial fraud risk detection',
@@ -309,18 +318,21 @@ export const LandingPage: React.FC = () => {
                 'Regional language accessibility (6 languages)',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981] mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399] mt-0.5" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-slate-500">
+            <p className="mt-4 text-xs text-emerald-200/80">
               Validated protection features are active by subscription tier; hardware-dependent and institutional integrations are clearly marked as planned or testing-stage.
             </p>
             <div className="mt-7">
-              <BrandButton theme="cybershield" to="/cybershield">
+              <Link
+                to="/cybershield"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10B981] px-6 py-2.5 text-sm font-extrabold text-[#042F25] hover:bg-[#34D399] transition shadow-lg"
+              >
                 Discover CyberShield <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </BrandButton>
+              </Link>
             </div>
           </div>
 
@@ -328,44 +340,46 @@ export const LandingPage: React.FC = () => {
             <ImageContainer
               src="/images/workezzy/cybershield-showcase.jpg"
               alt="CyberShield smartphone and laptop security shield interface"
-              className="aspect-[16/10] border-[#A7F3D0]"
+              className="aspect-[16/10] border-[#34D399]/30 shadow-2xl"
             />
           </div>
         </div>
       </section>
 
-      {/* 8. AI Chiefs Product Showcase (Alternating Layout) */}
-      <section className="bg-gradient-to-br from-[#FAF5FF] via-white to-[#F3E8FF]/60 py-16 sm:py-24">
+      {/* 8. AI Chiefs Product Showcase (Deep Royal Violet & Gold Band) */}
+      <section className="bg-gradient-to-br from-[#1E0B3B] via-[#3B1373] to-[#4C1D95] text-white py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="order-2 lg:order-1 lg:col-span-6">
             <ImageContainer
               src="/images/workezzy/ai-chiefs-showcase.jpg"
               alt="AI Chiefs executive leadership dashboard, revenue target arc, and sales pipeline"
-              className="aspect-[16/10] border-[#DDD6FE]"
+              className="aspect-[16/10] border-[#F59E0B]/35 shadow-2xl"
             />
           </div>
 
           <div className="order-1 lg:order-2 lg:col-span-6">
-            <ProductBadge theme="aiChiefs">WORKEZZY AI CHIEFS</ProductBadge>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#4C1D95] sm:text-4xl">
+            <span className="inline-flex items-center rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FDE68A]">
+              WORKEZZY AI CHIEFS
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Your intelligent business leadership team.
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-lg">
+            <p className="mt-3 text-base leading-relaxed text-[#F3E8FF] sm:text-lg">
               AI-powered leadership tools designed to help business owners plan, manage and grow their organizations.
             </p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[#DDD6FE] bg-white p-5">
-                <p className="text-sm font-extrabold text-[#4C1D95]">AI CEO</p>
-                <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
+                <p className="text-sm font-extrabold text-[#FDE68A]">AI CEO</p>
+                <ul className="mt-2.5 space-y-1.5 text-xs text-purple-100">
                   <li>• Business objectives &amp; revenue planning</li>
                   <li>• Team accountability &amp; department performance</li>
                   <li>• Daily pulse &amp; management reporting</li>
                 </ul>
               </div>
-              <div className="rounded-2xl border border-[#FDE68A] bg-white p-5">
-                <p className="text-sm font-extrabold text-[#92400E]">AI Chief Sales Officer</p>
-                <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
+              <div className="rounded-2xl border border-[#F59E0B]/30 bg-white/10 p-5 backdrop-blur-sm">
+                <p className="text-sm font-extrabold text-[#FDE68A]">AI Chief Sales Officer</p>
+                <ul className="mt-2.5 space-y-1.5 text-xs text-purple-100">
                   <li>• Sales strategy &amp; employee target allocation</li>
                   <li>• Sales pipeline &amp; customer follow-ups</li>
                   <li>• Sales team monitoring &amp; corrective actions</li>
@@ -374,16 +388,19 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="mt-7">
-              <BrandButton theme="aiChiefs" to="/ai-chiefs">
+              <Link
+                to="/ai-chiefs"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] px-6 py-2.5 text-sm font-extrabold text-[#1E0B3B] hover:brightness-105 transition shadow-lg"
+              >
                 Discover AI Chiefs <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </BrandButton>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 9. HireSmart Product Showcase */}
-      <section className="bg-gradient-to-br from-[#EFF6FF] via-white to-[#DBEAFE]/50 py-16 sm:py-24">
+      {/* 9. HireSmart Product Showcase (Warm Slate & Sapphire Accent Band) */}
+      <section className="bg-gradient-to-br from-[#F0F7FF] via-[#FAF7F2] to-[#DBEAFE]/50 py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
             <ProductBadge theme="hiresmart">WORKEZZY HIRESMART</ProductBadge>
@@ -419,14 +436,14 @@ export const LandingPage: React.FC = () => {
             <ImageContainer
               src="/images/workezzy/hiresmart-showcase.jpg"
               alt="HireSmart resume analysis, skill matching, and hiring workflow interface"
-              className="aspect-[16/10] border-[#BFDBFE]"
+              className="aspect-[16/10] border-[#BFDBFE] shadow-xl"
             />
           </div>
         </div>
       </section>
 
       {/* 11. Who We Serve */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <section className="bg-[#FAF7F2] mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <SectionHeading
           label="WHO WE SERVE"
           theme="corporate"
@@ -439,9 +456,9 @@ export const LandingPage: React.FC = () => {
             return (
               <div
                 key={segment.label}
-                className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-xs transition hover:border-[#6246EA]/40 hover:shadow-sm"
+                className="flex flex-col items-center justify-center rounded-2xl border border-[#E6DFD3] bg-white p-5 text-center shadow-xs transition hover:border-[#D4AF37] hover:shadow-md"
               >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9E5FF] text-[#6246EA]">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#10162F] text-[#FDE68A]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <p className="mt-3 text-xs sm:text-sm font-bold text-slate-800">{segment.label}</p>
@@ -451,25 +468,27 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 12. Why Workezzy */}
-      <section className="bg-white py-16 sm:py-20 border-y border-slate-200/80">
+      {/* 12. Why Workezzy (Dark Obsidian Editorial Band) */}
+      <section className="bg-[#0B0F19] py-16 sm:py-20 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            label="WHY WORKEZZY"
-            theme="corporate"
-            title="Designed for clarity, trust, and real-world results."
-            align="center"
-          />
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FDE68A]">
+              WHY WORKEZZY
+            </span>
+            <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              Designed for clarity, trust, and real-world results.
+            </h2>
+          </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {WHY_WORKEZZY.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9E5FF] text-[#6246EA]">
+                <div key={item.title} className="rounded-2xl border border-white/10 bg-[#13192B] p-6">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#FDE68A]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-4 text-base font-extrabold text-slate-900">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                  <h3 className="mt-4 text-base font-extrabold text-white">{item.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{item.desc}</p>
                 </div>
               );
             })}
