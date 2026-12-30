@@ -16,6 +16,8 @@ describe('AI Chiefs dedicated login navigation', () => {
     expect(getAiChiefsLoginDestination(null,'annual','ai-ceo')).toBe('/ai-chiefs?purchase=ai-ceo&period=annual');
   });
   it('never accepts arbitrary redirects', () => {
+    expect(getAiChiefsLoginDestination(null,null,null,'507f1f77bcf86cd799439011')).toBe('/packages?bundle=507f1f77bcf86cd799439011');
+    expect(getAiChiefsLoginDestination(null,null,null,'https://example.com')).toBe('/ai-chiefs?purchase=ai-cso&period=monthly');
     expect(getAiChiefsLoginDestination('https://example.com','unexpected')).toBe('/ai-chiefs?purchase=ai-cso&period=monthly');
   });
 });

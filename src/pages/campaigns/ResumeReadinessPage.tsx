@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
 import { candidateApi } from '../../api/candidateApi';
+import { VerifyPaymentParams } from '../../api/paymentApi';
+import { startRazorpayCheckout, retryRazorpayVerification } from '../../utils/razorpayCheckout';
 import { FileCheck2, Lock, Sparkles, Check, ArrowRight } from 'lucide-react';
 
 export const ResumeReadinessPage: React.FC = () => {
@@ -18,6 +20,18 @@ export const ResumeReadinessPage: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadNotice, setUploadNotice] = useState('');
+  const [purchaseConsent,setPurchaseConsent] = useState(false);
+  const [purchaseBusy,setPurchaseBusy] = useState(false);
+  const [purchaseNotice,setPurchaseNotice] = useState('');
+  const [retryPayment,setRetryPayment] = useState<VerifyPaymentParams|null>(null);
+  const [entitlements,setEntitlements] = useState<any>(null);
+  const refreshEntitlements = async () => {
+    if(!signedInCandidate) return;
+    try { const result=await api.get('/growth/candidate/entitlements'); setEntitlements(result.data); }
+    catch { setEntitlements(null); }
+  };
+  useEffect(()=>{setEntitlements(null);setPurchaseConsent(false);setRetryPayment(null);setPurchaseNotice('');if(signedInCandidate)void refreshEntitlements();},[signedInCandidate,user?.id]);
+
 
   useEffect(() => {
     api.get('/growth/public-config').then((r) => setConfig(r.data)).catch(() => undefined);
@@ -36,7 +50,7 @@ export const ResumeReadinessPage: React.FC = () => {
 
   const uploadResume = async () => {
     if (!signedInCandidate || !file) return;
-    setUploading(true); setError(null); setUploadNotice(''); setPreview(null);
+    setUploading(true); setError(null); setUploadNotice(''); setPreview(null); setPurchaseConsent(false);
     try {
       const result = await candidateApi.uploadResume(file);
       if (!result.data?.success) throw new Error('Upload did not complete.');
@@ -81,6 +95,33 @@ export const ResumeReadinessPage: React.FC = () => {
   };
 
   const cp = config?.candidateProducts;
+  const purchaseReady=Boolean(signedInCandidate && profileConfirmed && preview?.versionId && preview.cleanPdfSupported===true && cp && !uploading);
+  const policyVersion='v1.0-2026-12-15';
+  const purchasePlan=async(itemType:'resume_pro'|'career_intelligence_apply'|'resume_pro_upgrade',label:string)=>{
+    if(!purchaseReady||!purchaseConsent||purchaseBusy||retryPayment)return;
+    setPurchaseBusy(true);setError(null);setPurchaseNotice('');
+    await startRazorpayCheckout({
+      orderParams:{itemType,quantity:1,acceptedPolicyVersion:policyVersion,policyAccepted:true,policyVersion},
+      description:label,
+      prefill:{name:user?.fullName,email:user?.email},
+      onSuccess:async()=>{setPurchaseBusy(false);setRetryPayment(null);setPurchaseConsent(false);setPurchaseNotice('Payment verified and eligible benefits activated. You can download your resume or use existing application credits.');await refreshEntitlements();},
+      onCancel:()=>{setPurchaseBusy(false);setPurchaseNotice('Checkout cancelled. No activation was confirmed.');},
+      onError:(message,payload)=>{setPurchaseBusy(false);setError(message);if(payload)setRetryPayment(payload);},
+    });
+  };
+  const retryPurchase=async()=>{
+    if(!retryPayment||purchaseBusy)return;
+    setPurchaseBusy(true);setError(null);
+    await retryRazorpayVerification(retryPayment,
+      async()=>{setPurchaseBusy(false);setRetryPayment(null);setPurchaseConsent(false);setPurchaseNotice('Payment verified and eligible benefits activated.');await refreshEntitlements();},
+      (message,payload)=>{setPurchaseBusy(false);setError(message);setRetryPayment(payload||retryPayment);});
+  };
+  const quote=entitlements?.upgradeQuote;
+  const totals=entitlements?.entitlements?.totalsByCategory || {};
+  const credits=['candidate_resume_pro','candidate_career_apply'].reduce((n,key)=>n+Number(totals[key]?.intelligent_application||0),0);
+  const buttonDisabled=!purchaseReady||!purchaseConsent||purchaseBusy||Boolean(retryPayment);
+  const buttonClass='rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50';
+
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4">
@@ -187,6 +228,19 @@ export const ResumeReadinessPage: React.FC = () => {
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-teal-300" /> Candidate Plans & Product Portfolio
           </h2>
+          {signedInCandidate && (
+            <div className="mb-5 rounded-xl border border-slate-700 bg-slate-950 p-4 text-sm space-y-2">
+              <p>Prices below exclude GST ({config?.gstRatePercent ?? 18}%). The authoritative total and payment details are shown at checkout.</p>
+              <p>Existing intelligent application credits: {credits}. Buying a plan does not opt you into automatic applications.</p>
+              {!purchaseReady && <p className="text-amber-200">Review and confirm your profile, then run a supported free preview before purchasing.</p>}
+              <label className="flex items-start gap-2">
+                <input type="checkbox" checked={purchaseConsent} disabled={!purchaseReady || purchaseBusy || Boolean(retryPayment)} onChange={e=>setPurchaseConsent(e.target.checked)} />
+                <span>I reviewed my preview and accept the <Link className="underline text-teal-200" to="/terms-and-conditions" target="_blank" rel="noopener noreferrer">terms</Link>, <Link className="underline text-teal-200" to="/privacy-policy" target="_blank" rel="noopener noreferrer">privacy</Link> and <Link className="underline text-teal-200" to="/refund-policy" target="_blank" rel="noopener noreferrer">refund policy</Link>.</span>
+              </label>
+              {purchaseNotice&&<p role="status" className="text-teal-200">{purchaseNotice}</p>}
+              {retryPayment&&<button onClick={retryPurchase} disabled={purchaseBusy} className={buttonClass}>Retry payment verification (no additional payment)</button>}
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
             <div className="rounded-xl bg-slate-950 border border-slate-800 p-5 space-y-2">
               <div className="font-semibold">Free</div>
@@ -215,15 +269,20 @@ export const ResumeReadinessPage: React.FC = () => {
                 <li><Check className="w-3.5 h-3.5 inline text-teal-400" /> {cp?.resumeProCustomizations ?? 4} JD customizations</li>
                 <li><Check className="w-3.5 h-3.5 inline text-teal-400" /> {cp?.resumeProApplications ?? 4} intelligent applications</li>
               </ul>
+              {signedInCandidate ? <button type="button" disabled={buttonDisabled} onClick={()=>purchasePlan('resume_pro','Resume Pro')} className={buttonClass}>Purchase Resume Pro</button> : <Link to="/candidate/login?redirect=%2Fresume-readiness" className="text-teal-300 underline">Sign in to review and purchase</Link>}
             </div>
             <div className="rounded-xl bg-gradient-to-b from-indigo-950 to-slate-950 border border-teal-400/50 p-5 space-y-2">
               <div className="font-semibold text-teal-300">Career Intelligence Apply</div>
               <div className="text-2xl font-bold">₹{cp?.careerIntelligencePriceRupees ?? 699}</div>
-              <p className="text-xs text-slate-400">{cp?.careerIntelligenceDurationMonths ?? 4} months • Upgrade from ₹199 for ₹{cp?.upgradePriceRupees ?? 500}</p>
+              <p className="text-xs text-slate-400">{cp?.careerIntelligenceDurationMonths ?? 4} months. Upgrade offer subject to eligibility.</p>
               <ul className="text-xs text-slate-300 space-y-1 pt-2">
                 <li><Check className="w-3.5 h-3.5 inline text-teal-400" /> Clean ATS PDF + tailored resumes</li>
-                <li><Check className="w-3.5 h-3.5 inline text-teal-400" /> Automated Workezzy applications</li>
+                <li><Check className="w-3.5 h-3.5 inline text-teal-400" /> Intelligent applications with explicit consent</li>
               </ul>
+              {signedInCandidate ? <div className="space-y-2">
+                <button type="button" disabled={buttonDisabled} onClick={()=>purchasePlan('career_intelligence_apply','Career Intelligence Apply')} className={buttonClass}>Purchase Career Intelligence</button>
+                {quote?.eligible && <button type="button" disabled={buttonDisabled} onClick={()=>purchasePlan('resume_pro_upgrade','Resume Pro Upgrade')} className={buttonClass}>Upgrade for ₹{quote.upgradePriceRupees}</button>}
+              </div> : <Link to="/candidate/login?redirect=%2Fresume-readiness" className="text-teal-300 underline">Sign in to review and purchase</Link>}
             </div>
           </div>
         </div>

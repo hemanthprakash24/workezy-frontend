@@ -26,6 +26,10 @@ export function fromServerBundle(raw:any):ServerBundle {
     referencePrices:Object.fromEntries(validItems.map((i:any)=>[i.serviceCode,i.regularPricePaise/100])),
   };
 }
+export interface OwnerBundleQuote {
+  packageId:string;packageVersion:number;reviewToken:string;period:'monthly'|'annual';basePaise:number;taxPaise:number;totalPaise:number;
+  lines:Array<{sku:'ai-ceo'|'ai-cso';months:1|12;maxEmployees?:number;basePaise:number;taxPaise:number;item:{label:string;serviceCode:string}}>;
+}
 export interface BundleDraftInput {
   packageCode?:string;packageName:string;shortDescription:string;fullDescription:string;targetCustomerType:PackageCategory;
   badge:string;availabilityNote:string;commercialApproved:boolean;billingPeriod:string;discountedSellingPricePaise:number;
@@ -41,5 +45,6 @@ export const packagesApi={
   },
   async publish(id:string){const {data}=await api.post('/packages/admin/'+encodeURIComponent(id)+'/publish');return fromServerBundle(data.package);},
   async archive(id:string){const {data}=await api.post('/packages/admin/'+encodeURIComponent(id)+'/archive');return fromServerBundle(data.package);},
+  async ownerQuote(id:string){const {data}=await api.get('/payments/bundle/quote',{params:{packageId:id}});return data as {quote:OwnerBundleQuote;checkoutAvailable:boolean;checkoutReason:string;mode:string};},
   async quote(id:string){const {data}=await api.get('/packages/public/'+encodeURIComponent(id)+'/quote');return data.quote as {totalPayablePaise:number;taxPaise:number;checkoutAvailable:boolean;checkoutReason:string};}
 };

@@ -305,7 +305,7 @@ export const PackageBuilderPage: React.FC = () => {
                   {selectedProducts.map((prod) => (
                     <div key={prod.id} className="rounded-xl border border-slate-200 p-3">
                       <p className="text-xs font-bold">{prod.name} ({WORK_DIVISIONS[prod.division].shortName})</p>
-                      <p className="mt-1 text-xs text-slate-600">{prod.defaultEntitlement}; periods: {prod.billingPeriods.join(', ')}</p>
+                      <p className="mt-1 text-xs text-slate-600">{prod.defaultEntitlement}; periods: {prod.billingPeriods.join(', ')}. {prod.checkoutReady ? 'Native checkout-supported SKU (subject to mode and current quote).' : 'Review-only SKU: live mixed-product activation is not supported.'}</p>
                       <label className="block mt-2 text-xs font-bold">
                         Product reference price (INR, before GST)
                         <input type="number" min={1} step="0.01" value={referencePrices[prod.id]??''}
@@ -442,7 +442,7 @@ export const PackageBuilderPage: React.FC = () => {
               <p className="text-xs text-slate-600">
                 Publishing your approved package makes it visible on the public <Link to="/packages" className="text-indigo-600 font-bold underline">/packages</Link> catalog.
               </p>
-              <label className="flex gap-2 items-start text-xs"><input type="checkbox" checked={commercialApproved} onChange={e=>setCommercialApproved(e.target.checked)} /> I commercially approve this catalogue offer. Live checkout remains blocked until each product fulfillment is verified.</label>
+              <label className="flex gap-2 items-start text-xs"><input type="checkbox" checked={commercialApproved} onChange={e=>setCommercialApproved(e.target.checked)} /> I commercially approve this catalogue offer. Only supported AI Chiefs-only combinations can use online payment, subject to current checkout mode and server quote; all other combinations are review-only.</label>
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"

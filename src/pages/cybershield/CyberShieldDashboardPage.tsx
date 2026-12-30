@@ -21,6 +21,7 @@ import api from '../../api/cyberCustomerApi';
 import {clearCyberCustomerSession,getCyberCustomerSession,onCyberCustomerSessionChange,saveCyberCustomerSession} from '../../store/cyberCustomerSession';
 import { getCyberQuote, getCyberPaymentStatus, openCyberCheckout, type CyberQuote } from '../../utils/cyberCustomerCheckout';
 import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
+import {CyberCustomerProtectionTools,type CustomerHealthSnapshot} from '../../components/cybershield/CyberCustomerProtectionTools';
 import { translateDashboardText } from '../../data/cyberDashboardText';
 import { DEFAULT_PLANS, planCodeForPeriod, type CyberBillingPeriod } from '../CyberShieldPublic';
 import { SeoHead } from '../../components/SeoHead';
@@ -53,6 +54,7 @@ export interface CustomerDevice {
   status?: 'pairing_pending' | 'connected' | 'not_connected';
   platform?: string | null;
   lastSeenAt?: string | null;
+  healthReport?: CustomerHealthSnapshot|null;
 }
 
 export interface CustomerDashboardData {
@@ -715,8 +717,10 @@ export const CyberShieldDashboardPage: React.FC = () => {
           </div>
         </section>
 
+        <CyberCustomerProtectionTools token={customerToken} active={!!hasActiveSubscription} devices={dashboard?.devices||[]} lang={lang} onRefresh={()=>{if(customerToken)void loadDashboard(customerToken);}}/>
+
         {/* Customer Sign In / Register & Device Management */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
+        <section id="cyber-customer-account" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <Lock className="h-5 w-5 text-emerald-600" aria-hidden="true" />

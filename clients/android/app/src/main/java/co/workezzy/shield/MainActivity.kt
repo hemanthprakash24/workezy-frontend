@@ -63,16 +63,16 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         })
 
         // Customer pairing: never request account passwords in the native client.
-        label("Cyber THaD device connection (paid subscription)")
-        label("Pairing connects the app to your subscription. It does not confirm continuous protection.")
+        label(if (isTamil) "Cyber THaD சாதன இணைப்பு (கட்டண சந்தா)" else "Cyber THaD device connection (paid subscription)")
+        label(if (isTamil) "இணைப்பு உங்கள் சந்தாவுடன் செயலியை இணைக்கிறது. தொடர்ச்சியான பாதுகாப்பை இது உறுதிப்படுத்தாது." else "Pairing connects the app to your subscription. It does not confirm continuous protection.")
         val codeInput = EditText(this).apply {
-            hint = "One-time pairing code from customer dashboard"
+            hint = if (isTamil) "டாஷ்போர்டிலிருந்து ஒருமுறை இணைப்புக் குறியீடு" else "One-time pairing code from customer dashboard"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
         content.addView(codeInput)
-        val statusLabel = label("Not checked.")
-        val pairButton = Button(this).apply { text = "Pair this Android device" }
-        val statusButton = Button(this).apply { text = "Check paid device connection" }
+        val statusLabel = label(if (isTamil) "இதுவரை சரிபார்க்கப்படவில்லை." else "Not checked.")
+        val pairButton = Button(this).apply { text = if (isTamil) "இந்த Android சாதனத்தை இணைக்கவும்" else "Pair this Android device" }
+        val statusButton = Button(this).apply { text = if (isTamil) "கட்டண சாதன இணைப்பை சரிபார்க்கவும்" else "Check paid device connection" }
         content.addView(pairButton)
         content.addView(statusButton)
         fun busy(value: Boolean) { pairButton.isEnabled = !value; statusButton.isEnabled = !value }
@@ -80,10 +80,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             val code = codeInput.text.toString().trim()
             codeInput.text.clear()
             AlertDialog.Builder(this)
-                .setTitle("Connect Cyber THaD")
-                .setMessage("Connect this phone to your paid account? Connection status will be sent; personal files will not be uploaded.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Connect") { _, _ ->
+                .setTitle(if (isTamil) "Cyber THaD இணைப்பு" else "Connect Cyber THaD")
+                .setMessage(if (isTamil) "இந்த தொலைபேசியை கட்டண கணக்குடன் இணைக்கவா? இணைப்பு நிலை மட்டும் அனுப்பப்படும்; தனிப்பட்ட கோப்புகள் பதிவேற்றப்படாது." else "Connect this phone to your paid account? Connection status will be sent; personal files will not be uploaded.")
+                .setNegativeButton(if (isTamil) "ரத்து" else "Cancel", null)
+                .setPositiveButton(if (isTamil) "இணைக்கவும்" else "Connect") { _, _ ->
                     busy(true)
                     thread {
                         val result = runCatching {
@@ -92,8 +92,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                             val id = result.getString("deviceId")
                             val credential = result.getString("deviceCredential")
                             CustomerDeviceCredential.save(this@MainActivity, id, credential)
-                            "Device connected. Pairing is not proof of protection."
-                        }.getOrElse { "Pairing failed. Check the code, subscription or connection." }
+                            if (isTamil) "சாதனம் இணைக்கப்பட்டது. இணைப்பு பாதுகாப்புக்கான சான்றல்ல." else "Device connected. Pairing is not proof of protection."
+                        }.getOrElse { if (isTamil) "இணைப்பு தோல்வி. குறியீடு, சந்தா மற்றும் இணைய இணைப்பை சரிபார்க்கவும்." else "Pairing failed. Check the code, subscription or connection." }
                         runOnUiThread { statusLabel.text = result; busy(false) }
                     }
                 }.show()
@@ -104,8 +104,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 val result = runCatching {
                     val data=CustomerDeviceCredential.load(this@MainActivity) ?: error("Not paired")
                     val (status, _) = CyberShieldApi.checkCustomerDevice(data.first, data.second)
-                    if(status in 200..299) "Subscription and connection verified." else "Not connected or subscription inactive."
-                }.getOrElse { "Unable to verify connection." }
+                    if(status in 200..299) { if (isTamil) "சந்தாவும் இணைப்பும் சரிபார்க்கப்பட்டன." else "Subscription and connection verified." } else { if (isTamil) "சாதனம் இணைக்கப்படவில்லை அல்லது சந்தா செயலில் இல்லை." else "Not connected or subscription inactive." }
+                }.getOrElse { if (isTamil) "இணைப்பை சரிபார்க்க முடியவில்லை." else "Unable to verify connection." }
                 runOnUiThread { statusLabel.text=result; busy(false) }
             }
         }
@@ -126,7 +126,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             }
         })
 
-        label("VPN and call blocking are not enabled in this preview.")
+        label(if (isTamil) "இந்த முன்னோட்டத்தில் VPN மற்றும் அழைப்பு தடுப்பு செயல்படுத்தப்படவில்லை." else "VPN and call blocking are not enabled in this preview.")
 
         // 4. WhatsApp Share-to-CyberShield + Message / QR Analysis + Tamil Voice Warning
         label(if (isTamil) "செய்தி / QR / வாட்ஸ்அப் ஆய்வு" else "Suspicious Message, WhatsApp Share & QR Analyzer", 17f)
@@ -149,9 +149,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 val msg = if (findings != null && findings.length() > 0) {
                     val advice = res.optString("tamilAdvice")
                     speakTamil(advice)
-                    "Risk $score/100: ${findings.join(", ")}\n$advice"
+                    "Local heuristic score $score/100 (not a guarantee): ${findings.join(", ")}\n$advice"
                 } else {
-                    "Risk 0/100: No local scam pattern matched. Verify sender independently."
+                    if (isTamil) "அறியப்பட்ட மோசடி முறை பொருந்தவில்லை. இது பாதுகாப்பானது என்பதை உறுதிப்படுத்தாது. அனுப்புநரை தனியாக சரிபார்க்கவும்." else "No local scam pattern matched. This does not establish safety. Verify the sender independently."
                 }
                 analysisResult.text = msg
             }

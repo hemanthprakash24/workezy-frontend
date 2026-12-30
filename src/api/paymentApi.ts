@@ -2,7 +2,7 @@ import api from './client';
 
 export interface CreateOrderParams {
   scopeSource?: 'private_cv'|'external_app';
-  itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'screening_package' | 'wallet_topup' | 'academy_course_purchase' | 'seat_membership' | 'exchange_subscription' | 'ai_chiefs_subscription';
+  itemType: 'job_assist' | 'requirement_slots' | 'profile_package' | 'screening_package' | 'wallet_topup' | 'academy_course_purchase' | 'seat_membership' | 'exchange_subscription' | 'ai_chiefs_subscription' | 'workezzy_bundle' | 'resume_pro' | 'career_intelligence_apply' | 'resume_pro_upgrade';
   quantity?: number;
   packageType?: 'pkg_10' | 'pkg_30' | 'pkg_50' | 'pkg_100' | 'screen_50' | 'screen_100' | 'screen_250' | 'screen_500' | 'screen_1000' | 'exchange_starter' | 'exchange_pro' | 'exchange_business';
   requirementId?: string;
@@ -10,6 +10,11 @@ export interface CreateOrderParams {
   courseId?: string;
   sku?: 'ai-cso'|'ai-ceo';
   period?: 'monthly'|'annual';
+  bundleId?: string;
+  bundleVersion?: number;
+  quotedTotalPaise?: number;
+  bundleReviewToken?: string;
+  acceptedPolicyVersion?: string;
   policyAccepted?: boolean;
   policyVersion?: string;
 }

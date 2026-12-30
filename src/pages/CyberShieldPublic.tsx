@@ -384,6 +384,7 @@ export const CyberShieldPublic: React.FC = () => {
               {(['monthly','annual'] as const).map(term=><button type="button" key={term} aria-pressed={period===term} onClick={()=>setPeriod(term)} className={period===term?'rounded-xl bg-emerald-700 text-white px-4 py-2 font-bold':'rounded-xl border border-emerald-200 bg-white text-emerald-800 px-4 py-2 font-bold'}>{translate(term==='monthly'?'Monthly':'Annual')}</button>)}
             </div>
             <p className="text-sm text-slate-600">{translate('Pay for one selected term. Renew manually; automatic debit is not enabled.')}</p>
+            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">{translate('Current subscriber scope: manual message, link and decoded QR checks; self-reported device health; and device connection verification. Continuous blocking, antivirus and backup protection are not released.')}</p>
             <div className="grid grid-cols-1 gap-4">
               {visiblePlans.map((plan) => (
                 <article

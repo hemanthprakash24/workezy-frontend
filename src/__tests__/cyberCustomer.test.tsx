@@ -12,6 +12,7 @@ import {
   CyberPaymentAction,
 } from '../pages/cybershield/CyberShieldDashboardPage';
 import { CYBER_I18N } from '../data/cyberShieldI18n';
+import { CyberCustomerProtectionTools } from '../components/cybershield/CyberCustomerProtectionTools';
 
 vi.mock('../api/client', () => ({
   default: {
@@ -111,5 +112,22 @@ describe('Independent Cyber THaD monthly choice and checkout controls',()=>{
     expect(render(false,true)).toContain('disabled=""');
     expect(render(true,false)).toContain('disabled=""');
     expect(render(true,true)).not.toContain('disabled=""');
+  });
+});
+describe('Standalone paid safety-check entry point',()=>{
+  it('does not render paid check forms without an active verified customer term',()=>{
+    const html=renderToStaticMarkup(<CyberCustomerProtectionTools token="" active={false} devices={[]} lang="en" onRefresh={()=>{}}/>);
+    expect(html).toContain('An active paid Cyber THaD subscription is required.');
+    expect(html).not.toContain('Run detailed assessment');
+    expect(html).not.toContain('Review and save settings');
+  });
+  it('renders safe on-demand checks for a paid customer, not continuous device protection claims',()=>{
+    const html=renderToStaticMarkup(<CyberCustomerProtectionTools token="synthetic-customer-token" active={true} devices={[{id:'synthetic-device',label:'My Windows device'}]} lang="en" onRefresh={()=>{}}/>);
+    expect(html).toContain('Detailed scam, link and QR assessment');
+    expect(html).toContain('Device health review');
+    expect(html).toContain('My Windows device');
+    expect(html).toContain('Submitted text is not stored.');
+    expect(html).toContain('not continuous device monitoring or a guarantee of protection');
+    expect(html).not.toContain('synthetic-customer-token');
   });
 });
