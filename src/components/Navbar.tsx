@@ -104,15 +104,15 @@ export const Navbar: React.FC = () => {
 
   return (
     <header ref={navRef} className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[68px] sm:h-20 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         {/* Left: Workezzy Original Logo */}
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center group">
-            <div className="flex h-9 sm:h-11 items-center overflow-hidden rounded-lg">
+        <div className="flex shrink-0 items-center gap-3 lg:gap-5">
+          <Link to="/" aria-label="Workezzy home" className="flex shrink-0 items-center group">
+            <div className="flex h-10 sm:h-14 lg:h-16 items-center shrink-0">
               <img
                 src="/workezzy-logo.png?v=3e5424f2"
                 alt="Workezzy"
-                className="h-full w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+                className="h-full w-auto max-w-[132px] sm:max-w-[180px] lg:max-w-[192px] object-contain transition-transform duration-200 group-hover:scale-[1.02]"
               />
             </div>
           </Link>
@@ -195,7 +195,7 @@ export const Navbar: React.FC = () => {
 
         {/* Centre: Commercial Public Navigation */}
         {!isAuthenticated && !isDedicatedPortal && (
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Primary navigation" className="hidden min-w-0 items-center gap-1 xl:flex">
             {/* Products Dropdown */}
             <div className="relative">
               <button
@@ -350,7 +350,7 @@ export const Navbar: React.FC = () => {
                 aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
+                className="inline-flex xl:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
               >
                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -361,7 +361,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && !isAuthenticated && !isDedicatedPortal && (
-        <nav aria-label="Mobile navigation" className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4">
+        <nav aria-label="Mobile navigation" className="xl:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Products</p>
             <div className="mt-2 grid gap-1.5">

@@ -15,7 +15,7 @@ describe('Independent AI Chiefs workspace',()=>{
   });
   it('renders the product-specific workspace login and checkout login directions',()=>{
     const workspace=renderToStaticMarkup(<MemoryRouter initialEntries={['/ai-chiefs/login?workspace=ai-ceo']}><AiChiefsBusinessLogin/></MemoryRouter>);
-    expect(workspace).toContain('Sign in to workspace');expect(workspace).toContain('No HireSmart subscription required.');expect(workspace).not.toContain('Agency Login');
+    expect(workspace).toContain('Sign in to workspace');expect(workspace).toContain('No HireSmart subscription required.');expect(workspace).not.toContain('Agency Login');expect(workspace).toContain('Forgot Password?');expect(workspace).toContain('OTP Login');
     const purchase=renderToStaticMarkup(<MemoryRouter initialEntries={['/ai-chiefs/login?purchase=ai-ceo&amp;period=annual']}><AiChiefsBusinessLogin/></MemoryRouter>);
     expect(purchase).toContain('Sign in and review plan');
   });
