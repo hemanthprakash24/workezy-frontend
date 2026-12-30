@@ -47,3 +47,12 @@ it('accepts a valid Ed25519-signed rule bundle and rejects tampered, expired, or
   expect(verifyRuleBundle(valid,publicKey,{currentVersion:5,now})).toEqual({ok:false,reason:'replayed_version'});
   expect(verifyRuleBundle(valid,publicKey,{currentVersion:6,now})).toEqual({ok:false,reason:'replayed_version'});
 });
+it('validates Chrome MV3 declarativeNetRequest blocklist rules', async () => {
+  const { readFileSync } = await import('node:fs');
+  const manifest = JSON.parse(readFileSync('clients/browser/manifest.json', 'utf8'));
+  const rules = JSON.parse(readFileSync('clients/browser/rules.json', 'utf8'));
+  expect(manifest.manifest_version).toBe(3);
+  expect(manifest.permissions).toContain('declarativeNetRequest');
+  expect(rules.length).toBeGreaterThanOrEqual(3);
+  expect(rules.every((r: { action?: { type?: string } }) => r.action?.type === 'block')).toBe(true);
+});
