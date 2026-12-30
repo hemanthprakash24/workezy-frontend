@@ -42,7 +42,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
     expect(html).not.toContain('Hiring Intelligence OS');
 
     // Three clean product cards & showcase sections
-    expect(html).toContain('CyberShield');
+    expect(html).toContain('Cyber THaD');
     expect(html).toContain('Protect what matters.');
     expect(html).toContain('href="/cybershield"');
 
@@ -111,7 +111,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
       </MemoryRouter>,
     );
 
-    expect(cyberOnlyHtml).toContain('CyberShield AI');
+    expect(cyberOnlyHtml).toContain('Cyber THaD');
     expect(cyberOnlyHtml).toContain('href="/cybershield/dashboard"');
     expect(cyberOnlyHtml).not.toContain('Open AI Chiefs');
     expect(cyberOnlyHtml).not.toContain('Open HireSmart');
@@ -125,7 +125,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
     );
 
     expect(aiChiefsOnlyHtml).toContain('AI Chiefs');
-    expect(aiChiefsOnlyHtml).not.toContain('Open CyberShield');
+    expect(aiChiefsOnlyHtml).not.toContain('Open Cyber THaD');
     expect(aiChiefsOnlyHtml).not.toContain('Open HireSmart');
   });
 

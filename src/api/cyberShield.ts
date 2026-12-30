@@ -1,4 +1,5 @@
 import api from './client';
+import { cyberDisplay } from '../data/cyberBrand';
 
 export type Product = { name: string; description: string };
 export type Plan = { name:string; code:string; employees:number; devices:number; months:number; pricePaise:number };
@@ -37,7 +38,7 @@ export const shield = {
 export const price=(p:Plan)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(p.pricePaise/100)+' / '+p.months+(p.months===1?' month':' months');
 export const message=(e:unknown)=>{
   const detail=(e as {response?:{data?:{message?:unknown}}})?.response?.data?.message;
-  return typeof detail==='string'?detail:'Could not complete this request. Refresh and try again.';
+  return typeof detail==='string'?cyberDisplay(detail):'Could not complete this request. Refresh and try again.';
 };
 export const canCheck=(d:Dashboard,engine:number)=>!!d.subscription?.active&&Date.parse(d.subscription.expiresAt)>Date.now()&&
   d.myStatus==='accepted'&&d.devices.length>0&&d.enabled.includes(engine);

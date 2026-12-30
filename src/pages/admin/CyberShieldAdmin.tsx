@@ -20,7 +20,7 @@ export default function CyberShieldAdmin(){
   }
   return <main className="mx-auto max-w-5xl p-4 space-y-5 text-sm text-slate-800">
     <Link className={btn} to="/admin">← Super Admin</Link>
-    <h1 className="text-2xl font-bold">CyberShield management</h1>
+    <h1 className="text-2xl font-bold">Cyber THaD management</h1>
     <p>Publishing changes updates the catalog and enabled checks. Existing paid terms keep their purchased limits. Checkout is closed.</p>
     {d?<><form onSubmit={e=>{
       e.preventDefault();
@@ -53,7 +53,7 @@ export default function CyberShieldAdmin(){
       {!d.subscriptions.length&&<p>No subscriptions returned.</p>}
       {d.subscriptions.map((s,i)=><div key={i} className="break-all">Agency {s.agencyId} · Ends {new Date(s.expiresAt).toLocaleString()} · {s.revoked?'Revoked':Date.parse(s.expiresAt)<=Date.now()?'Expired':
         <button disabled={busy} className="text-red-700" onClick={()=>{
-          if(confirm('Revoke all unexpired CyberShield terms for '+s.agencyId+'?'))run(async()=>{
+          if(confirm('Revoke all unexpired Cyber THaD terms for '+s.agencyId+'?'))run(async()=>{
             await shield.revoke(s.agencyId);
             set({...d,subscriptions:d.subscriptions.map(v=>v.agencyId===s.agencyId&&Date.parse(v.expiresAt)>Date.now()?{...v,revoked:true}:v)});
           },'Revocation processed.');

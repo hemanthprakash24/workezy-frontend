@@ -70,7 +70,7 @@ export function getPortalFromPath(pathname?: string): PortalScope {
     pathname ??
     (typeof window !== 'undefined' ? window.location.pathname : '/');
   if (path.startsWith('/admin')) return 'admin';
-  if (path.startsWith('/agency') || path.startsWith('/hiresmart')) return 'agency';
+  if (path.startsWith('/agency') || path.startsWith('/hiresmart') || path.startsWith('/ai-chiefs')) return 'agency';
   if (path.startsWith('/candidate') || path.startsWith('/jobs')) return 'candidate';
   // On public/shared routes ('/', '/demo', '/academy', etc.), check ONLY this tab's sessionStorage
   const last = safeStorage.getItem('workessy_last_portal', true) as PortalScope | null;

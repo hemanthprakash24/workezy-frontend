@@ -1,3 +1,4 @@
+import { cyberDisplay } from '../../data/cyberBrand';
 import {useEffect,useState} from 'react';
 import {Link,NavLink,useLocation} from 'react-router-dom';
 import {ArrowLeft,Blocks,ShieldCheck,ArrowUpRight} from 'lucide-react';
@@ -20,11 +21,11 @@ const choices:Record<string,string[]>={
 export function Catalog({data}:{data?:Dashboard}){
   const items=[
     ['AI CEO','For agency owners','Review revenue targets, team check-ins and hiring progress.','Existing product · Access checked in AI CEO','/agency/ai-ceo'],
-    ['CyberShield AI','For companies and employees','Review scam signals, manage employee enrolment and check security settings.',data?.subscription?.active?'Paid subscription · In development':'In development',base],
+    ['Cyber THaD','For companies and employees','Review scam signals, manage employee enrolment and check security settings.',data?.subscription?.active?'Paid subscription · In development':'In development',base],
     ['AI Chief Sales Officer','For sales teams','Planned support for sales pipelines and lead reviews.','Coming soon'],
     ['AI Finance Officer','For finance teams','Planned support for budgeting and financial reviews.','Coming soon'],
     ['AI Operations Officer','For operations teams','Planned support for operational planning and delivery.','Coming soon'],
-    ...(data?.products||[]).map(p=>[p.name,'For Workezzy customers',p.description,'Coming soon'])
+    ...(data?.products||[]).map(p=>[cyberDisplay(p.name),'For Workezzy customers',cyberDisplay(p.description),'Coming soon'])
   ];
   return <>
     <h1 className="flex gap-3 items-center text-2xl font-bold"><Blocks/> Add-ons</h1>
@@ -39,7 +40,7 @@ export function Catalog({data}:{data?:Dashboard}){
             {data?.plans.map(p=><p key={p.code}>{p.name} · {price(p)}</p>)}
           </>:<p>{url?'Pricing and access are managed in the existing workspace.':'No subscription available.'}</p>}
         </details>
-        {url&&<Link className={btn} to={url}>{url===base&&!data?.subscription?.active?'Explore CyberShield':'Open workspace'} <ArrowUpRight size={16}/></Link>}
+        {url&&<Link className={btn} to={url}>{url===base&&!data?.subscription?.active?'Explore Cyber THaD':'Open workspace'} <ArrowUpRight size={16}/></Link>}
       </article>)}
     </div>
   </>
@@ -127,7 +128,7 @@ export default function AddOns(){
         <Link to="/agency/addons" className="flex items-center gap-2 text-indigo-700"><ArrowLeft size={16}/> All add-ons</Link>
         <header className="space-y-2 bg-slate-950 text-white p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck/> {lang==='ta'?'சைபர்ஷீல்ட் AI (CyberShield AI)':'CyberShield AI'}</h1>
+            <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck/> {lang==='ta'?'சைபர்ஷீல்ட் AI (Cyber THaD)':'Cyber THaD'}</h1>
             <p>{lang==='ta'?'மக்களைப் பாதுகாக்கவும் · பணத்தைப் பாதுகாக்கவும் · வணிகத்தைப் பாதுகாக்கவும்':'In development · On-demand checks only. Continuous protection is unavailable.'}</p>
             {data&&<p className="text-indigo-200">{active?'Paid subscription active':sub?'Subscription inactive':'No subscription'} {sub&&' · Term ends '+new Date(sub.expiresAt).toLocaleString()}</p>}
           </div>
@@ -135,9 +136,9 @@ export default function AddOns(){
             {lang==='en'?'தமிழ் (Tamil)':'English'}
           </button>
         </header>
-        <nav className="flex flex-wrap gap-2" aria-label="CyberShield">{links.map((name,i)=><NavLink key={name} end to={base+(i?'/'+name.toLowerCase():'')} className={({isActive})=>'px-3 py-2 rounded-xl font-semibold '+(isActive?'bg-indigo-700 text-white':'bg-white border')}>{name}</NavLink>)}</nav>
+        <nav className="flex flex-wrap gap-2" aria-label="Cyber THaD">{links.map((name,i)=><NavLink key={name} end to={base+(i?'/'+name.toLowerCase():'')} className={({isActive})=>'px-3 py-2 rounded-xl font-semibold '+(isActive?'bg-indigo-700 text-white':'bg-white border')}>{name}</NavLink>)}</nav>
         {data&&<>
-          {data.notice&&<p role="status">{data.notice}</p>}
+          {data.notice&&<p role="status">{cyberDisplay(data.notice)}</p>}
           {tab==='overview'&&<>
             <div className="grid sm:grid-cols-2 gap-4">
               {[['My devices',data.devices.length,'devices'],['My incident records',data.incidents.length,'incidents'],...(data.owner?[[ 'Employee seats assigned',data.seats.length,'employees']]:[]),['Enabled checks',data.enabled.length,'checks']].map(([name,count,url])=><Link key={name} className={card} to={base+'/'+url}>{name}<strong className="block text-2xl">{count}</strong></Link>)}
@@ -202,7 +203,7 @@ export default function AddOns(){
           <div className="flex flex-wrap gap-3">
             <a className={btn} href="tel:1930">Call 1930</a>
             <a className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-indigo-700" href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">National Cyber Crime Portal</a>
-            {data&&<button type="button" className="rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white" onClick={()=>run(async()=>{const res=await shield.sos({incidentType:'digital_arrest',summary:'Emergency SOS assistance requested from CyberShield'});setSosResult(res);})}>
+            {data&&<button type="button" className="rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white" onClick={()=>run(async()=>{const res=await shield.sos({incidentType:'digital_arrest',summary:'Emergency SOS assistance requested from Cyber THaD'});setSosResult(res);})}>
               {lang==='ta'?'அவசர உதவி பதிவு செய்':'Log Emergency SOS'}
             </button>}
           </div>

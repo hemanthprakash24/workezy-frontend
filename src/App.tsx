@@ -22,6 +22,7 @@ import { PricingPage } from './pages/PricingPage';
 import { CandidateLogin } from './pages/candidate/CandidateLogin';
 import { BrowseJobs } from './pages/candidate/BrowseJobs';
 import { AgencyLogin } from './pages/agency/AgencyLogin';
+import { AiChiefsBusinessLogin } from './pages/AiChiefsBusinessLogin';
 import { FreeJobPosting } from './pages/agency/FreeJobPosting';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
@@ -148,6 +149,7 @@ export const App: React.FC = () => {
             {/* Public Authentication & HireSmart Portals */}
             <Route path="/hiresmart" element={<HireSmartLandingPage />} />
             <Route path="/hiresmart/login" element={<AgencyLogin initialTab="login" />} />
+            <Route path="/ai-chiefs/login" element={<AiChiefsBusinessLogin />} />
             <Route path="/hiresmart/register" element={<AgencyLogin initialTab="register" />} />
             <Route path="/candidate/login" element={<CandidateLogin />} />
             <Route path="/agency/join" element={<AcceptInvitation />} />

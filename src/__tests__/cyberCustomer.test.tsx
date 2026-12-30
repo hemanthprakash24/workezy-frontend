@@ -22,14 +22,14 @@ vi.mock('../api/client', () => ({
 }));
 
 describe('CyberShieldPublic (/cybershield)', () => {
-  it('renders the clean public CyberShield landing page with 4 protection cards and no dumped plans or dashboards', () => {
+  it('renders the clean public Cyber THaD landing page with 4 protection cards and no dumped plans or dashboards', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/cybershield']}>
         <CyberShieldPublic />
       </MemoryRouter>,
     );
 
-    expect(html).toContain('CyberShield');
+    expect(html).toContain('Cyber THaD');
     expect(html).toContain('Protect what matters.');
     expect(html).toContain('Your money. Your family. Your business.');
     expect(html).toContain('What do you want to protect?');
@@ -74,7 +74,7 @@ describe('CyberShieldDashboardPage (/cybershield/dashboard)', () => {
       </MemoryRouter>,
     );
 
-    expect(html).toContain('CyberShield Security Dashboard');
+    expect(html).toContain('Cyber THaD Security Dashboard');
     expect(html).toContain('My Mobile Protection');
     expect(html).toContain('My Family Protection');
     expect(html).toContain('My Shop Protection');

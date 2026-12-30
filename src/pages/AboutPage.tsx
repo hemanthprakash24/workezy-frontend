@@ -10,7 +10,7 @@ export const AboutPage: React.FC = () => {
     <div className="min-h-[80vh] bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
         title="About Workezzy — Cybersecurity, AI Leadership & Hiring Intelligence"
-        description="Workezzy is an Indian technology company developing intelligent solutions across CyberShield digital safety, AI Chiefs business leadership, and HireSmart recruitment."
+        description="Workezzy is an Indian technology company developing intelligent solutions across Cyber THaD digital safety, AI Chiefs business leadership, and HireSmart recruitment."
         canonicalPath="/about"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -36,7 +36,7 @@ export const AboutPage: React.FC = () => {
               {MERCHANT_IDENTITY.tradingName}
               {MERCHANT_IDENTITY.legalBusinessName ? ` (${MERCHANT_IDENTITY.legalBusinessName})` : ''} is an Indian
               technology company building practical, trustworthy software across three independent divisions:
-              CyberShield, AI Chiefs, and HireSmart.
+              Cyber THaD, AI Chiefs, and HireSmart.
             </p>
           </div>
           <div className="lg:col-span-6">
@@ -79,7 +79,7 @@ export const AboutPage: React.FC = () => {
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <div className="rounded-2xl border border-[#A7F3D0] bg-white p-6">
             <div className="flex items-center gap-2 text-base font-bold text-[#064E3B]">
-              <ShieldCheck className="h-5 w-5 text-[#10B981]" /> CyberShield
+              <ShieldCheck className="h-5 w-5 text-[#10B981]" /> Cyber THaD
             </div>
             <p className="mt-2 text-sm text-slate-600">
               Digital safety for individuals, families, shops, and businesses — scam checks, UPI fraud awareness, device

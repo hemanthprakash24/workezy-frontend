@@ -12,7 +12,7 @@ const data:Dashboard={
   seats:[],incidents:[],devices:[{id:'demo-id',label:'Shop',kind:'computer'}],
   subscription:{active:true,expiresAt:'2099-01-01',plan:{name:'Personal',pricePaise:29900,employees:1,devices:1,months:1,code:'personal'}}
 };
-describe('CyberShield add-ons',()=>{
+describe('Cyber THaD add-ons',()=>{
   it('renders Add-ons in the workspace and retains AI CEO',()=>{
     const html=renderToStaticMarkup(<MemoryRouter><HireSmartSidebar/></MemoryRouter>);
     expect(html).toContain('/agency/addons');
@@ -20,7 +20,7 @@ describe('CyberShield add-ons',()=>{
   });
   it('shows planned products, paid catalog and no checkout or protection claims',()=>{
     const html=renderToStaticMarkup(<MemoryRouter><Catalog data={{...data,plans:[data.subscription!.plan],products:[{name:'Supply',description:'Coming'}],subscription:null}}/></MemoryRouter>);
-    for(const text of ['Supply','AI Chief Sales Officer','AI Finance Officer','AI Operations Officer','AI CEO','CyberShield AI','299.00','No subscription'])expect(html).toContain(text);
+    for(const text of ['Supply','AI Chief Sales Officer','AI Finance Officer','AI Operations Officer','AI CEO','Cyber THaD','299.00','No subscription'])expect(html).toContain(text);
     expect(html).not.toMatch(/trial|free|subscribe now|protected/i);
   });
   it('requires an unexpired term, accepted seat, configured check and device',()=>{

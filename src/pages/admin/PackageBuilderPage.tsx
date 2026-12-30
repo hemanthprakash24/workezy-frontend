@@ -48,7 +48,7 @@ export const PackageBuilderPage: React.FC = () => {
   const [name, setName] = useState('MSME Protect & Grow');
   const [code, setCode] = useState('msme-protect-grow');
   const [category, setCategory] = useState<PackageCategory>('Shop');
-  const [tagline, setTagline] = useState('CyberShield Shop defense + AI Chief Sales Officer.');
+  const [tagline, setTagline] = useState('Cyber THaD Shop defense + AI Chief Sales Officer.');
   const [description, setDescription] = useState(
     'Complete digital protection and AI sales leadership for MSMEs and growing shops.',
   );
@@ -163,7 +163,7 @@ export const PackageBuilderPage: React.FC = () => {
               Package Builder
             </Link>
             <Link to="/admin/cybershield" className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
-              CyberShield Management
+              Cyber THaD Management
             </Link>
             <Link to="/admin/growth" className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
               <span className="inline-flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" /> Growth Command</span>
@@ -279,7 +279,7 @@ export const PackageBuilderPage: React.FC = () => {
           {step === 2 && (
             <section aria-label="Step 2: Select Products" className="space-y-4">
               <h2 className="text-base font-extrabold text-slate-900">
-                Select Products Across CyberShield, AI Chiefs &amp; HireSmart
+                Select Products Across Cyber THaD, AI Chiefs &amp; HireSmart
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {(['cybershield', 'ai_chiefs', 'hiresmart'] as DivisionId[]).map((divId) => (

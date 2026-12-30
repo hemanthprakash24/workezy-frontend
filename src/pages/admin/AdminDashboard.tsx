@@ -376,7 +376,7 @@ export const AdminDashboard: React.FC = () => {
         >
           Executive Metrics
         </button>
-        <a href="/admin/cybershield" className="pb-3 text-sm font-bold whitespace-nowrap text-purple-700 hover:underline">CyberShield</a>
+        <a href="/admin/cybershield" className="pb-3 text-sm font-bold whitespace-nowrap text-purple-700 hover:underline">Cyber THaD</a>
         <a href="/admin/growth" className="pb-3 text-sm font-bold whitespace-nowrap text-purple-700 hover:underline">
           Growth Command Centre
         </a>

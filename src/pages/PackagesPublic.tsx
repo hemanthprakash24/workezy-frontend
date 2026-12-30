@@ -75,7 +75,7 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
             Packages Built for Life &amp; Business
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-300">
-            Bundle CyberShield AI, AI Chiefs, and HireSmart with transparent regular vs discounted pricing, guaranteed bundle savings, and clear billing periods.
+            Bundle Cyber THaD, AI Chiefs, and HireSmart with transparent regular vs discounted pricing, guaranteed bundle savings, and clear billing periods.
           </p>
         </div>
       </section>

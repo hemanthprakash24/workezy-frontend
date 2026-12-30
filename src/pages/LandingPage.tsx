@@ -41,7 +41,7 @@ import {
 const COMPACT_PRODUCT_CARDS = [
   {
     id: 'cybershield',
-    name: 'CyberShield',
+    name: 'Cyber THaD',
     to: '/cybershield',
     icon: ShieldCheck,
     cardClass:
@@ -95,7 +95,7 @@ const WHY_WORKEZZY = [
   },
   {
     title: 'Independent product access',
-    desc: 'Use CyberShield, AI Chiefs, or HireSmart separately without buying unrelated tools.',
+    desc: 'Use Cyber THaD, AI Chiefs, or HireSmart separately without buying unrelated tools.',
     icon: Layers,
   },
   {
@@ -132,16 +132,16 @@ const PARTNER_TYPES = [
 
 const HOME_FAQS: FaqItem[] = [
   {
-    q: 'Can I buy CyberShield, AI Chiefs, or HireSmart separately?',
+    q: 'Can I buy Cyber THaD, AI Chiefs, or HireSmart separately?',
     a: 'Yes. Each Workezzy division has its own independent registration, workspace, and subscription. You only pay for what you use.',
   },
   {
     q: 'Do you offer combination packages if I need more than one product?',
-    a: 'Yes. Visit Workezzy Packages to compare active bundles across CyberShield, AI Chiefs, and HireSmart.',
+    a: 'Yes. Visit Workezzy Packages to compare active bundles across Cyber THaD, AI Chiefs, and HireSmart.',
   },
   {
-    q: 'Is CyberShield available in regional Indian languages?',
-    a: 'Yes. CyberShield supports English, Hindi, Tamil, Malayalam, Telugu, and Kannada with simple visual guidance.',
+    q: 'Is Cyber THaD available in regional Indian languages?',
+    a: 'Yes. Cyber THaD supports English, Hindi, Tamil, Malayalam, Telugu, and Kannada with simple visual guidance.',
   },
   {
     q: 'How do AI Chiefs work alongside my team?',
@@ -217,7 +217,7 @@ export const LandingPage: React.FC = () => {
               <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-[#121836] shadow-2xl shadow-black/50 animate-wz-float">
                 <img
                   src="/images/workezzy/hero-ecosystem.jpg"
-                  alt="Workezzy connected technology ecosystem across CyberShield security, AI Chiefs intelligence, and HireSmart talent"
+                  alt="Workezzy connected technology ecosystem across Cyber THaD security, AI Chiefs intelligence, and HireSmart talent"
                   loading="eager"
                   decoding="async"
                   className="aspect-[16/10] w-full object-cover"
@@ -298,12 +298,12 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. CyberShield Product Showcase (Rich Deep Emerald Band) */}
+      {/* 7. Cyber THaD Product Showcase (Rich Deep Emerald Band) */}
       <section className="bg-gradient-to-br from-[#042F25] via-[#064E3B] to-[#0D5C4B] text-white py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
             <span className="inline-flex items-center rounded-full border border-[#34D399]/35 bg-[#10B981]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#A7F3D0]">
-              WORKEZZY CYBERSHIELD
+              WORKEZZY Cyber THaD
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Protect what matters.
@@ -334,7 +334,7 @@ export const LandingPage: React.FC = () => {
                 to="/cybershield"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10B981] px-6 py-2.5 text-sm font-extrabold text-[#042F25] hover:bg-[#34D399] transition shadow-lg"
               >
-                Discover CyberShield <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Discover Cyber THaD <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/downloads"
@@ -348,7 +348,7 @@ export const LandingPage: React.FC = () => {
           <div className="lg:col-span-6">
             <ImageContainer
               src="/images/workezzy/cybershield-showcase.jpg"
-              alt="CyberShield smartphone and laptop security shield interface"
+              alt="Cyber THaD smartphone and laptop security shield interface"
               className="aspect-[16/10] border-[#34D399]/30 shadow-2xl"
             />
           </div>
@@ -517,10 +517,10 @@ export const LandingPage: React.FC = () => {
                 More products. Better savings.
               </h2>
               <p className="mt-3 text-sm sm:text-base text-slate-300">
-                Select individual products or combine CyberShield, AI Chiefs, and HireSmart in flexible packages configured for your needs.
+                Select individual products or combine Cyber THaD, AI Chiefs, and HireSmart in flexible packages configured for your needs.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-bold">
-                <span className="rounded-full bg-[#10B981]/20 px-3 py-1 text-[#A7F3D0]">CyberShield</span>
+                <span className="rounded-full bg-[#10B981]/20 px-3 py-1 text-[#A7F3D0]">Cyber THaD</span>
                 <span className="text-slate-400">+</span>
                 <span className="rounded-full bg-[#8B5CF6]/25 px-3 py-1 text-[#E9E5FF]">AI Chiefs</span>
                 <span className="text-slate-400">+</span>
@@ -585,7 +585,7 @@ export const LandingPage: React.FC = () => {
               Desktop &amp; Mobile Apps
             </p>
             <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900">
-              Download CyberShield for Windows, Android, macOS &amp; Linux
+              Download Cyber THaD for Windows, Android, macOS &amp; Linux
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
               Lightweight installers for PCs, laptops, and mobile phones — or open AI Chiefs &amp; HireSmart in any browser.

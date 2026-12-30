@@ -60,7 +60,7 @@ export const MyProductsPage: React.FC<MyProductsPageProps> = ({ purchasedDivisio
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
         title="My Products — Workezzy Product Switcher"
-        description="Neutral product switcher for your purchased Workezzy divisions: CyberShield AI, AI Chiefs, and HireSmart."
+        description="Neutral product switcher for your purchased Workezzy divisions: Cyber THaD, AI Chiefs, and HireSmart."
         canonicalPath="/my-products"
       />
 
@@ -134,7 +134,7 @@ export const MyProductsPage: React.FC<MyProductsPageProps> = ({ purchasedDivisio
                 to="/cybershield"
                 className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
               >
-                Explore CyberShield AI
+                Explore Cyber THaD
               </Link>
               <Link
                 to="/ai-chiefs"

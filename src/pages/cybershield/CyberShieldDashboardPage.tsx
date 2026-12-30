@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -18,6 +18,8 @@ import {
   Volume2,
 } from 'lucide-react';
 import api from '../../api/client';
+import { getCyberQuote, getCyberPaymentStatus, openCyberCheckout, type CyberQuote } from '../../utils/cyberCustomerCheckout';
+import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
 import { translateDashboardText } from '../../data/cyberDashboardText';
 import { DEFAULT_PLANS } from '../CyberShieldPublic';
 import { SeoHead } from '../../components/SeoHead';
@@ -126,8 +128,8 @@ const PROFILE_CARDS: Array<{
 
 const COPY = {
   en: {
-    backPublic: 'Back to CyberShield',
-    title: 'CyberShield Protection Dashboard',
+    backPublic: 'Back to Cyber THaD',
+    title: 'Cyber THaD Protection Dashboard',
     subtitle: 'Simple safety tools for your mobile, family, shop, and business.',
     toggleLabel: 'தமிழ்',
     chooseProfile: 'Choose Your Protection View',
@@ -163,8 +165,8 @@ const COPY = {
     noDevices: 'No devices added yet.',
   },
   ta: {
-    backPublic: 'CyberShield முகப்பிற்குச் செல்ல',
-    title: 'CyberShield பாதுகாப்பு டாஷ்போர்டு',
+    backPublic: 'Cyber THaD முகப்பிற்குச் செல்ல',
+    title: 'Cyber THaD பாதுகாப்பு டாஷ்போர்டு',
     subtitle: 'உங்கள் மொபைல், குடும்பம், கடை மற்றும் தொழிலுக்கான எளிய பாதுகாப்பு கருவிகள்.',
     toggleLabel: 'English',
     chooseProfile: 'உங்கள் பாதுகாப்புப் பிரிவைத் தேர்ந்தெடுக்கவும்',
@@ -262,6 +264,12 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [authTab, setAuthTab] = useState<'login' | 'register'>(() => selectedPlan ? 'register' : 'login');
   const [customerToken, setCustomerToken] = useState('');
   const [dashboard, setDashboard] = useState<CustomerDashboardData | null>(null);
+  const [quote, setQuote] = useState<CyberQuote|null>(null);
+  const [checkoutAccepted, setCheckoutAccepted] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [purchaseError,setPurchaseError] = useState('');
+  const [pendingOrderId,setPendingOrderId] = useState('');
+  const [requestId,setRequestId] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authNotice, setAuthNotice] = useState('');
@@ -287,7 +295,20 @@ export const CyberShieldDashboardPage: React.FC = () => {
   ])) as Record<keyof typeof COPY.en, string>;
   const hasActiveSubscription = dashboard?.subscriptionStatus === 'active' &&
     !!dashboard.annualExpiresAt && Date.parse(dashboard.annualExpiresAt) > Date.now();
-  const checkoutNotice = translate('Online checkout is not available yet. Registration and sign-in do not require payment. Paid protection must be activated separately.');
+  const checkoutNotice = translate(!customerToken ? 'Registration and sign-in do not require payment. Review your subscription after signing in.' : 'Online checkout is not available yet. Registration and sign-in do not require payment. Paid protection must be activated separately.');
+  const accountPlan = dashboard && ({individual:'personal_annual',family_admin:'family_annual',shop_owner:'shop_msme_annual',business_admin:'business_annual'} as Record<string,string>)[dashboard.accountType];
+  const purchasePlan = selectedPlan?.code || accountPlan;
+  useEffect(()=>{
+    if(!dashboard||!customerToken||!purchasePlan) return;
+    let live=true;
+    setQuote(null);setPurchaseError('');setCheckoutAccepted(false);
+    try {
+      const saved=window.sessionStorage.getItem('cyber_order_'+dashboard.customerId);
+      if(saved){const parsed=JSON.parse(saved);setPendingOrderId(parsed.orderId||'');setRequestId(parsed.requestId||'');}
+    }catch{}
+    getCyberQuote(customerToken,purchasePlan).then(data=>{if(live)setQuote(data);}).catch(()=>{if(live)setPurchaseError('Unable to load checkout quote. Confirm your account type and selected plan.');});
+    return ()=>{live=false;};
+  },[customerToken,dashboard?.customerId,purchasePlan]);
   const selectedCard = PROFILE_CARDS.find((c) => c.key === activeProfile) ?? PROFILE_CARDS[0];
   const SelectedIcon = selectedCard.icon;
 
@@ -418,6 +439,36 @@ export const CyberShieldDashboardPage: React.FC = () => {
     }
   };
 
+  const finishPurchase = async () => {
+    if(dashboard)try{window.sessionStorage.removeItem('cyber_order_'+dashboard.customerId);}catch{}
+    setPendingOrderId('');setRequestId('');setCheckoutBusy(false);setCheckoutAccepted(false);
+    setPurchaseError('Payment verified. Subscription is active.');
+    await loadDashboard(customerToken);
+  };
+  const checkPurchase = async () => {
+    if(!pendingOrderId||!customerToken)return;
+    setCheckoutBusy(true);
+    try{
+      const order = await getCyberPaymentStatus(customerToken,pendingOrderId);
+      if(order?.status==='paid')await finishPurchase();
+      else if(order?.status==='refunded')setPurchaseError('This order was refunded.');
+      else setPurchaseError('Payment not yet confirmed. Do not pay again unless reopening the same order.');
+    }catch{setPurchaseError('Unable to confirm order. Try checking status again.');}
+    finally{setCheckoutBusy(false);}
+  };
+  const beginPurchase = async () => {
+    if(!quote?.checkoutEnabled||!dashboard||!checkoutAccepted||checkoutBusy||!purchasePlan)return;
+    setCheckoutBusy(true);setPurchaseError('');
+    const id = requestId || crypto.randomUUID();setRequestId(id);
+    try{
+      await openCyberCheckout({token:customerToken,planCode:quote.plan.code,requestId:id,accepted:checkoutAccepted,email:dashboard.email,fullName:dashboard.fullName,
+        onOrder:orderId=>{setPendingOrderId(orderId);try{window.sessionStorage.setItem('cyber_order_'+dashboard.customerId,JSON.stringify({orderId,requestId:id}));}catch{}},
+        onDone:()=>{void finishPurchase();},
+        onPending:msg=>{setPurchaseError(msg);setCheckoutBusy(false);},
+        onDismiss:()=>{setCheckoutBusy(false);setPurchaseError('Checkout closed. You can check status or reopen the same order.');},
+      });
+    }catch{setPurchaseError('Checkout could not start. Check order status before retrying.');setCheckoutBusy(false);}
+  };
   const handleQuickCheck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!scanInput.trim()) return;
@@ -440,8 +491,8 @@ export const CyberShieldDashboardPage: React.FC = () => {
   return (
     <div lang={lang} className="min-h-screen bg-[#F8FAFC] text-[#0F172A] pb-16">
       <SeoHead
-        title="CyberShield Protection Dashboard"
-        description="Protect your mobile, family, shop, business, or enterprise with CyberShield."
+        title="Cyber THaD Protection Dashboard"
+        description="Protect your mobile, family, shop, business, or enterprise with Cyber THaD."
         canonicalPath="/cybershield/dashboard" robots="noindex, nofollow"
       />
 
@@ -666,7 +717,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
           </div>
 
           {selectedPlan && <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm"><strong>{translate('Selected plan')}:</strong> {lang === 'ta' ? selectedPlan.tamilName : selectedPlan.name}</p>}
-          {(!customerToken || (dashboard && !hasActiveSubscription)) && (
+          {(!customerToken || (dashboard && !hasActiveSubscription && !quote?.checkoutEnabled)) && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{checkoutNotice}</p>
           )}
           {authError && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">{authError}</p>}
@@ -770,6 +821,21 @@ export const CyberShieldDashboardPage: React.FC = () => {
             )
           ) : (
             <div className="space-y-6">
+              {purchasePlan && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
+                <h3 className="font-bold text-slate-900">Cyber THaD {translate('Selected plan')}</h3>
+                {quote && <>
+                  <p className="font-semibold">{quote.plan.name}</p>
+                  <p className="text-sm">{translate('Plan amount')}: ₹{quote.bill.basePriceRupees.toLocaleString('en-IN')} + GST ₹{quote.bill.gstAmountRupees.toLocaleString('en-IN')}</p>
+                  <p className="font-extrabold">{translate('Total payable')}: ₹{quote.bill.totalAmountRupees.toLocaleString('en-IN')}</p>
+                  {quote.mode === 'test' && <p className="text-xs text-amber-900">{translate('Test payment only. No real money will be collected.')}</p>}
+                  {quote.checkoutEnabled && <>
+                    <CheckoutConsentBox accepted={checkoutAccepted} onChange={setCheckoutAccepted} productLabel={quote.plan.name}/>
+                    <button type="button" disabled={!checkoutAccepted||checkoutBusy} onClick={beginPurchase} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">{translate(pendingOrderId?'Reopen same order':'Pay and activate')}</button>
+                  </>}
+                </>}
+                {pendingOrderId && <button type="button" disabled={checkoutBusy} onClick={checkPurchase} className="rounded-xl border border-emerald-700 bg-white px-4 py-2 font-bold text-emerald-800">{translate('Check payment status')}</button>}
+                {purchaseError && <p role="status" className="text-sm text-slate-700">{translate(purchaseError)}</p>}
+              </div>}
               {dashErr && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2 text-sm text-rose-800">{dashErr}</p>}
               {dashMsg && <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800">{dashMsg}</p>}
 

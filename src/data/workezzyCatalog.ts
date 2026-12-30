@@ -1,3 +1,4 @@
+import { cyberDisplay } from './cyberBrand';
 export type DivisionId = 'cybershield' | 'ai_chiefs' | 'hiresmart';
 
 export type PackageCategory =
@@ -28,12 +29,12 @@ export interface DivisionMeta {
 export const WORK_DIVISIONS: Record<DivisionId, DivisionMeta> = {
   cybershield: {
     id: 'cybershield',
-    name: 'CyberShield AI',
-    shortName: 'CyberShield',
+    name: 'Cyber THaD',
+    shortName: 'Cyber THaD',
     tagline: 'Protect your money, mobile, family and business.',
     description:
       'Scam link & QR analyzer, UPI & payment fraud defense, device protection, and 1930 cyber SOS for individuals, families, shops, and businesses.',
-    ctaLabel: 'Explore CyberShield',
+    ctaLabel: 'Explore Cyber THaD',
     publicPath: '/cybershield',
     workspacePath: '/cybershield/dashboard',
     accentClass: 'emerald',
@@ -164,10 +165,10 @@ export interface ProductOption {
 }
 
 export const PACKAGE_PRODUCT_OPTIONS: ProductOption[] = [
-  { id: 'cs-personal', division: 'cybershield', name: 'CyberShield Personal (2 Devices)', defaultEntitlement: '2 devices · Scam/QR guard' },
-  { id: 'cs-family', division: 'cybershield', name: 'CyberShield Family (5 Members / 10 Devices)', defaultEntitlement: '5 members · 10 devices' },
-  { id: 'cs-shop', division: 'cybershield', name: 'CyberShield Shop / MSME / Tally', defaultEntitlement: '5 seats · 10 devices · UPI/Tally guard' },
-  { id: 'cs-business', division: 'cybershield', name: 'CyberShield Business & Manufacturing', defaultEntitlement: '25 seats · 50 devices' },
+  { id: 'cs-personal', division: 'cybershield', name: 'Cyber THaD Personal (2 Devices)', defaultEntitlement: '2 devices · Scam/QR guard' },
+  { id: 'cs-family', division: 'cybershield', name: 'Cyber THaD Family (5 Members / 10 Devices)', defaultEntitlement: '5 members · 10 devices' },
+  { id: 'cs-shop', division: 'cybershield', name: 'Cyber THaD Shop / MSME / Tally', defaultEntitlement: '5 seats · 10 devices · UPI/Tally guard' },
+  { id: 'cs-business', division: 'cybershield', name: 'Cyber THaD Business & Manufacturing', defaultEntitlement: '25 seats · 50 devices' },
   { id: 'ac-ceo', division: 'ai_chiefs', name: 'AI CEO Executive Agent', defaultEntitlement: '1 executive workspace · Unlimited briefs' },
   { id: 'ac-cso', division: 'ai_chiefs', name: 'AI Chief Sales Officer', defaultEntitlement: '1 sales command seat · Client DNA' },
   { id: 'hs-talent', division: 'hiresmart', name: 'HireSmart Talent Search', defaultEntitlement: '50 candidate unlocks / cycle' },
@@ -251,7 +252,7 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
     description: 'Protects 1 individual across 2 devices with real-time scam/QR link analysis and 1930 cyber SOS guidance.',
     divisions: ['cybershield'],
     products: [
-      { productId: 'cs-personal', name: 'CyberShield Personal (2 Devices)', division: 'cybershield', entitlement: '2 devices · Scam/QR guard' },
+      { productId: 'cs-personal', name: 'Cyber THaD Personal (2 Devices)', division: 'cybershield', entitlement: '2 devices · Scam/QR guard' },
     ],
     billingPeriod: 'Annual',
     regularPriceInr: 1499,
@@ -269,7 +270,7 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
     description: 'Covers up to 5 family members and 10 devices with centralized family admin alerts and Tamil/English warnings.',
     divisions: ['cybershield'],
     products: [
-      { productId: 'cs-family', name: 'CyberShield Family (5 Members / 10 Devices)', division: 'cybershield', entitlement: '5 members · 10 devices' },
+      { productId: 'cs-family', name: 'Cyber THaD Family (5 Members / 10 Devices)', division: 'cybershield', entitlement: '5 members · 10 devices' },
     ],
     billingPeriod: 'Annual',
     regularPriceInr: 3499,
@@ -284,10 +285,10 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
     name: 'Shop & MSME Protect + AI Sales',
     category: 'Shop',
     tagline: 'Protect shop payments & Tally systems while growing sales with AI CSO.',
-    description: 'Combines CyberShield Shop/MSME/Tally defense with AI Chief Sales Officer insights for retail and local businesses.',
+    description: 'Combines Cyber THaD Shop/MSME/Tally defense with AI Chief Sales Officer insights for retail and local businesses.',
     divisions: ['cybershield', 'ai_chiefs'],
     products: [
-      { productId: 'cs-shop', name: 'CyberShield Shop / MSME / Tally', division: 'cybershield', entitlement: '5 seats · 10 devices · UPI/Tally guard' },
+      { productId: 'cs-shop', name: 'Cyber THaD Shop / MSME / Tally', division: 'cybershield', entitlement: '5 seats · 10 devices · UPI/Tally guard' },
       { productId: 'ac-cso', name: 'AI Chief Sales Officer', division: 'ai_chiefs', entitlement: '1 sales command seat · Client DNA' },
     ],
     billingPeriod: 'Annual',
@@ -303,10 +304,10 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
     name: 'Manufacturing Command Bundle',
     category: 'Manufacturing',
     tagline: 'Plant-floor cyber defense, AI leadership, and rapid hiring.',
-    description: 'Full 3-division bundle for manufacturing units: 25-seat CyberShield Business, AI CEO, and HireSmart screening.',
+    description: 'Full 3-division bundle for manufacturing units: 25-seat Cyber THaD Business, AI CEO, and HireSmart screening.',
     divisions: ['cybershield', 'ai_chiefs', 'hiresmart'],
     products: [
-      { productId: 'cs-business', name: 'CyberShield Business & Manufacturing', division: 'cybershield', entitlement: '25 seats · 50 devices' },
+      { productId: 'cs-business', name: 'Cyber THaD Business & Manufacturing', division: 'cybershield', entitlement: '25 seats · 50 devices' },
       { productId: 'ac-ceo', name: 'AI CEO Executive Agent', division: 'ai_chiefs', entitlement: '1 executive workspace' },
       { productId: 'hs-screening', name: 'HireSmart Smart & Private CV Screening', division: 'hiresmart', entitlement: '500 CV screenings / cycle' },
     ],
@@ -323,10 +324,10 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
     name: 'Enterprise Tri-Division Suite',
     category: 'Enterprise',
     tagline: 'Run, grow, and protect your entire organization on one platform.',
-    description: 'Complete enterprise bundle uniting CyberShield Business, AI CEO + AI CSO, and HireSmart Talent Search & Screening.',
+    description: 'Complete enterprise bundle uniting Cyber THaD Business, AI CEO + AI CSO, and HireSmart Talent Search & Screening.',
     divisions: ['cybershield', 'ai_chiefs', 'hiresmart'],
     products: [
-      { productId: 'cs-business', name: 'CyberShield Business & Manufacturing', division: 'cybershield', entitlement: '50+ seats · Custom policy' },
+      { productId: 'cs-business', name: 'Cyber THaD Business & Manufacturing', division: 'cybershield', entitlement: '50+ seats · Custom policy' },
       { productId: 'ac-ceo', name: 'AI CEO Executive Agent', division: 'ai_chiefs', entitlement: 'Full executive suite' },
       { productId: 'ac-cso', name: 'AI Chief Sales Officer', division: 'ai_chiefs', entitlement: 'Revenue & Client DNA' },
       { productId: 'hs-talent', name: 'HireSmart Talent Search', division: 'hiresmart', entitlement: '200 candidate unlocks / cycle' },

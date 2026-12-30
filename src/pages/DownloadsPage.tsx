@@ -22,9 +22,9 @@ interface BeforeInstallPromptEvent extends Event {
 const DIVISION_DOWNLOADS = [
   {
     id: 'cybershield',
-    badge: 'WORKEZZY CYBERSHIELD',
+    badge: 'WORKEZZY Cyber THaD',
     theme: 'cybershield' as const,
-    title: 'CyberShield Security Apps',
+    title: 'Cyber THaD Security Apps',
     subtitle:
       'Protect money, devices, family, and business data with lightweight native protection.',
     borderClass: 'border-[#A7F3D0]',
@@ -62,7 +62,7 @@ const DIVISION_DOWNLOADS = [
       },
     ],
     exploreTo: '/cybershield',
-    exploreLabel: 'Explore CyberShield Plans',
+    exploreLabel: 'Explore Cyber THaD Plans',
   },
   {
     id: 'ai-chiefs',
@@ -171,8 +171,8 @@ export const DownloadsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
-        title="Download Workezzy Apps — CyberShield, AI Chiefs & HireSmart"
-        description="Download separate Desktop and Mobile installers for Workezzy CyberShield, AI Chiefs, and HireSmart."
+        title="Download Workezzy Apps — Cyber THaD, AI Chiefs & HireSmart"
+        description="Download separate Desktop and Mobile installers for Workezzy Cyber THaD, AI Chiefs, and HireSmart."
         canonicalPath="/downloads"
       />
 
@@ -186,7 +186,7 @@ export const DownloadsPage: React.FC = () => {
             Download Workezzy for Desktop &amp; Mobile
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-            Every Workezzy product — CyberShield, AI Chiefs, and HireSmart — has its own lightweight, separate download for Desktop and Mobile.
+            Every Workezzy product — Cyber THaD, AI Chiefs, and HireSmart — has its own lightweight, separate download for Desktop and Mobile.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button

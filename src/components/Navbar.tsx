@@ -24,7 +24,7 @@ import {
 
 const PRODUCT_DROPDOWN = [
   {
-    name: 'CyberShield',
+    name: 'Cyber THaD',
     sub: 'Digital safety & fraud defense',
     to: '/cybershield',
     icon: ShieldCheck,

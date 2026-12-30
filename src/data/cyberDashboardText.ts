@@ -1,15 +1,16 @@
 import type { CyberLang } from './cyberShieldI18n';
+import { cyberDisplay } from './cyberBrand';
 
 // Keep UI labels, instructions, errors and actions in the same selected language.
 const langs = ['en','hi','ta','ml','te','kn'] as const;
 const rows = [
   [
-    "Back to CyberShield",
-    "CyberShield पर वापस जाएँ",
-    "CyberShield-க்கு திரும்பு",
-    "CyberShield-ലേക്ക് മടങ്ങുക",
-    "CyberShield‌కు తిరిగి వెళ్ళండి",
-    "CyberShield ಗೆ ಹಿಂತಿರುಗಿ"
+    "Back to Cyber THaD",
+    "Cyber THaD पर वापस जाएँ",
+    "Cyber THaD-க்கு திரும்பு",
+    "Cyber THaD-ലേക്ക് മടങ്ങുക",
+    "Cyber THaD‌కు తిరిగి వెళ్ళండి",
+    "Cyber THaD ಗೆ ಹಿಂತಿರುಗಿ"
   ],
   [
     "Safety Warning",
@@ -676,16 +677,28 @@ const rows = [
     "ಅಮಾನ್ಯ ನೋಂದಣಿ ವಿವರಗಳು."
   ],
   [
-    "An active paid CyberShield subscription is required.",
-    "सक्रिय सशुल्क CyberShield सदस्यता आवश्यक है।",
-    "செயலில் உள்ள கட்டண CyberShield சந்தா தேவை.",
-    "സജീവമായ പണമടച്ച CyberShield സബ്സ്ക്രിപ്ഷൻ ആവശ്യമാണ്.",
-    "సక్రియ చెల్లింపు CyberShield సభ్యత్వం అవసరం.",
-    "ಸಕ್ರಿಯ ಪಾವತಿಸಿದ CyberShield ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ."
+    "An active paid Cyber THaD subscription is required.",
+    "सक्रिय सशुल्क Cyber THaD सदस्यता आवश्यक है।",
+    "செயலில் உள்ள கட்டண Cyber THaD சந்தா தேவை.",
+    "സജീവമായ പണമടച്ച Cyber THaD സബ്സ്ക്രിപ്ഷൻ ആവശ്യമാണ്.",
+    "సక్రియ చెల్లింపు Cyber THaD సభ్యత్వం అవసరం.",
+    "ಸಕ್ರಿಯ ಪಾವತಿಸಿದ Cyber THaD ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ."
   ]
+,
+["Registration and sign-in do not require payment. Review your subscription after signing in.","पंजीकरण और साइन इन के लिए भुगतान आवश्यक नहीं है। साइन इन करने के बाद सदस्यता देखें।","பதிவு மற்றும் உள்நுழைவுக்கு பணம் தேவையில்லை. உள்நுழைந்த பிறகு சந்தாவைச் சரிபார்க்கவும்.","രജിസ്ട്രേഷനും സൈൻ ഇന്നിനും പണം ആവശ്യമില്ല. സൈൻ ഇൻ ചെയ്ത ശേഷം സബ്സ്ക്രിപ്ഷൻ പരിശോധിക്കുക.","నమోదు మరియు సైన్ ఇన్‌కు చెల్లింపు అవసరం లేదు. సైన్ ఇన్ తర్వాత సభ్యత్వాన్ని చూడండి.","ನೋಂದಣಿ ಮತ್ತು ಸೈನ್ ಇನ್‌ಗೆ ಪಾವತಿ ಅಗತ್ಯವಿಲ್ಲ. ಸೈನ್ ಇನ್ ನಂತರ ಚಂದಾದಾರಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ."],
+["Plan amount","योजना की कीमत","திட்டத் தொகை","പ്ലാൻ തുക","ప్లాన్ మొత్తం","ಯೋಜನೆ ಮೊತ್ತ"],
+["Total payable","कुल देय राशि","செலுத்த வேண்டிய மொத்தத் தொகை","ആകെ അടയ്ക്കേണ്ട തുക","మొత్తం చెల్లించాల్సినది","ಪಾವತಿಸಬೇಕಾದ ಒಟ್ಟು ಮೊತ್ತ"],
+["Pay and activate","भुगतान करें और सक्रिय करें","பணம் செலுத்தி செயல்படுத்து","അടച്ച് സജീവമാക്കുക","చెల్లించి సక్రియం చేయండి","ಪಾವತಿಸಿ ಸಕ್ರಿಯಗೊಳಿಸಿ"],
+["Reopen same order","उसी ऑर्डर को फिर खोलें","அதே ஆர்டரை மீண்டும் திறக்கவும்","അതേ ഓർഡർ വീണ്ടും തുറക്കുക","అదే ఆర్డర్ మళ్లీ తెరవండి","ಅದೇ ಆರ್ಡರ್ ಮತ್ತೆ ತೆರೆಯಿರಿ"],
+["Check payment status","भुगतान की स्थिति जाँचें","பணம் செலுத்திய நிலையைச் சரிபார்க்கவும்","പേയ്‌മെന്റ് നില പരിശോധിക്കുക","చెల్లింపు స్థితి తనిఖీ చేయండి","ಪಾವತಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ"],
+["Test payment only. No real money will be collected.","केवल परीक्षण भुगतान। वास्तविक पैसे नहीं लिए जाएंगे।","சோதனைக் கட்டணம் மட்டுமே. உண்மையான பணம் வசூலிக்கப்படாது.","പരീക്ഷണ പേയ്‌മെന്റ് മാത്രം. യഥാർത്ഥ പണം ഈടാക്കില്ല.","పరీక్ష చెల్లింపు మాత్రమే. నిజమైన డబ్బు వసూలు చేయబడదు.","ಪರೀಕ್ಷಾ ಪಾವತಿ ಮಾತ್ರ. ನಿಜವಾದ ಹಣ ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ."],
+["Payment verified. Subscription is active.","भुगतान सत्यापित है। सदस्यता सक्रिय है।","பணம் உறுதிசெய்யப்பட்டது. சந்தா செயல்பாட்டில் உள்ளது.","പേയ്‌മെന്റ് സ്ഥിരീകരിച്ചു. സബ്സ്ക്രിപ്ഷൻ സജീവമാണ്.","చెల్లింపు ధృవీకరించబడింది. సభ్యత్వం సక్రియంగా ఉంది.","ಪಾವತಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ. ಚಂದಾದಾರಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ."],
+["Checkout could not start. Check order status before retrying.","भुगतान शुरू नहीं हो सका। पुनः प्रयास से पहले ऑर्डर की स्थिति जाँचें।","பணம் செலுத்துதல் தொடங்க முடியவில்லை. மீண்டும் முயலும்முன் ஆர்டர் நிலையைச் சரிபார்க்கவும்.","ചെക്ക്ഔട്ട് ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് ഓർഡർ നില പരിശോധിക്കുക.","చెక్అవుట్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించే ముందు ఆర్డర్ స్థితి చూడండి.","ಚೆಕ್‌ಔಟ್ ಆರಂಭವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ಆರ್ಡರ್ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ."],
+["This order was refunded.","इस ऑर्डर का पैसा वापस किया गया।","இந்த ஆர்டருக்கான தொகை திருப்பித் தரப்பட்டது.","ഈ ഓർഡറിന് പണം തിരികെ നൽകി.","ఈ ఆర్డర్‌కు డబ్బు తిరిగి ఇచ్చారు.","ಈ ಆರ್ಡರ್‌ಗೆ ಹಣ ಹಿಂದಿರುಗಿಸಲಾಗಿದೆ."]
 ] as const;
 export const DASHBOARD_TEXT = Object.fromEntries(rows.map(row => [row[0], Object.fromEntries(langs.map((lang, index) => [lang, row[index]]))])) as Record<string, Record<CyberLang,string>>;
 export function translateDashboardText(lang: CyberLang, english: string, tamil?: string): string {
-  if (lang === 'en') return english;
-  return DASHBOARD_TEXT[english]?.[lang] ?? (lang === 'ta' && tamil ? tamil : english);
+  const display = cyberDisplay(english);
+  if (lang === 'en') return display;
+  return DASHBOARD_TEXT[display]?.[lang] ?? (lang === 'ta' && tamil ? cyberDisplay(tamil) : display);
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { cyberDisplay } from '../data/cyberBrand';
 import {
   ArrowRight,
   Building2,
@@ -22,16 +23,16 @@ import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
 
 const CYBER_FAQS: FaqItem[] = [
   {
-    q: 'Are there any free trials or free CyberShield plans?',
-    a: 'No. CyberShield is 100% paid and activated by subscription, invitation, or an authorized partner.',
+    q: 'Are there any free trials or free Cyber THaD plans?',
+    a: 'No. Cyber THaD is 100% paid and activated by subscription, invitation, or an authorized partner.',
   },
   {
-    q: 'Which languages does CyberShield support?',
-    a: 'CyberShield supports English, Hindi, Tamil, Malayalam, Telugu, and Kannada with simple warnings and regional voice guidance.',
+    q: 'Which languages does Cyber THaD support?',
+    a: 'Cyber THaD supports English, Hindi, Tamil, Malayalam, Telugu, and Kannada with simple warnings and regional voice guidance.',
   },
   {
-    q: 'Do I need HireSmart to use CyberShield?',
-    a: 'No. Individuals, families, shops, and businesses can subscribe to CyberShield independently.',
+    q: 'Do I need HireSmart to use Cyber THaD?',
+    a: 'No. Individuals, families, shops, and businesses can subscribe to Cyber THaD independently.',
   },
 ];
 
@@ -147,7 +148,7 @@ export const PROTECT_CATEGORIES: Array<{
 
 const COPY = {
   en: {
-    brand: 'CyberShield',
+    brand: 'Cyber THaD',
     headline: 'Protect what matters.',
     subheading: 'Your money. Your family. Your business.',
     question: 'What do you want to protect?',
@@ -161,7 +162,7 @@ const COPY = {
     toggleLabel: 'தமிழ்',
   },
   ta: {
-    brand: 'CyberShield',
+    brand: 'Cyber THaD',
     headline: 'முக்கியமானதைப் பாதுகாக்கவும்.',
     subheading: 'உங்கள் பணம். உங்கள் குடும்பம். உங்கள் தொழில்.',
     question: 'நீங்கள் எதைப் பாதுகாக்க விரும்புகிறீர்கள்?',
@@ -216,8 +217,9 @@ export const CyberShieldPublic: React.FC = () => {
             const fallback = DEFAULT_PLANS.find((d) => d.code === p.code);
             return {
               ...p,
+              name: cyberDisplay(p.name),
               category: fallback?.category ?? mapCodeToCategory(p.code),
-              tamilName: fallback?.tamilName ?? p.name,
+              tamilName: fallback?.tamilName ?? cyberDisplay(p.name),
             };
           });
           setPlans(mapped);
@@ -238,8 +240,8 @@ export const CyberShieldPublic: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
-        title="CyberShield — Protect what matters."
-        description="Your money. Your family. Your business. Choose what you want to protect with CyberShield."
+        title="Cyber THaD — Protect what matters."
+        description="Your money. Your family. Your business. Choose what you want to protect with Cyber THaD."
         canonicalPath="/cybershield"
       />
 
@@ -276,7 +278,7 @@ export const CyberShieldPublic: React.FC = () => {
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D1FAE5]">
-                WORKEZZY CYBERSHIELD
+                WORKEZZY Cyber THaD
               </span>
               <h1 className="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                 {i18n.headline}
@@ -314,7 +316,7 @@ export const CyberShieldPublic: React.FC = () => {
               <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl">
                 <img
                   src="/images/workezzy/cybershield-showcase.jpg"
-                  alt="CyberShield digital security across smartphone and laptop"
+                  alt="Cyber THaD digital security across smartphone and laptop"
                   loading="eager"
                   decoding="async"
                   className="aspect-[16/10] w-full object-cover"
@@ -421,9 +423,9 @@ export const CyberShieldPublic: React.FC = () => {
         )}
       </section>
 
-      {/* CyberShield FAQ & Support */}
+      {/* Cyber THaD FAQ & Support */}
       <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 space-y-6">
-        <h2 className="text-2xl font-extrabold text-slate-900 text-center">CyberShield FAQ</h2>
+        <h2 className="text-2xl font-extrabold text-slate-900 text-center">Cyber THaD FAQ</h2>
         <FaqAccordion items={CYBER_FAQS} />
         <div className="text-center text-xs text-slate-500">
           Need help activating your device or business shield?{' '}

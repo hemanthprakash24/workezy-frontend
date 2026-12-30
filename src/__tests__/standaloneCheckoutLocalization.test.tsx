@@ -35,7 +35,7 @@ describe('Standalone purchase safety and language coverage', () => {
       for (const text of Object.values(value)) expect(text.trim().length).toBeGreaterThan(0);
     }
   });
-  it('preserves the selected CyberShield plan and offers account registration without payment', () => {
+  it('preserves the selected Cyber THaD plan and offers account registration without payment', () => {
     const html = dashboard('/cybershield/dashboard?plan=personal_annual');
     expect(html).toContain('Selected plan');
     expect(html).toContain('Personal Mobile &amp; Web Shield');
