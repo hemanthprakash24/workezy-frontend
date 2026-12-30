@@ -80,6 +80,7 @@ export const Footer: React.FC = () => {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-white">Resources</p>
             <ul className="mt-3.5 space-y-2 text-xs">
+              <li><Link to="/downloads" className="hover:text-white transition">Download Apps (Desktop &amp; Mobile)</Link></li>
               <li><Link to="/jobs" className="hover:text-white transition">Find Jobs</Link></li>
               <li><Link to="/candidate/login" className="hover:text-white transition">Candidate Login</Link></li>
               <li><Link to="/academy" className="hover:text-white transition">Workezzy Academy</Link></li>

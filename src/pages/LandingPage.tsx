@@ -7,17 +7,20 @@ import {
   Building2,
   CheckCircle2,
   Cpu,
+  Download,
   Factory,
   FileSpreadsheet,
   Handshake,
   Home,
   Layers,
+  Monitor,
   Package,
   Search,
   Shield,
   ShieldCheck,
   Shirt,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Store,
   TrendingUp,
@@ -326,12 +329,18 @@ export const LandingPage: React.FC = () => {
             <p className="mt-4 text-xs text-emerald-200/80">
               Validated protection features are active by subscription tier; hardware-dependent and institutional integrations are clearly marked as planned or testing-stage.
             </p>
-            <div className="mt-7">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/cybershield"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10B981] px-6 py-2.5 text-sm font-extrabold text-[#042F25] hover:bg-[#34D399] transition shadow-lg"
               >
                 Discover CyberShield <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/downloads"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#34D399]/40 bg-white/10 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" /> Desktop &amp; Mobile Apps
               </Link>
             </div>
           </div>
@@ -568,7 +577,45 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 15. FAQ & Final CTA */}
+      {/* 15. FAQ & Downloads Strip & Final CTA */}
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[#E6DFD3] bg-white p-7 sm:p-9 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#6246EA]">
+              Desktop &amp; Mobile Apps
+            </p>
+            <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900">
+              Download CyberShield for Windows, Android, macOS &amp; Linux
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Lightweight installers for PCs, laptops, and mobile phones — or open AI Chiefs &amp; HireSmart in any browser.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="/downloads/Workezzy-CyberShield-Windows.exe"
+              download="Workezzy-CyberShield-Windows.exe"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10162F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition"
+            >
+              <Monitor className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" /> Windows (.exe)
+            </a>
+            <a
+              href="/downloads/workezzy-cybershield-android.apk"
+              download="workezzy-cybershield-android.apk"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#064E3B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#065F46] transition"
+            >
+              <Smartphone className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" /> Android (.apk)
+            </a>
+            <Link
+              to="/downloads"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
+            >
+              All Downloads <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         <SectionHeading
           label="FAQ"

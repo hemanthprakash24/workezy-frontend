@@ -264,6 +264,12 @@ export const Navbar: React.FC = () => {
               Packages
             </Link>
             <Link
+              to="/downloads"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+            >
+              Downloads
+            </Link>
+            <Link
               to="/about"
               className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
             >
@@ -385,6 +391,7 @@ export const Navbar: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-700">
             <Link to="/packages" className="rounded-xl px-3 py-2 hover:bg-slate-50">Packages</Link>
+            <Link to="/downloads" className="rounded-xl px-3 py-2 hover:bg-slate-50">Downloads</Link>
             <Link to="/about" className="rounded-xl px-3 py-2 hover:bg-slate-50">About Us</Link>
             <Link to="/partners" className="rounded-xl px-3 py-2 hover:bg-slate-50">Partners</Link>
             <Link to="/contact" className="rounded-xl px-3 py-2 hover:bg-slate-50">Contact</Link>

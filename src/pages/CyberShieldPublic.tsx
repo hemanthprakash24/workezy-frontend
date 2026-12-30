@@ -287,6 +287,28 @@ export const CyberShieldPublic: React.FC = () => {
               <p className="mt-3 text-sm sm:text-base text-emerald-100/90 leading-relaxed">
                 Scam awareness, UPI &amp; suspicious link checks, device safety, and encrypted business backups — built for everyday users in 6 Indian languages.
               </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href="/downloads/workezzy-cybershield-android.apk"
+                  download="workezzy-cybershield-android.apk"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#064E3B] hover:bg-[#D1FAE5] transition"
+                >
+                  Download Android App (.apk)
+                </a>
+                <a
+                  href="/downloads/Workezzy-CyberShield-Windows.exe"
+                  download="Workezzy-CyberShield-Windows.exe"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition"
+                >
+                  Download Windows PC (.exe)
+                </a>
+                <Link
+                  to="/downloads"
+                  className="text-xs font-bold text-[#D1FAE5] underline hover:text-white"
+                >
+                  All Downloads
+                </Link>
+              </div>
             </div>
             <div className="lg:col-span-6">
               <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl">

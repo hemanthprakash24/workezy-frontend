@@ -34,6 +34,7 @@ import { CyberShieldDashboardPage } from './pages/cybershield/CyberShieldDashboa
 import { AiChiefsPublic } from './pages/AiChiefsPublic';
 import { PackagesPublic } from './pages/PackagesPublic';
 import { MyProductsPage } from './pages/MyProductsPage';
+import { DownloadsPage } from './pages/DownloadsPage';
 
 const CandidateDashboard = lazy(() => import('./pages/candidate/CandidateDashboard').then((m) => ({ default: m.CandidateDashboard })));
 const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard').then((m) => ({ default: m.AgencyDashboard })));
@@ -116,6 +117,7 @@ export const App: React.FC = () => {
             <Route path="/cybershield/dashboard" element={<CyberShieldDashboardPage />} />
             <Route path="/ai-chiefs" element={<AiChiefsPublic />} />
             <Route path="/packages" element={<PackagesPublic />} />
+            <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="/my-products" element={<MyProductsPage />} />
             <Route path="/admin/cybershield" element={<ProtectedRoute allowedRoles={['super_admin']}><CyberShieldAdmin /></ProtectedRoute>} />
             <Route
