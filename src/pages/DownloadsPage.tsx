@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Chrome,
+  Bot,
+  Briefcase,
+  CheckCircle2,
   Download,
-  Laptop,
   Monitor,
   ShieldCheck,
   Smartphone,
@@ -13,60 +14,165 @@ import {
 import { SeoHead } from '../components/SeoHead';
 import { ProductBadge } from '../components/ui/DesignSystem';
 
-const DOWNLOAD_ITEMS = [
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const DIVISION_DOWNLOADS = [
   {
-    id: 'windows',
-    platform: 'Windows Desktop',
-    badge: 'Lightweight Agent · 32 KB',
-    title: 'CyberShield for Windows',
-    description:
-      'Ultra-lightweight Windows endpoint companion (.exe) with Windows Defender integration, device health heartbeat, and signed rule sync.',
-    fileUrl: '/downloads/Workezzy-CyberShield-Windows.exe',
-    fileName: 'Workezzy-CyberShield-Windows.exe',
-    cta: 'Download for Windows (.exe)',
-    icon: Monitor,
-    accentClass: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1E3A8A]',
-    btnClass: 'bg-[#1E3A8A] hover:bg-[#1E40AF] text-white',
-    available: true,
+    id: 'cybershield',
+    badge: 'WORKEZZY CYBERSHIELD',
+    theme: 'cybershield' as const,
+    title: 'CyberShield Security Apps',
+    subtitle:
+      'Protect money, devices, family, and business data with lightweight native protection.',
+    borderClass: 'border-[#A7F3D0]',
+    headerBg: 'from-[#042F25] to-[#064E3B] text-white',
+    icon: ShieldCheck,
+    features: [
+      'Scam call, WhatsApp link & QR fraud checks',
+      'Windows Defender & malware health monitoring',
+      'Encrypted business backups & 6 Indian languages',
+    ],
+    downloads: [
+      {
+        label: 'Windows PC (.exe)',
+        meta: '32 KB',
+        href: '/downloads/Workezzy-CyberShield-Windows.exe',
+        fileName: 'Workezzy-CyberShield-Windows.exe',
+        icon: Monitor,
+        btnClass: 'bg-[#064E3B] hover:bg-[#053E2F] text-white',
+      },
+      {
+        label: 'Android Mobile (.apk)',
+        meta: '2.4 MB',
+        href: '/downloads/workezzy-cybershield-android.apk',
+        fileName: 'workezzy-cybershield-android.apk',
+        icon: Smartphone,
+        btnClass: 'bg-[#10B981] hover:bg-[#059669] text-[#042F25]',
+      },
+      {
+        label: 'macOS & Linux (.mjs)',
+        meta: '4.6 KB',
+        href: '/downloads/workezzy-cybershield-unix.mjs',
+        fileName: 'workezzy-cybershield-unix.mjs',
+        icon: Terminal,
+        btnClass: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-800',
+      },
+    ],
+    exploreTo: '/cybershield',
+    exploreLabel: 'Explore CyberShield Plans',
   },
   {
-    id: 'android',
-    platform: 'Android Mobile',
-    badge: 'Android APK · 2.4 MB',
-    title: 'CyberShield for Android',
-    description:
-      'Installable Android protection app with scam call screening, WhatsApp share-to-check, QR/link scanner, VPN DNS firewall, and 6-language alerts.',
-    fileUrl: '/downloads/workezzy-cybershield-android.apk',
-    fileName: 'workezzy-cybershield-android.apk',
-    cta: 'Download Android APK',
-    icon: Smartphone,
-    accentClass: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#064E3B]',
-    btnClass: 'bg-[#064E3B] hover:bg-[#065F46] text-white',
-    available: true,
+    id: 'ai-chiefs',
+    badge: 'WORKEZZY AI CHIEFS',
+    theme: 'aiChiefs' as const,
+    title: 'AI Chiefs Desktop & Mobile App',
+    subtitle:
+      'Run AI CEO and AI Chief Sales Officer in a dedicated desktop window or mobile home-screen app.',
+    borderClass: 'border-[#DDD6FE]',
+    headerBg: 'from-[#1E0B3B] to-[#4C1D95] text-white',
+    icon: Bot,
+    features: [
+      'AI CEO: Yearly targets, Daily Pulse & escalations',
+      'AI Chief Sales Officer: CRM, follow-ups & recovery',
+      'Persistent automated questioning & approval gates',
+    ],
+    downloads: [
+      {
+        label: 'Windows Desktop (.exe)',
+        meta: 'AI CEO + AI CSO',
+        href: '/downloads/Workezzy-AI-Chiefs-Desktop.exe',
+        fileName: 'Workezzy-AI-Chiefs-Desktop.exe',
+        icon: Monitor,
+        btnClass: 'bg-[#4C1D95] hover:bg-[#3E167A] text-white',
+      },
+      {
+        label: 'macOS & Linux (.mjs)',
+        meta: 'Launcher',
+        href: '/downloads/workezzy-ai-chiefs-mac-linux.mjs',
+        fileName: 'workezzy-ai-chiefs-mac-linux.mjs',
+        icon: Terminal,
+        btnClass: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-800',
+      },
+    ],
+    exploreTo: '/ai-chiefs',
+    exploreLabel: 'Explore AI Chiefs',
   },
   {
-    id: 'unix',
-    platform: 'macOS & Linux',
-    badge: 'Node Companion · 4.6 KB',
-    title: 'CyberShield for macOS & Linux',
-    description:
-      'Lightweight cross-platform companion script for macOS and Linux workstations with signed threat rule sync and heartbeat monitoring.',
-    fileUrl: '/downloads/workezzy-cybershield-unix.mjs',
-    fileName: 'workezzy-cybershield-unix.mjs',
-    cta: 'Download Unix Companion (.mjs)',
-    icon: Terminal,
-    accentClass: 'border-[#DDD6FE] bg-[#FAF5FF] text-[#4C1D95]',
-    btnClass: 'bg-[#4C1D95] hover:bg-[#5B21B6] text-white',
-    available: true,
+    id: 'hiresmart',
+    badge: 'WORKEZZY HIRESMART',
+    theme: 'hiresmart' as const,
+    title: 'HireSmart Desktop & Mobile App',
+    subtitle:
+      'Dedicated recruiter and candidate launcher for JD intelligence, CV matching, and job discovery.',
+    borderClass: 'border-[#BFDBFE]',
+    headerBg: 'from-[#1E3A8A] to-[#2563EB] text-white',
+    icon: Briefcase,
+    features: [
+      'Source-grounded JD & competency intelligence',
+      'Project-evidence CV matching & Smart Screening',
+      'Recruiter Workspace & Candidate Job Assist',
+    ],
+    downloads: [
+      {
+        label: 'Windows Desktop (.exe)',
+        meta: 'Recruiter + Candidate',
+        href: '/downloads/Workezzy-HireSmart-Desktop.exe',
+        fileName: 'Workezzy-HireSmart-Desktop.exe',
+        icon: Monitor,
+        btnClass: 'bg-[#1E3A8A] hover:bg-[#1E40AF] text-white',
+      },
+      {
+        label: 'macOS & Linux (.mjs)',
+        meta: 'Launcher',
+        href: '/downloads/workezzy-hiresmart-mac-linux.mjs',
+        fileName: 'workezzy-hiresmart-mac-linux.mjs',
+        icon: Terminal,
+        btnClass: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-800',
+      },
+    ],
+    exploreTo: '/hiresmart',
+    exploreLabel: 'Explore HireSmart',
   },
 ] as const;
 
 export const DownloadsPage: React.FC = () => {
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installStatus, setInstallStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) {
+      setInstallStatus(
+        'To install on Mobile/Desktop: open browser menu (⋮ or Share) and choose "Add to Home screen" or "Install Workezzy".',
+      );
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    setInstallStatus(
+      choice.outcome === 'accepted'
+        ? 'Workezzy Web App installed.'
+        : 'Install dismissed — you can install anytime from your browser menu.',
+    );
+    setInstallPrompt(null);
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
-        title="Download Workezzy Apps — Desktop & Mobile | Workezzy"
-        description="Download lightweight Workezzy CyberShield apps for Windows, Android, macOS, and Linux, or access AI Chiefs and HireSmart directly on the web."
+        title="Download Workezzy Apps — CyberShield, AI Chiefs & HireSmart"
+        description="Download separate Desktop and Mobile installers for Workezzy CyberShield, AI Chiefs, and HireSmart."
         canonicalPath="/downloads"
       />
 
@@ -80,105 +186,99 @@ export const DownloadsPage: React.FC = () => {
             Download Workezzy for Desktop &amp; Mobile
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-            Lightweight installers built for low storage and fast startup. Download the CyberShield app for your phone or PC, or launch AI Chiefs and HireSmart directly in any browser.
+            Every Workezzy product — CyberShield, AI Chiefs, and HireSmart — has its own lightweight, separate download for Desktop and Mobile.
           </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleInstallPwa}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] px-5 py-2.5 text-xs font-extrabold text-[#0B0F19] hover:brightness-105 transition cursor-pointer"
+            >
+              <Smartphone className="h-4 w-4" aria-hidden="true" /> Install Mobile / Desktop Web App
+            </button>
+          </div>
+          {installStatus && (
+            <p className="mx-auto mt-3 max-w-xl rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs text-[#FDE68A]">
+              {installStatus}
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Download Cards */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-3">
-          {DOWNLOAD_ITEMS.map((item) => {
-            const Icon = item.icon;
+      {/* Three Separate Division Download Cards */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-3">
+          {DIVISION_DOWNLOADS.map((div) => {
+            const Icon = div.icon;
             return (
               <article
-                key={item.id}
-                className="flex flex-col justify-between rounded-3xl border border-[#E6DFD3] bg-white p-7 shadow-xs hover:shadow-md transition"
+                key={div.id}
+                className={`flex flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-sm ${div.borderClass}`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl border ${item.accentClass}`}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700">
-                      {item.badge}
-                    </span>
+                  <div className={`bg-gradient-to-r p-6 ${div.headerBg}`}>
+                    <div className="flex items-center justify-between">
+                      <ProductBadge theme={div.theme}>{div.badge}</ProductBadge>
+                      <Icon className="h-6 w-6 opacity-90" aria-hidden="true" />
+                    </div>
+                    <h2 className="mt-4 text-2xl font-extrabold">{div.title}</h2>
+                    <p className="mt-1.5 text-xs text-white/85 leading-relaxed">{div.subtitle}</p>
                   </div>
 
-                  <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {item.platform}
-                  </p>
-                  <h2 className="mt-1 text-xl font-extrabold text-slate-900">{item.title}</h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{item.description}</p>
+                  <div className="p-6">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Included Features
+                    </p>
+                    <ul className="mt-3 space-y-2 text-xs text-slate-700">
+                      {div.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-6 space-y-2.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Download Installers
+                      </p>
+                      {div.downloads.map((dl) => {
+                        const DlIcon = dl.icon;
+                        return (
+                          <a
+                            key={dl.fileName}
+                            href={dl.href}
+                            download={dl.fileName}
+                            className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition ${dl.btnClass}`}
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <DlIcon className="h-4 w-4" aria-hidden="true" />
+                              {dl.label}
+                            </span>
+                            <span className="inline-flex items-center gap-1 opacity-85">
+                              {dl.meta} <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
-                <a
-                  href={item.fileUrl}
-                  download={item.fileName}
-                  className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${item.btnClass}`}
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" /> {item.cta}
-                </a>
+                <div className="border-t border-slate-100 bg-slate-50/70 px-6 py-4 flex items-center justify-between">
+                  <Link
+                    to={div.exploreTo}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-[#6246EA] transition"
+                  >
+                    {div.exploreLabel} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link to="/contact" className="text-xs text-slate-500 hover:underline">
+                    Install Help
+                  </Link>
+                </div>
               </article>
             );
           })}
-        </div>
-
-        {/* Web & Browser Extension Strip */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl border border-[#E6DFD3] bg-white p-7">
-            <ProductBadge theme="corporate">
-              <Laptop className="h-3.5 w-3.5" aria-hidden="true" /> Web &amp; Cloud Workspaces
-            </ProductBadge>
-            <h3 className="mt-3 text-xl font-extrabold text-slate-900">
-              AI Chiefs &amp; HireSmart (No Install Needed)
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Access AI CEO, AI Chief Sales Officer, and HireSmart directly from your desktop or mobile browser with zero installation.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                to="/ai-chiefs"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C1D95] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#3E167A] transition"
-              >
-                Open AI Chiefs <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/hiresmart"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1E40AF] transition"
-              >
-                Open HireSmart <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[#E6DFD3] bg-white p-7">
-            <ProductBadge theme="cybershield">
-              <Chrome className="h-3.5 w-3.5" aria-hidden="true" /> Browser &amp; Mobile Notes
-            </ProductBadge>
-            <h3 className="mt-3 text-xl font-extrabold text-slate-900">
-              Activation &amp; Paid Subscription Notice
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              CyberShield installers are free to download for enrolled customers. Device protection activates once you sign in with an active paid plan or authorized partner code.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                to="/cybershield"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#065F46] transition"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> View CyberShield Plans
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
-              >
-                Need Install Help?
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
     </div>

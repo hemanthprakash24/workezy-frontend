@@ -1,0 +1,16 @@
+{
+  "name": "Workezzy",
+  "short_name": "Workezzy",
+  "description": "CyberShield, AI Chiefs, and HireSmart by Workezzy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10162F",
+  "theme_color": "#6246EA",
+  "icons": [
+    {
+      "src": "/workezzy-logo.png?v=3e5424f2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
