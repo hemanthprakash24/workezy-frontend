@@ -131,8 +131,8 @@ export const PROTECT_CATEGORIES: Array<{
     id: 'mobile',
     enLabel: 'My Mobile',
     taLabel: 'எனது மொபைல்',
-    enHint: 'Phone, UPI & scam protection',
-    taHint: 'போன், UPI & மோசடி பாதுகாப்பு',
+    enHint: 'Phone, scam & link protection',
+    taHint: 'போன், மோசடி & இணைப்பு பாதுகாப்பு',
     icon: Smartphone,
   },
   {

@@ -193,8 +193,8 @@ export const DownloadsPage: React.FC = () => {
       theme: 'cybershield' as const,
       title: tr('Cyber THaD Security', 'சைபர் THaD பாதுகாப்பு'),
       subtitle: tr(
-        'Protect yourself and your business from online scams, fake UPI requests, suspicious links, and account threats.',
-        'ஆன்லைன் மோசடிகள், போலி UPI கோரிக்கைகள் மற்றும் சந்தேகத்திற்கிடமான இணைப்புகளிலிருந்து பாதுகாக்கவும்.',
+        'Protect yourself and your business from online scams, fake links, impersonation calls, and account threats.',
+        'ஆன்லைன் மோசடிகள், போலி இணைப்புகள், ஆள்மாறாட்ட அழைப்புகள் மற்றும் கணக்கு அச்சுறுத்தல்களிலிருந்து பாதுகாக்கவும்.',
       ),
       borderClass: 'border-[#A7F3D0]',
       headerBg: 'from-[#042F25] to-[#064E3B] text-white',
@@ -204,7 +204,7 @@ export const DownloadsPage: React.FC = () => {
       btnClass: 'bg-[#064E3B] hover:bg-[#053E2F] text-white',
       features: [
         tr('Daily 8:00 PM automatic online security checks', 'தினமும் இரவு 8:00 மணி தானியங்கி ஆன்லைன் சோதனை'),
-        tr('Scam message, fake link, QR & UPI protection', 'மோசடி செய்தி, போலி இணைப்பு & UPI பாதுகாப்பு'),
+        tr('Scam message, fake link & QR protection', 'மோசடி செய்தி, போலி இணைப்பு & QR பாதுகாப்பு'),
         tr('AI Chief Security Officer & daily reports', 'AI பாதுகாப்பு அதிகாரி & தினசரி அறிக்கைகள்'),
       ],
       exploreTo: '/cybershield',
@@ -463,8 +463,8 @@ export const DownloadsPage: React.FC = () => {
             {tr('Clear Protection Disclosure:', 'தெளிவான பாதுகாப்பு தகவல்:')}
           </strong>{' '}
           {tr(
-            'Cyber THaD Security currently provides online scam, UPI/payment link, QR, account, and daily 8:00 PM security assessments. It does not replace your device’s built-in antivirus for local file scanning until our verified native apps are released.',
-            'Cyber THaD பாதுகாப்பு தற்போது ஆன்லைன் மோசடி, UPI/இணைப்பு, QR, கணக்கு மற்றும் தினசரி இரவு 8:00 மணி பாதுகாப்பு மதிப்பீடுகளை வழங்குகிறது. சரிபார்க்கப்பட்ட கணினி/மொபைல் செயலிகள் வெளியாகும் வரை உங்கள் சாதனத்தின் உள்ளமைந்த வைரஸ் தடுப்பு தொடர்ந்து செயல்படும்.',
+            'Cyber THaD Security currently provides online scam, phishing link, QR, account, and daily 8:00 PM security assessments. It does not replace your device’s built-in antivirus for local file scanning until our verified native apps are released.',
+            'Cyber THaD பாதுகாப்பு தற்போது ஆன்லைன் மோசடி, போலி இணைப்பு, QR, கணக்கு மற்றும் தினசரி இரவு 8:00 மணி பாதுகாப்பு மதிப்பீடுகளை வழங்குகிறது. சரிபார்க்கப்பட்ட கணினி/மொபைல் செயலிகள் வெளியாகும் வரை உங்கள் சாதனத்தின் உள்ளமைந்த வைரஸ் தடுப்பு தொடர்ந்து செயல்படும்.',
           )}
         </div>
 

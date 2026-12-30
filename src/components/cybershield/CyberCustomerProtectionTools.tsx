@@ -60,9 +60,9 @@ export function CyberCustomerProtectionTools({token,active,devices,lang,onRefres
     },
     {
       id: 'financial-shield',
-      title: '2. Financial Shield (UPI Shield)',
-      status: enabled ? 'Attention required' : 'Protection inactive',
-      detail: 'Pre-payment UPI QR/VPA risk check active. Receiver-side UPI Transaction Trace: Integration required (NPCI/Bank).',
+      title: '2. Financial & Impersonation Scam Shield',
+      status: enabled ? 'Protected' : 'Protection inactive',
+      detail: 'OTP theft, refund scam, voice-cloning & deepfake impersonation risk analysis. (UPI/banking APIs excluded from current release.)',
     },
     {
       id: 'device-shield',
@@ -116,11 +116,9 @@ export function CyberCustomerProtectionTools({token,active,devices,lang,onRefres
     e.preventDefault();if(!enabled||busy||!upiInput.trim())return;
     setBusy('upi');setExtraError('');setUpiReport(null);
     try{
-      const isUri=/^upi:\/\//i.test(upiInput.trim());
-      const {data}=await api.post<{report:Report}>('/cybershield/customer/checks/upi',{
-        qrOrUri:isUri?upiInput.trim():undefined,
-        payeeUpiId:!isUri?upiInput.trim():undefined,
-        expectedPayeeName:upiName.trim()||undefined,
+      const {data}=await api.post<{report:Report}>('/cybershield/customer/checks/media-impersonation',{
+        transcriptOrNotes:upiInput.trim(),
+        claimedIdentity:upiName.trim()||undefined,
       },header);
       setUpiReport(data.report);
     }catch{setExtraError(t('Safety check unavailable. Verify independently and try again.'));}
@@ -236,11 +234,11 @@ export function CyberCustomerProtectionTools({token,active,devices,lang,onRefres
       {extraError&&<p role="alert" className="text-sm text-rose-700">{extraError}</p>}
       <div className="grid gap-6 lg:grid-cols-3">
         <form onSubmit={submitUpi} className="rounded-2xl border border-slate-200 p-4 space-y-3">
-          <h3 className="font-bold text-sm">Financial Shield — UPI Shield Check</h3>
-          <p className="text-xs text-slate-600">Pre-payment UPI QR or VPA risk check. Never enter PINs or OTPs.</p>
-          <input value={upiInput} onChange={e=>setUpiInput(e.target.value)} placeholder="upi://pay?pa=... or name@upi" className="w-full border border-slate-300 rounded-lg p-2 text-sm"/>
-          <input value={upiName} onChange={e=>setUpiName(e.target.value)} placeholder="Expected payee name (optional)" className="w-full border border-slate-300 rounded-lg p-2 text-sm"/>
-          <button type="submit" disabled={!!busy||!upiInput.trim()} className="rounded-xl bg-slate-900 text-white font-bold px-4 py-2 text-xs disabled:opacity-50">Check UPI Risk</button>
+          <h3 className="font-bold text-sm">Voice Cloning &amp; Deepfake Risk Check</h3>
+          <p className="text-xs text-slate-600">Analyze suspicious voice notes or video-call impersonation claims. (UPI &amp; banking APIs excluded.)</p>
+          <input value={upiInput} onChange={e=>setUpiInput(e.target.value)} placeholder="Describe voice/video call claim (e.g. urgent boss/police transfer)" className="w-full border border-slate-300 rounded-lg p-2 text-sm"/>
+          <input value={upiName} onChange={e=>setUpiName(e.target.value)} placeholder="Claimed caller identity (optional)" className="w-full border border-slate-300 rounded-lg p-2 text-sm"/>
+          <button type="submit" disabled={!!busy||!upiInput.trim()} className="rounded-xl bg-slate-900 text-white font-bold px-4 py-2 text-xs disabled:opacity-50">Analyze Impersonation Risk</button>
           {upiReport&&renderReport(upiReport)}
         </form>
 
