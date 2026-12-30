@@ -10,7 +10,8 @@ import {
   Store,
   Users,
 } from 'lucide-react';
-import api from '../api/client';
+import api from '../api/cyberCustomerApi';
+import {translateDashboardText} from '../data/cyberDashboardText';
 import { SeoHead } from '../components/SeoHead';
 import {
   CYBER_I18N,
@@ -46,11 +47,13 @@ export interface PaidPlanItem {
   employees: number;
   devices: number;
   months: number;
-  pricePaise: number;
+  pricePaise: number | null;
+  configured?:boolean;
+  billingPeriod?:'monthly'|'annual';
   invitationOnly?: boolean;
 }
 
-export const DEFAULT_PLANS: PaidPlanItem[] = [
+const ANNUAL_DEFAULT_PLANS: PaidPlanItem[] = [
   {
     code: 'personal_annual',
     name: 'Personal Mobile & Web Shield (Annual)',
@@ -104,6 +107,18 @@ export const DEFAULT_PLANS: PaidPlanItem[] = [
   },
 ];
 
+export type CyberBillingPeriod='monthly'|'annual';
+export function planCodeForPeriod(code:string,period:CyberBillingPeriod){
+  return code.replace(/_(monthly|annual)$/, '_'+period);
+}
+// Monthly fallback placeholders identify the tier only. The server must supply every payable price.
+export const DEFAULT_PLANS: PaidPlanItem[]=[
+  ...ANNUAL_DEFAULT_PLANS,
+  ...ANNUAL_DEFAULT_PLANS.filter(p=>!p.invitationOnly).map(p=>({
+    ...p,code:planCodeForPeriod(p.code,'monthly'),name:p.name.replace(/Annual/g,'Monthly'),
+    tamilName:p.tamilName.replace(/\(.*\)$/,''),months:1,pricePaise:null,configured:false,billingPeriod:'monthly' as const,
+  })),
+];
 export const PROTECT_CATEGORIES: Array<{
   id: ProtectCategory;
   enLabel: string;
@@ -196,6 +211,8 @@ export const CyberShieldPublic: React.FC = () => {
   const [lang, setLang] = useState<CyberLang>(() => getSavedCyberLang());
   const [selectedCategory, setSelectedCategory] = useState<ProtectCategory | null>(null);
   const [plans, setPlans] = useState<PaidPlanItem[]>(DEFAULT_PLANS);
+  const [period,setPeriod]=useState<CyberBillingPeriod>('annual');
+  const translate=(value:string)=>translateDashboardText(lang,value);
 
   const t = COPY[lang === 'ta' ? 'ta' : 'en'];
   const i18n = CYBER_I18N[lang];
@@ -208,7 +225,7 @@ export const CyberShieldPublic: React.FC = () => {
   useEffect(() => {
     let active = true;
     api
-      .get<{ plans?: Array<{ code: string; name: string; employees: number; devices: number; months: number; pricePaise: number; invitationOnly?: boolean }> }>(
+      .get<{ plans?: Array<{ code: string; name: string; employees: number; devices: number; months: number; pricePaise: number | null; configured?: boolean; billingPeriod?:CyberBillingPeriod; invitationOnly?: boolean }> }>(
         '/cybershield/public/catalog',
       )
       .then((res) => {
@@ -234,7 +251,7 @@ export const CyberShieldPublic: React.FC = () => {
   }, []);
 
   const visiblePlans = selectedCategory
-    ? plans.filter((p) => p.category === selectedCategory)
+    ? plans.filter((p) => p.category === selectedCategory && p.months===(period==='monthly'?1:12))
     : [];
 
   return (
@@ -368,6 +385,11 @@ export const CyberShieldPublic: React.FC = () => {
         {/* Selected Category Plans ONLY */}
         {selectedCategory && (
           <div className="mt-10 space-y-5" aria-live="polite">
+            <div role="group" aria-label={translate('Billing period')} className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold">{translate('Billing period')}</span>
+              {(['monthly','annual'] as const).map(term=><button type="button" key={term} aria-pressed={period===term} onClick={()=>setPeriod(term)} className={period===term?'rounded-xl bg-emerald-700 text-white px-4 py-2 font-bold':'rounded-xl border border-emerald-200 bg-white text-emerald-800 px-4 py-2 font-bold'}>{translate(term==='monthly'?'Monthly':'Annual')}</button>)}
+            </div>
+            <p className="text-sm text-slate-600">{translate('Pay for one selected term. Renew manually; automatic debit is not enabled.')}</p>
             <div className="grid grid-cols-1 gap-4">
               {visiblePlans.map((plan) => (
                 <article
@@ -387,17 +409,17 @@ export const CyberShieldPublic: React.FC = () => {
                   <div className="sm:text-right shrink-0 flex flex-col sm:items-end gap-2">
                     <div>
                       <span className="text-2xl font-extrabold text-slate-900">
-                        {formatInr(plan.pricePaise)}
+                        {plan.configured===false||plan.pricePaise===null?translate('Price not configured'):formatInr(plan.pricePaise)}
                       </span>
                       <span className="ml-1 text-sm font-medium text-slate-500">
-                        {t.perYear}
+                        {plan.pricePaise!==null && translate(plan.months===1?'/ month':'/ year')}
                       </span>
                     </div>
                     <Link
                       to={`/cybershield/dashboard?plan=${encodeURIComponent(plan.code)}`}
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053E2F] transition"
                     >
-                      {i18n.signInCta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {translate('Sign in to review plan')} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>
@@ -405,7 +427,7 @@ export const CyberShieldPublic: React.FC = () => {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-100 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <p className="text-sm text-slate-700">{i18n.plansNotice}</p>
+              <p className="text-sm text-slate-700">{translate('Online payment is unavailable until release verification is complete.')}</p>
               <Link
                 to="/cybershield/dashboard"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition shrink-0"

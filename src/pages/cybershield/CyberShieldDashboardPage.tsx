@@ -22,7 +22,7 @@ import {clearCyberCustomerSession,getCyberCustomerSession,onCyberCustomerSession
 import { getCyberQuote, getCyberPaymentStatus, openCyberCheckout, type CyberQuote } from '../../utils/cyberCustomerCheckout';
 import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
 import { translateDashboardText } from '../../data/cyberDashboardText';
-import { DEFAULT_PLANS } from '../CyberShieldPublic';
+import { DEFAULT_PLANS, planCodeForPeriod, type CyberBillingPeriod } from '../CyberShieldPublic';
 import { SeoHead } from '../../components/SeoHead';
 import {
   CYBER_I18N,
@@ -32,6 +32,9 @@ import {
   saveCyberLang,
 } from '../../data/cyberShieldI18n';
 
+export function CyberPaymentAction({enabled,accepted,busy,pending,label,onPay}:{enabled:boolean;accepted:boolean;busy:boolean;pending:boolean;label:(key:string)=>string;onPay:()=>void}){
+  return <button type="button" disabled={!enabled||!accepted||busy} onClick={onPay} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50 disabled:cursor-not-allowed">{label(pending?'Reopen same order':'Pay and activate')}</button>;
+}
 export type DashboardProfileKey = 'individual' | 'family' | 'shop' | 'manufacturing' | 'enterprise';
 
 export type CustomerAccountType =
@@ -264,7 +267,9 @@ export const CyberShieldDashboardPage: React.FC = () => {
 
   // Customer auth & dashboard state
   const [params] = useSearchParams();
-  const selectedPlan = DEFAULT_PLANS.find(plan => plan.code === params.get('plan'));
+  const requestedPlan=DEFAULT_PLANS.find(plan=>plan.code===params.get('plan'));
+  const [billingPeriod,setBillingPeriod]=useState<CyberBillingPeriod>(()=>requestedPlan?.months===1?'monthly':'annual');
+  const selectedPlan=requestedPlan && DEFAULT_PLANS.find(plan=>plan.code===planCodeForPeriod(requestedPlan.code,billingPeriod));
   const [authTab, setAuthTab] = useState<'login' | 'register'>(() => selectedPlan ? 'register' : 'login');
   const [customerToken, setCustomerToken] = useState(()=>getCyberCustomerSession());
   const [dashboard, setDashboard] = useState<CustomerDashboardData | null>(null);
@@ -272,6 +277,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [checkoutAccepted, setCheckoutAccepted] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [purchaseError,setPurchaseError] = useState('');
+  const [quoteBusy,setQuoteBusy]=useState(false);
   const [pendingOrderId,setPendingOrderId] = useState('');
   const [requestId,setRequestId] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
@@ -303,16 +309,18 @@ export const CyberShieldDashboardPage: React.FC = () => {
     !!dashboard.annualExpiresAt && Date.parse(dashboard.annualExpiresAt) > Date.now();
   const checkoutNotice = translate(!customerToken ? 'Registration and sign-in do not require payment. Review your subscription after signing in.' : 'Online checkout is not available yet. Registration and sign-in do not require payment. Paid protection must be activated separately.');
   const accountPlan = dashboard && ({individual:'personal_annual',family_admin:'family_annual',shop_owner:'shop_msme_annual',business_admin:'business_annual'} as Record<string,string>)[dashboard.accountType];
-  const purchasePlan = selectedPlan?.code || accountPlan;
+  const purchasePlan = accountPlan ? planCodeForPeriod(accountPlan,billingPeriod) : undefined;
+  const currentQuote=quote?.plan.code===purchasePlan?quote:null;
   useEffect(()=>{
     if(!dashboard||!customerToken||!purchasePlan) return;
     let live=true;
-    setQuote(null);setPurchaseError('');setCheckoutAccepted(false);
+    setQuote(null);setPurchaseError('');setCheckoutAccepted(false);setQuoteBusy(true);
     try {
       const saved=window.sessionStorage.getItem('cyber_order_'+dashboard.customerId);
-      if(saved){const parsed=JSON.parse(saved);setPendingOrderId(parsed.orderId||'');setRequestId(parsed.requestId||'');}
+      if(saved){const parsed=JSON.parse(saved);setPendingOrderId(parsed.orderId||'');setRequestId(parsed.requestId||'');if(typeof parsed.planCode==='string'&&parsed.planCode.endsWith('_monthly')&&billingPeriod!=='monthly'){setBillingPeriod('monthly');return;}if(typeof parsed.planCode==='string'&&parsed.planCode.endsWith('_annual')&&billingPeriod!=='annual'){setBillingPeriod('annual');return;}}
+      else{setPendingOrderId('');setRequestId('');}
     }catch{}
-    getCyberQuote(customerToken,purchasePlan).then(data=>{if(live)setQuote(data);}).catch(()=>{if(live)setPurchaseError('Unable to load checkout quote. Confirm your account type and selected plan.');});
+    getCyberQuote(customerToken,purchasePlan).then(data=>{if(live)setQuote(data);}).catch(err=>{if(live)setPurchaseError(getErrMsg(err,'Unable to load checkout quote. Confirm your account type and selected plan.'));}).finally(()=>{if(live)setQuoteBusy(false);});
     return ()=>{live=false;};
   },[customerToken,dashboard?.customerId,purchasePlan]);
   const selectedCard = PROFILE_CARDS.find((c) => c.key === activeProfile) ?? PROFILE_CARDS[0];
@@ -482,18 +490,18 @@ export const CyberShieldDashboardPage: React.FC = () => {
     try{
       const order = await getCyberPaymentStatus(customerToken,pendingOrderId);
       if(order?.status==='paid')await finishPurchase();
-      else if(order?.status==='refunded')setPurchaseError('This order was refunded.');
+      else if(order?.status==='refunded'){setPurchaseError('This order was refunded.');setPendingOrderId('');setRequestId('');if(dashboard)try{window.sessionStorage.removeItem('cyber_order_'+dashboard.customerId);}catch{}}
       else setPurchaseError('Payment not yet confirmed. Do not pay again unless reopening the same order.');
     }catch{setPurchaseError('Unable to confirm order. Try checking status again.');}
     finally{setCheckoutBusy(false);}
   };
   const beginPurchase = async () => {
-    if(!quote?.checkoutEnabled||!dashboard||!checkoutAccepted||checkoutBusy||!purchasePlan)return;
+    if(!quote?.checkoutEnabled||quote.plan.code!==purchasePlan||!dashboard||!checkoutAccepted||checkoutBusy||!purchasePlan)return;
     setCheckoutBusy(true);setPurchaseError('');
     const id = requestId || crypto.randomUUID();setRequestId(id);
     try{
       await openCyberCheckout({token:customerToken,planCode:quote.plan.code,requestId:id,accepted:checkoutAccepted,email:dashboard.email,fullName:dashboard.fullName,
-        onOrder:orderId=>{setPendingOrderId(orderId);try{window.sessionStorage.setItem('cyber_order_'+dashboard.customerId,JSON.stringify({orderId,requestId:id}));}catch{}},
+        onOrder:orderId=>{setPendingOrderId(orderId);try{window.sessionStorage.setItem('cyber_order_'+dashboard.customerId,JSON.stringify({orderId,requestId:id,planCode:quote.plan.code}));}catch{}},
         onDone:()=>{void finishPurchase();},
         onPending:msg=>{setPurchaseError(msg);setCheckoutBusy(false);},
         onDismiss:()=>{setCheckoutBusy(false);setPurchaseError('Checkout closed. You can check status or reopen the same order.');},
@@ -740,6 +748,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
             )}
           </div>
 
+          {selectedPlan && !customerToken && <div role="group" aria-label={translate('Billing period')} className="flex flex-wrap items-center gap-2">{(['monthly','annual'] as const).map(term=><button type="button" key={term} aria-pressed={billingPeriod===term} onClick={()=>setBillingPeriod(term)} className={term===billingPeriod?'rounded-xl bg-emerald-700 text-white px-4 py-2 font-bold':'rounded-xl border border-emerald-200 text-emerald-800 px-4 py-2 font-bold'}>{translate(term==='monthly'?'Monthly':'Annual')}</button>)}</div>}
           {selectedPlan && <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm"><strong>{translate('Selected plan')}:</strong> {lang === 'ta' ? selectedPlan.tamilName : selectedPlan.name}</p>}
           {(!customerToken || (dashboard && !hasActiveSubscription && !quote?.checkoutEnabled)) && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{checkoutNotice}</p>
@@ -849,16 +858,18 @@ export const CyberShieldDashboardPage: React.FC = () => {
             <div className="space-y-6">
               {purchasePlan && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
                 <h3 className="font-bold text-slate-900">Cyber THaD {translate('Selected plan')}</h3>
-                {quote && <>
-                  <p className="font-semibold">{quote.plan.name}</p>
-                  <p className="text-sm">{translate('Plan amount')}: ₹{quote.bill.basePriceRupees.toLocaleString('en-IN')} + GST ₹{quote.bill.gstAmountRupees.toLocaleString('en-IN')}</p>
-                  <p className="font-extrabold">{translate('Total payable')}: ₹{quote.bill.totalAmountRupees.toLocaleString('en-IN')}</p>
-                  {quote.mode === 'test' && <p className="text-xs text-amber-900">{translate('Test payment only. No real money will be collected.')}</p>}
-                  {quote.checkoutEnabled && <>
-                    <CheckoutConsentBox accepted={checkoutAccepted} onChange={setCheckoutAccepted} productLabel={quote.plan.name}/>
-                    <button type="button" disabled={!checkoutAccepted||checkoutBusy} onClick={beginPurchase} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">{translate(pendingOrderId?'Reopen same order':'Pay and activate')}</button>
-                  </>}
+                <div role="group" aria-label={translate('Billing period')} className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold">{translate('Billing period')}</span>{(['monthly','annual'] as const).map(term=><button type="button" key={term} disabled={checkoutBusy||!!pendingOrderId} aria-pressed={billingPeriod===term} onClick={()=>{setQuote(null);setCheckoutAccepted(false);setBillingPeriod(term);setRequestId('');}} className={term===billingPeriod?'rounded-xl bg-emerald-700 text-white px-4 py-2 font-bold':'rounded-xl border border-emerald-200 bg-white text-emerald-800 px-4 py-2 font-bold'}>{translate(term==='monthly'?'Monthly':'Annual')}</button>)}</div>
+                <p className="text-sm text-slate-600">{translate('Pay for one selected term. Renew manually; automatic debit is not enabled.')}</p>
+                {hasActiveSubscription && <p className="text-xs text-slate-600">{translate('Active term ends')}: {new Date(dashboard!.annualExpiresAt!).toLocaleDateString()}</p>}
+                {currentQuote && <>
+                  <p className="font-semibold">{currentQuote.plan.name}</p>
+                  <p className="text-sm">{translate('Plan amount')}: ₹{currentQuote.bill.basePriceRupees.toLocaleString('en-IN')} + GST ₹{currentQuote.bill.gstAmountRupees.toLocaleString('en-IN')}</p>
+                  <p className="font-extrabold">{translate('Total payable')}: ₹{currentQuote.bill.totalAmountRupees.toLocaleString('en-IN')}</p>
+                  {currentQuote.mode === 'test' && <p className="text-xs text-amber-900">{translate('Test payment only. No real money will be collected.')}</p>}
+                  {currentQuote.checkoutEnabled && <CheckoutConsentBox accepted={checkoutAccepted} onChange={setCheckoutAccepted} productLabel={currentQuote.plan.name}/>}
                 </>}
+                {!currentQuote?.checkoutEnabled && <p className="text-sm text-amber-900">{translate(currentQuote?.checkoutReason || (quoteBusy?'Checking payment options...':purchaseError||'Online payment is unavailable until release verification is complete.'))}</p>}
+                <CyberPaymentAction enabled={!!currentQuote?.checkoutEnabled} accepted={checkoutAccepted} busy={checkoutBusy||quoteBusy} pending={!!pendingOrderId} label={translate} onPay={beginPurchase}/>
                 {pendingOrderId && <button type="button" disabled={checkoutBusy} onClick={checkPurchase} className="rounded-xl border border-emerald-700 bg-white px-4 py-2 font-bold text-emerald-800">{translate('Check payment status')}</button>}
                 {purchaseError && <p role="status" className="text-sm text-slate-700">{translate(purchaseError)}</p>}
               </div>}

@@ -4,7 +4,7 @@ import { POLICY_VERSION } from '../config/merchantConfig';
 export interface CyberQuote {
   plan: { code: string; name: string; months:number; devices:number };
   bill: { basePriceRupees:number; gstAmountRupees:number; gstRatePercent:number; totalAmountRupees:number };
-  checkoutEnabled:boolean; mode:'disabled'|'test'|'live';
+  checkoutEnabled:boolean; mode:'disabled'|'test'|'live'; checkoutReason?:string|null; renewalType?:'manual';
 }
 const header=(token:string)=>({headers:{Authorization:'Bearer '+token}});
 const root='/cybershield/customer/checkout';
@@ -22,7 +22,7 @@ export async function openCyberCheckout(options:{token:string;planCode:string;re
   options.onOrder(order.id);
   if(!await loadRazorpaySdk()||!window.Razorpay)throw new Error('Unable to load Razorpay Checkout. Check status before retrying.');
   const checkout=new window.Razorpay({
-    key:order.keyId,amount:order.amount,currency:'INR',name:'Workezzy',description:'Cyber THaD annual subscription',order_id:order.id,
+    key:order.keyId,amount:order.amount,currency:'INR',name:'Workezzy',description:'Cyber THaD '+(options.planCode.endsWith('_monthly')?'monthly':'annual')+' term',order_id:order.id,
     prefill:{email:options.email,name:options.fullName},theme:{color:'#047857'},
     modal:{ondismiss:options.onDismiss},
     handler:async(response:{razorpay_order_id?:string;razorpay_payment_id:string;razorpay_signature:string})=>{

@@ -5,9 +5,11 @@ import {
   CyberShieldPublic,
   DEFAULT_PLANS,
   PROTECT_CATEGORIES,
+  planCodeForPeriod,
 } from '../pages/CyberShieldPublic';
 import {
   CyberShieldDashboardPage,
+  CyberPaymentAction,
 } from '../pages/cybershield/CyberShieldDashboardPage';
 import { CYBER_I18N } from '../data/cyberShieldI18n';
 
@@ -59,7 +61,8 @@ describe('CyberShieldPublic (/cybershield)', () => {
       'எனது கடை',
       'எனது தொழில்',
     ]);
-    expect(DEFAULT_PLANS).toHaveLength(5);
+    expect(DEFAULT_PLANS.filter(p=>p.months===12)).toHaveLength(5);
+    expect(DEFAULT_PLANS.filter(p=>p.months===1)).toHaveLength(4);
     for (const plan of DEFAULT_PLANS) {
       expect(plan.tamilName.length).toBeGreaterThan(5);
     }
@@ -90,5 +93,23 @@ describe('CyberShieldDashboardPage (/cybershield/dashboard)', () => {
     expect(html).toContain('Quick Scam, Link or QR Check');
     expect(html).toContain('Emergency Help — Call 1930');
     expect(html).toContain('Customer Account &amp; Device Enrollment');
+  });
+});
+
+describe('Independent Cyber THaD monthly choice and checkout controls',()=>{
+  it('preserves a selected monthly plan across the sign-in screen and allows annual selection',()=>{
+    expect(planCodeForPeriod('personal_annual','monthly')).toBe('personal_monthly');
+    expect(planCodeForPeriod('family_monthly','annual')).toBe('family_annual');
+    const html=renderToStaticMarkup(<MemoryRouter initialEntries={['/cybershield/dashboard?plan=personal_monthly']}><CyberShieldDashboardPage/></MemoryRouter>);
+    expect(html).toContain('Personal Mobile &amp; Web Shield (Monthly)');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Monthly<\/button>/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>Annual<\/button>/);
+  });
+  it('keeps Pay action visible but disabled while checkout is gated, enabling only with consent and a verified quote',()=>{
+    const render=(enabled:boolean,accepted:boolean)=>renderToStaticMarkup(<CyberPaymentAction enabled={enabled} accepted={accepted} busy={false} pending={false} label={key=>key} onPay={()=>{}}/>);
+    expect(render(false,true)).toContain('Pay and activate');
+    expect(render(false,true)).toContain('disabled=""');
+    expect(render(true,false)).toContain('disabled=""');
+    expect(render(true,true)).not.toContain('disabled=""');
   });
 });

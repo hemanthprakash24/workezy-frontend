@@ -1,13 +1,23 @@
 import {useState,useEffect} from 'react';
 import {Link} from 'react-router-dom';
+import api from '../../api/client';
 import {AdminState,engineNames,message,shield} from '../../api/cyberShield';
 
 const section='rounded-2xl bg-white p-5 space-y-4 shadow-sm border';
 const field='block mt-1 border rounded-lg p-2.5 text-base w-full';
 const btn='font-bold text-indigo-700';
+const monthlyLabels={personal_monthly:'Personal',family_monthly:'Family',shop_msme_monthly:'Shop / MSME',business_monthly:'Business & manufacturing'} as const;
+type MonthlyCode=keyof typeof monthlyLabels;
+type MonthlyPrices=Record<MonthlyCode,number|null>;
 
 export default function CyberShieldAdmin(){
   const [d,set]=useState<AdminState>(),[busy,wait]=useState(false),[notice,tell]=useState('');
+  const [customerMonthly,setCustomerMonthly]=useState<MonthlyPrices|null>(null);
+  useEffect(()=>{
+    let active=true;
+    api.get<{monthlyPrices:MonthlyPrices}>('/cybershield/admin/customer-pricing').then(r=>{if(active)setCustomerMonthly(r.data.monthlyPrices);}).catch(e=>{if(active)tell(message(e));});
+    return ()=>{active=false;};
+  },[]);
   useEffect(()=>{
     let active=true;
     shield.config().then(data=>{if(active)set(data)}).catch(e=>{if(active)tell(message(e))});
@@ -22,12 +32,29 @@ export default function CyberShieldAdmin(){
     <Link className={btn} to="/admin">← Super Admin</Link>
     <h1 className="text-2xl font-bold">Cyber THaD management</h1>
     <p>Publishing changes updates the catalog and enabled checks. Existing paid terms keep their purchased limits. Checkout is closed.</p>
+    <form className={section} onSubmit={e=>{
+      e.preventDefault();
+      if(!customerMonthly)return;
+      if(confirm('Save standalone customer monthly prices? This does not enable payments.')){
+        run(async()=>{const result=await api.put<{monthlyPrices:MonthlyPrices}>('/cybershield/admin/customer-pricing',customerMonthly);setCustomerMonthly(result.data.monthlyPrices);},'Customer monthly prices saved.');
+      }
+    }}>
+      <h2 className="font-bold text-lg">Standalone customer monthly prices</h2>
+      <p className="text-slate-600">Prices exclude GST. Enter INR per one-month term; leave blank for an unavailable monthly plan. Existing annual prices and already purchased terms are unchanged. Renewal is manual; saving prices does not enable live checkout.</p>
+      {customerMonthly?<fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+        {(Object.keys(monthlyLabels) as MonthlyCode[]).map(code=><label key={code}>{monthlyLabels[code]} (INR/month)
+          <input className={field} type="number" min="1" max="10000000" step="0.01" placeholder="Not configured" value={customerMonthly[code]===null?'':customerMonthly[code]!/100}
+            onChange={e=>{const value=e.target.value;setCustomerMonthly({...customerMonthly,[code]:value===''?null:Math.round(Number(value)*100)});}}/>
+        </label>)}
+        <button type="submit" className="rounded-xl px-4 py-3 text-white bg-indigo-700 font-bold sm:col-span-2">Save monthly prices</button>
+      </fieldset>:<p>Loading standalone customer pricing.</p>}
+    </form>
     {d?<><form onSubmit={e=>{
       e.preventDefault();
       if(confirm('Publish the catalog and enabled checks to all organizations?'))run(()=>shield.save(d),'Configuration published.');
     }}>
       <fieldset disabled={busy} className="space-y-5 min-w-0">
-        <section className={section}><h2 className="font-bold text-lg">Paid plans</h2>
+        <section className={section}><h2 className="font-bold text-lg">Company workspace paid plans</h2>
           {d.plans.map((plan,i)=><div key={i} className="grid gap-3 sm:grid-cols-3 border-t pt-3">
             {([['name','Plan name'],['code','Unique code'],['pricePaise','Price in paise',Number.MAX_SAFE_INTEGER],['employees','Employee seats',10000],['devices','Devices per seat',50],['months','Renewal period (months)',120]] as const).map(([key,label,max])=>
               <label key={key}>{label}<input required pattern={key==='code'?'[a-z][a-z0-9_\\-]{1,39}':undefined} maxLength={80} className={field} type={max?'number':'text'} min={1} max={max} value={plan[key]||''} onChange={e=>set({...d,plans:d.plans.map((p,j)=>j===i?{...p,[key]:max?Number(e.target.value):e.target.value}:p)})}/></label>)}
