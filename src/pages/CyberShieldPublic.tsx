@@ -24,7 +24,7 @@ import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
 const CYBER_FAQS: FaqItem[] = [
   {
     q: 'Are there any free trials or free Cyber THaD plans?',
-    a: 'No. Cyber THaD is 100% paid and activated by subscription, invitation, or an authorized partner.',
+    a: 'No free plans are offered. Cyber THaD is a paid subscription product; online checkout is currently closed pending verified protection and commercial release.',
   },
   {
     q: 'Which languages does Cyber THaD support?',
@@ -296,7 +296,7 @@ export const CyberShieldPublic: React.FC = () => {
                   download="Workezzy-CyberShield-Windows.exe"
                   className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition"
                 >
-                  Download Windows companion (.exe)
+                  Download Windows companion preview (.exe)
                 </a>
                 <Link
                   to="/downloads"
