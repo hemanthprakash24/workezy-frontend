@@ -12,7 +12,7 @@ Official website: https://www.workezzy.co.in/
 - [AI Chiefs — Intelligent Business Management](https://www.workezzy.co.in/ai-chiefs): Compare Workezzy AI CEO and AI Chief Sales Officer for revenue planning, team performance monitoring, sales pipelines and follow-ups.
 - [Workezzy AI CEO](https://www.workezzy.co.in/ai-ceo): AI CEO breaks annual revenue targets into monthly goals, tracks daily employee updates and highlights missed targets or blockers. Managers can review the evidence and decide where to help.
 - [Workezzy AI Chief Sales Officer](https://www.workezzy.co.in/ai-chief-sales-officer): AI Chief Sales Officer organizes sales opportunities and follow-up tasks so teams can review their pipeline, identify overdue conversations and prepare outreach.
-- [Cyber THaD — Intelligent Cybersecurity](https://www.workezzy.co.in/cybershield): Explore Cyber THaD by Workezzy for scam awareness, digital arrest warnings, phishing and suspicious-link assessment. Commercial activation is closed.
+- [Cyber THaD — Intelligent Cybersecurity](https://www.workezzy.co.in/cybershield): Explore Cyber THaD by Workezzy for AI Scam Shield, digital arrest warnings, voice-cloning and deepfake risk analysis, phishing assessment, Smart Daily Protection (8 PM), and AI Chief Security Officer.
 - [Workezzy product pricing](https://www.workezzy.co.in/pricing): Compare HireSmart profile reveal and Job Assist prices in INR, review AI Chiefs billing options and check Cyber THaD availability.
 - [Workezzy downloads](https://www.workezzy.co.in/downloads): Check web app installation options for HireSmart, AI Chiefs and Cyber THaD and see which downloads are available for your device.
 - [Contact Workezzy](https://www.workezzy.co.in/contact): Contact Workezzy about HireSmart, AI Chiefs or Cyber THaD. Request product support, ask about billing or submit a grievance.
@@ -154,19 +154,19 @@ AI Chief Sales Officer lists ₹3,999 monthly or ₹38,390 annually. Open AI Chi
 
 https://www.workezzy.co.in/cybershield
 
-Explore Cyber THaD by Workezzy for scam awareness, digital arrest warnings, phishing and suspicious-link assessment. Commercial activation is closed.
+Explore Cyber THaD by Workezzy for AI Scam Shield, digital arrest warnings, voice-cloning and deepfake risk analysis, phishing assessment, Smart Daily Protection (8 PM), and AI Chief Security Officer.
 
-### Recognize suspicious requests
+### Recognize scams, phishing, and impersonation
 
-The web experience focuses on assessing submitted messages and links for phishing and digital arrest scam indicators. Continuous native device, network and CCTV protection has not been released. Commercial checkout is closed.
+Cyber THaD provides AI Scam Shield, digital arrest and fake customer-care warnings, voice-cloning and deepfake impersonation risk analysis, suspicious-link and QR checks, and Smart Daily Protection (8:00 PM local schedule with missed-check recovery and daily security reports).
 
 ### Guidance in six languages
 
 Explore guidance in English, Hindi, Tamil, Malayalam, Telugu and Kannada. Avoid submitting passwords, personal documents or one-time codes for assessment.
 
-### Product scope
+### Current release scope
 
-Smart Daily Protection and AI Chief Security Officer are part of the product’s development. Device and network security, CCTV, privacy and business data protection require further verification. Installing a web app does not enable background protection.
+Cyber THaD installs as a standalone web app with one-click Smart Protection activation. Continuous native Windows/Android background agents and approved browser extensions unlock once store and code-signing approvals complete. UPI verification, banking APIs, GSTIN verification, and native iOS are excluded from the current release.
 
 ## Workezzy product pricing
 
