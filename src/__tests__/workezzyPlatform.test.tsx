@@ -24,38 +24,43 @@ vi.mock('../api/client', () => ({
 }));
 
 describe('Workezzy Three-Division Platform Architecture', () => {
-  it('renders the minimal homepage with Run. Grow. Protect., 3 clean product cards, packages CTA, and no duplicate nav or job search bar', () => {
+  it('renders the corporate homepage with split hero, 3 compact product cards, showcases, packages CTA, and no job search bar', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/']}>
         <LandingPage />
       </MemoryRouter>,
     );
 
+    expect(html).toContain('INTELLIGENT TECHNOLOGY FOR A BETTER TOMORROW');
     expect(html).toContain('Run. Grow. Protect.');
-    expect(html).toContain('Choose what you need.');
+    expect(html).toContain('Explore Products');
+    expect(html).toContain('Discover Workezzy');
 
     // No duplicate quick-nav strip or recruitment search bar on common Workezzy hero
     expect(html).not.toContain('Workezzy homepage links');
     expect(html).not.toContain('aria-label="Job role"');
     expect(html).not.toContain('Hiring Intelligence OS');
 
-    // Three clean product cards
+    // Three clean product cards & showcase sections
     expect(html).toContain('CyberShield');
-    expect(html).toContain('Protect your money and devices.');
+    expect(html).toContain('Protect what matters.');
     expect(html).toContain('href="/cybershield"');
 
     expect(html).toContain('AI Chiefs');
-    expect(html).toContain('Run and grow your business.');
+    expect(html).toContain('Your intelligent business leadership team.');
     expect(html).toContain('href="/ai-chiefs"');
 
     expect(html).toContain('HireSmart');
-    expect(html).toContain('Find and hire the right people.');
+    expect(html).toContain('The intelligence behind every hire.');
     expect(html).toContain('href="/hiresmart"');
 
-    // Packages CTA & discreet job seeker links
+    // About, Packages, Partners, Final CTA & discreet job seeker links
+    expect(html).toContain('Technology that makes life and business simpler.');
     expect(html).toContain('More products. Better savings.');
     expect(html).toContain('Explore Workezzy Packages');
     expect(html).toContain('href="/packages"');
+    expect(html).toContain('Grow with Workezzy.');
+    expect(html).toContain('A smarter way to live, work and grow.');
     expect(html).toContain('Find Jobs');
     expect(html).toContain('href="/jobs"');
     expect(html).toContain('Candidate Login');

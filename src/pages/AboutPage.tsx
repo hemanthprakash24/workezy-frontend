@@ -1,15 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, GraduationCap, ShieldCheck, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight, Bot, Briefcase, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react';
 import { MERCHANT_IDENTITY } from '../config/merchantConfig';
 import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
+import { BrandButton, ImageContainer, ProductBadge } from '../components/ui/DesignSystem';
 
 export const AboutPage: React.FC = () => {
   return (
-    <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
-        title="About Workezzy — Hiring Intelligence OS & Career Development Platform"
-        description="Learn how Workezzy combines HireSmart Hiring Intelligence OS, our Result as a Service (RaaS) delivery model, Job Assist, and Workezzy Academy to connect verified project skills with hiring teams."
+        title="About Workezzy — Cybersecurity, AI Leadership & Hiring Intelligence"
+        description="Workezzy is an Indian technology company developing intelligent solutions across CyberShield digital safety, AI Chiefs business leadership, and HireSmart recruitment."
         canonicalPath="/about"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -20,87 +21,117 @@ export const AboutPage: React.FC = () => {
           ],
         }}
       />
-      <div className="mx-auto max-w-4xl space-y-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-            <Sparkles className="h-3.5 w-3.5" /> About Workezzy
+
+      {/* Corporate Header */}
+      <section className="bg-[#10162F] text-white py-14 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <ProductBadge theme="corporate">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> ABOUT WORKEZZY
+            </ProductBadge>
+            <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight">
+              Technology that makes life and business simpler.
+            </h1>
+            <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-300">
+              {MERCHANT_IDENTITY.tradingName}
+              {MERCHANT_IDENTITY.legalBusinessName ? ` (${MERCHANT_IDENTITY.legalBusinessName})` : ''} is an Indian
+              technology company building practical, trustworthy software across three independent divisions:
+              CyberShield, AI Chiefs, and HireSmart.
+            </p>
           </div>
-          <h1 className="mt-4 text-3xl font-bold text-slate-900">
-            Career Development &amp; Recruitment Technology Platform
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            {MERCHANT_IDENTITY.tradingName}
-            {MERCHANT_IDENTITY.legalBusinessName ? ` (${MERCHANT_IDENTITY.legalBusinessName})` : ''} is an Indian career
-            development and recruitment technology platform built to help job seekers present verified project evidence
-            and help recruitment teams evaluate candidates transparently.
-          </p>
-
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Briefcase className="h-5 w-5 text-emerald-600" /> Recruitment &amp; Candidate Technology
-              </div>
-              <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                <li>• Candidate resume intelligence &amp; structured project-skill mapping</li>
-                <li>• Free candidate registration, job discovery, and direct applications</li>
-                <li>• Optional Job Assist service for automated eligible job applications</li>
-                <li>• Recruiter software tools, AI-assisted job description analysis, and candidate matching</li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <GraduationCap className="h-5 w-5 text-indigo-600" /> Workezzy Academy
-              </div>
-              <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                <li>• Self-paced online career development courses for freshers and experienced professionals</li>
-                <li>• Practical recruitment professional education (HR Recruitment Fundamentals)</li>
-                <li>• Structured lessons, practical exercises, assessments, and digital completion certificates</li>
-                <li>• Public certificate verification via unique certificate IDs</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-              <div className="space-y-1">
-                <p className="font-semibold">Important Transparency Disclosures</p>
-                <p>
-                  Workezzy does <strong>not</strong> guarantee employment, interview shortlisting, salary increases, or
-                  placement outcomes through any recruitment service, Job Assist plan, or Academy course.
-                </p>
-                <p>
-                  Workezzy Academy provides practical, self-paced career skills education and issues Workezzy digital
-                  course completion certificates. Workezzy is not an accredited university, government-recognized
-                  educational institution, or statutory certification body.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-6">
-            <Link
-              to="/academy"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
-            >
-              Explore Workezzy Academy <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/pricing"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-            >
-              View Pricing &amp; Taxes
-            </Link>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:underline ml-auto"
-            >
-              <ShieldCheck className="h-4 w-4" /> Contact Support
-            </Link>
+          <div className="lg:col-span-6">
+            <ImageContainer
+              src="/images/workezzy/about-innovation.jpg"
+              alt="Workezzy corporate technology innovation across people and businesses"
+              eager
+              className="aspect-[16/10] border-white/15"
+            />
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Vision & Mission */}
+      <section id="vision" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-3xl border border-[#D6CEFF] bg-white p-8 shadow-xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#6246EA]">Our Vision</p>
+            <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
+              Enterprise intelligence for everyone.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              To make reliable digital security, AI-assisted business leadership, and transparent hiring accessible to
+              individuals, families, local shops, MSMEs, and growing enterprises across India and beyond.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#6246EA]">Our Mission</p>
+            <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
+              Practical automation with human accountability.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Every Workezzy product is built to solve real daily problems — protecting hard-earned money from online
+              scams, keeping business teams aligned on targets, and matching candidates to roles using verified evidence.
+            </p>
+          </div>
+        </div>
+
+        {/* Three Divisions + Academy */}
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          <div className="rounded-2xl border border-[#A7F3D0] bg-white p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-[#064E3B]">
+              <ShieldCheck className="h-5 w-5 text-[#10B981]" /> CyberShield
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              Digital safety for individuals, families, shops, and businesses — scam checks, UPI fraud awareness, device
+              security, and encrypted backups in 6 Indian languages.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#DDD6FE] bg-white p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-[#4C1D95]">
+              <Bot className="h-5 w-5 text-[#8B5CF6]" /> AI Chiefs
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              AI CEO and AI Chief Sales Officer to decompose revenue goals, track daily team updates, monitor sales
+              follow-ups, and escalate risks with owner approval gates.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#BFDBFE] bg-white p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-[#1E3A8A]">
+              <Briefcase className="h-5 w-5 text-[#2563EB]" /> HireSmart
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              Result-as-a-Service recruitment intelligence, source-grounded JD analysis, project-evidence CV matching,
+              and direct candidate opportunities.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-slate-900">
+              <GraduationCap className="h-5 w-5 text-[#6246EA]" /> Workezzy Academy
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              Self-paced career development courses, practical assessments, and publicly verifiable digital completion
+              certificates.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          <BrandButton theme="corporate" to="/packages">
+            Explore Packages <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </BrandButton>
+          <BrandButton theme="corporate" variant="outline" to="/partners">
+            Partner Program
+          </BrandButton>
+          <BrandButton theme="corporate" variant="outline" to="/contact">
+            Contact Us
+          </BrandButton>
+        </div>
+      </section>
     </div>
   );
 };
+
+export default AboutPage;

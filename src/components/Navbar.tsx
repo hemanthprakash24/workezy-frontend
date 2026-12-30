@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { AuthModal } from './AuthModal';
@@ -9,13 +9,58 @@ import {
   LogOut,
   ArrowLeft,
   Layers,
-  LogIn
+  LogIn,
+  ChevronDown,
+  ShieldCheck,
+  Bot,
+  Building2,
+  Home,
+  Store,
+  Users,
+  Search,
+  Menu,
+  X,
 } from 'lucide-react';
+
+const PRODUCT_DROPDOWN = [
+  {
+    name: 'CyberShield',
+    sub: 'Digital safety & fraud defense',
+    to: '/cybershield',
+    icon: ShieldCheck,
+    accent: 'text-[#064E3B] bg-[#D1FAE5]',
+  },
+  {
+    name: 'AI Chiefs',
+    sub: 'AI CEO & AI Chief Sales Officer',
+    to: '/ai-chiefs',
+    icon: Bot,
+    accent: 'text-[#4C1D95] bg-[#F3E8FF]',
+  },
+  {
+    name: 'HireSmart',
+    sub: 'Intelligent recruitment & matching',
+    to: '/hiresmart',
+    icon: Briefcase,
+    accent: 'text-[#1E3A8A] bg-[#DBEAFE]',
+  },
+] as const;
+
+const SOLUTIONS_DROPDOWN = [
+  { name: 'For Individuals', to: '/cybershield?profile=individual', icon: User },
+  { name: 'For Families', to: '/cybershield?profile=family', icon: Home },
+  { name: 'For Shops', to: '/cybershield?profile=shop', icon: Store },
+  { name: 'For Businesses', to: '/cybershield?profile=business', icon: Building2 },
+  { name: 'For Enterprises', to: '/cybershield?profile=enterprise', icon: Shield },
+  { name: 'For Recruitment Agencies', to: '/hiresmart', icon: Users },
+  { name: 'For Job Seekers', to: '/jobs', icon: Search },
+] as const;
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, logout, syncPortalSession } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     syncPortalSession(location.pathname);
@@ -26,50 +71,44 @@ export const Navbar: React.FC = () => {
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [syncPortalSession]);
+
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [initialAuthRole, setInitialAuthRole] = useState<'candidate' | 'agency_admin' | 'super_admin'>('candidate');
+  const [openMenu, setOpenMenu] = useState<'products' | 'solutions' | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const isCandidateRoute = location.pathname.startsWith('/candidate');
-  const isAgencyRoute = location.pathname.startsWith('/agency') || /^\/hiresmart\/(login|register)/.test(location.pathname);
+  const isAgencyRoute =
+    location.pathname.startsWith('/agency') || /^\/hiresmart\/(login|register)/.test(location.pathname);
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isDedicatedPortal = isCandidateRoute || isAgencyRoute || isAdminRoute;
-
-  const handleOpenAuth = (role: 'candidate' | 'agency_admin' | 'super_admin' = 'candidate') => {
-    if (role === 'candidate') {
-      navigate('/candidate/login');
-    } else if (role === 'agency_admin') {
-      navigate('/agency/login');
-    } else if (role === 'super_admin') {
-      navigate('/admin/login');
-    } else {
-      setInitialAuthRole(role);
-      setIsAuthModalOpen(true);
-    }
-  };
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
-  const scrollToSection = (sectionId: string) => {
-    if (location.pathname !== '/') {
-      navigate(`/#${sectionId}`);
-      setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-      return;
-    }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header ref={navRef} className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <div className="flex items-center gap-8">
+        {/* Left: Workezzy Original Logo */}
+        <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center group">
-            <div className="flex h-9 sm:h-14 items-center overflow-hidden rounded-lg">
+            <div className="flex h-9 sm:h-11 items-center overflow-hidden rounded-lg">
               <img
                 src="/workezzy-logo.png?v=3e5424f2"
                 alt="Workezzy"
@@ -78,7 +117,7 @@ export const Navbar: React.FC = () => {
             </div>
           </Link>
 
-          {/* Role-Aware / Route-Aware Navigation Bar */}
+          {/* Role-Aware / Route-Aware Portal Badges */}
           {isAuthenticated && user ? (
             <div className="hidden items-center gap-2 text-xs md:flex">
               {user.role === 'candidate' && (
@@ -149,42 +188,110 @@ export const Navbar: React.FC = () => {
             <div className="hidden items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200/60 px-3 py-1 font-semibold text-xs text-purple-800 md:flex">
               <Shield className="h-3.5 w-3.5 text-purple-600" /> Administrative Security Console
             </div>
-          ) : (
-            /* Commercial Public Navigation Links */
-            <nav aria-label="Primary navigation" className="hidden items-center gap-5 text-sm font-medium text-slate-600 lg:flex">
-              <button
-                type="button"
-                onClick={() => scrollToSection('products')}
-                className="font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap cursor-pointer"
-              >
-                Products
-              </button>
-              <Link to="/packages" className="font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
-                Packages
-              </Link>
-              <Link to="/cybershield" className="font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap">
-                For Individuals
-              </Link>
-              <Link to="/hiresmart" className="font-semibold text-indigo-600 hover:text-indigo-700 whitespace-nowrap">
-                For Businesses
-              </Link>
-              <Link to="/contact" className="font-semibold text-slate-700 hover:text-indigo-700 whitespace-nowrap">
-                Support
-              </Link>
-            </nav>
-          )}
+          ) : null}
         </div>
 
+        {/* Centre: Commercial Public Navigation */}
+        {!isAuthenticated && !isDedicatedPortal && (
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            {/* Products Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === 'products'}
+                onClick={() => setOpenMenu(openMenu === 'products' ? null : 'products')}
+                className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+              >
+                Products <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              </button>
+              {openMenu === 'products' && (
+                <div className="absolute left-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  {PRODUCT_DROPDOWN.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.name}
+                        to={item.to}
+                        className="flex items-start gap-3 rounded-xl p-2.5 hover:bg-slate-50 transition"
+                      >
+                        <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.accent}`}>
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <p className="text-sm font-bold text-slate-900">{item.name}</p>
+                          <p className="text-xs text-slate-500">{item.sub}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Solutions Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === 'solutions'}
+                onClick={() => setOpenMenu(openMenu === 'solutions' ? null : 'solutions')}
+                className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+              >
+                Solutions <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              </button>
+              {openMenu === 'solutions' && (
+                <div className="absolute left-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  {SOLUTIONS_DROPDOWN.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.name}
+                        to={item.to}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#6246EA] transition"
+                      >
+                        <Icon className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{item.name}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/packages"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+            >
+              Packages
+            </Link>
+            <Link
+              to="/about"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+            >
+              About Us
+            </Link>
+            <Link
+              to="/partners"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+            >
+              Partners
+            </Link>
+            <Link
+              to="/contact"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#10162F] transition"
+            >
+              Contact
+            </Link>
+          </nav>
+        )}
+
         {/* Right Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           {isAuthenticated && user ? (
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-2 text-xs">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
                 <span className="hidden max-w-36 truncate font-semibold text-slate-800 sm:inline">
-                  {user.fullName
-                    ? user.fullName.replace(/\b\w/g, (c) => c.toUpperCase())
-                    : ''}
+                  {user.fullName ? user.fullName.replace(/\b\w/g, (c) => c.toUpperCase()) : ''}
                 </span>
                 <span className="whitespace-nowrap rounded bg-slate-200 px-1.5 py-0.5 font-medium text-slate-700">
                   {user.role === 'agency_admin'
@@ -204,44 +311,90 @@ export const Navbar: React.FC = () => {
               </button>
             </div>
           ) : isDedicatedPortal ? (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 text-slate-500" /> Back to Home
-              </Link>
-            </div>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-slate-500" /> Back to Home
+            </Link>
           ) : (
-            <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <>
               <Link
                 to="/my-products"
-                className="hidden sm:inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="hidden sm:inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
               >
                 My Products
               </Link>
               <Link
                 to="/candidate/login"
-                className="flex min-h-10 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 sm:px-3.5 text-center text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                className="hidden md:inline-flex min-h-10 items-center rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3 text-xs font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition"
               >
                 Candidate Login
               </Link>
               <Link
                 to="/hiresmart/login"
-                className="flex min-h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 sm:px-3.5 text-center text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#6246EA] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#5237D6] transition"
               >
-                <LogIn className="hidden sm:block h-3.5 w-3.5" /> Login
+                <LogIn className="hidden sm:block h-3.5 w-3.5" aria-hidden="true" /> Login
               </Link>
-            </div>
+              <button
+                type="button"
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
+              >
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </>
           )}
         </div>
       </div>
 
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        initialRole={initialAuthRole}
-      />
+      {/* Mobile Navigation Drawer */}
+      {mobileOpen && !isAuthenticated && !isDedicatedPortal && (
+        <nav aria-label="Mobile navigation" className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Products</p>
+            <div className="mt-2 grid gap-1.5">
+              {PRODUCT_DROPDOWN.map((item) => (
+                <Link
+                  key={item.name}
+                  to={item.to}
+                  className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  <span>{item.name}</span>
+                  <span className="text-xs font-normal text-slate-500">{item.sub}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Solutions</p>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {SOLUTIONS_DROPDOWN.map((item) => (
+                <Link
+                  key={item.name}
+                  to={item.to}
+                  className="rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-700">
+            <Link to="/packages" className="rounded-xl px-3 py-2 hover:bg-slate-50">Packages</Link>
+            <Link to="/about" className="rounded-xl px-3 py-2 hover:bg-slate-50">About Us</Link>
+            <Link to="/partners" className="rounded-xl px-3 py-2 hover:bg-slate-50">Partners</Link>
+            <Link to="/contact" className="rounded-xl px-3 py-2 hover:bg-slate-50">Contact</Link>
+            <Link to="/my-products" className="rounded-xl px-3 py-2 hover:bg-slate-50">My Products</Link>
+            <Link to="/candidate/login" className="rounded-xl px-3 py-2 text-[#064E3B] hover:bg-emerald-50">Candidate Login</Link>
+          </div>
+        </nav>
+      )}
+
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} initialRole="candidate" />
     </header>
   );
 };

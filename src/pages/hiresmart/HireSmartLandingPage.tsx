@@ -137,45 +137,65 @@ export const HireSmartLandingPage: React.FC = () => {
           },
         ]}
       />
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      {/* Royal Blue & Cyan Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#0284C7] text-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <HireSmartBrand size="lg" showPoweredBy />
-              <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl leading-[1.12]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#DBEAFE]">
+                WORKEZZY HIRESMART
+              </div>
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.12]">
                 Intelligence behind every hire.
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#64748B]">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#DBEAFE]">
                 Find the right talent faster with AI-powered candidate matching, intelligent resume screening and a
                 smarter recruitment workspace.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   to="/hiresmart/login"
-                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#1E3A8A] shadow-sm hover:bg-slate-100 transition"
                 >
                   Agency Login <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/hiresmart/register"
-                  className="inline-flex justify-center items-center rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+                  className="inline-flex justify-center items-center rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm font-bold text-white hover:bg-white/20 transition"
                 >
                   Create Account
                 </Link>
                 <Link
                   to="/demo"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#4F46E5] hover:underline"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-bold text-[#BAE6FD] hover:underline"
                 >
                   <Play className="h-4 w-4" /> Live Demo
                 </Link>
               </div>
             </div>
 
-            {/* Illustrative Synthetic Workspace Visualization */}
-            <div className="lg:col-span-6">
-              <HSCard className="bg-[#F8FAFC] border-slate-200 shadow-lg" padding="md">
+            <div className="lg:col-span-6 space-y-4">
+              <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl">
+                <img
+                  src="/images/workezzy/hiresmart-showcase.jpg"
+                  alt="HireSmart recruitment intelligence, candidate skill tags, and match score interface"
+                  loading="eager"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              </div>
+              <div className="hidden">
+                <HireSmartBrand size="lg" showPoweredBy />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Illustrative Synthetic Workspace Visualization */}
+      <section className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8">
+        <HSCard className="bg-[#F8FAFC] border-slate-200 shadow-lg" padding="md">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[#4F46E5]">
@@ -225,9 +245,6 @@ export const HireSmartLandingPage: React.FC = () => {
                   ))}
                 </div>
               </HSCard>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Feature Showcase */}

@@ -2,17 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --wz-dark: #10162f;
+  --wz-purple: #6246ea;
+  --wz-purple-light: #e9e5ff;
+  --wz-bg: #f8fafc;
+
+  --cs-deep-green: #064e3b;
+  --cs-emerald: #10b981;
+  --cs-teal: #14b8a6;
+  --cs-mint: #d1fae5;
+
+  --ac-deep-violet: #4c1d95;
+  --ac-purple: #8b5cf6;
+  --ac-gold: #f59e0b;
+  --ac-lavender: #f3e8ff;
+
+  --hs-deep-blue: #1e3a8a;
+  --hs-royal-blue: #2563eb;
+  --hs-cyan: #38bdf8;
+  --hs-light-blue: #dbeafe;
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--wz-bg);
+    color: #0f172a;
+    overflow-x: hidden;
   }
-  code, pre {
+  code,
+  pre {
     font-family: 'JetBrains Mono', monospace;
   }
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+@keyframes wz-float-subtle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-wz-float {
+  animation: wz-float-subtle 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-wz-float {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

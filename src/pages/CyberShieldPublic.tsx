@@ -18,6 +18,22 @@ import {
   getSavedCyberLang,
   saveCyberLang,
 } from '../data/cyberShieldI18n';
+import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
+
+const CYBER_FAQS: FaqItem[] = [
+  {
+    q: 'Are there any free trials or free CyberShield plans?',
+    a: 'No. CyberShield is 100% paid and activated by subscription, invitation, or an authorized partner.',
+  },
+  {
+    q: 'Which languages does CyberShield support?',
+    a: 'CyberShield supports English, Hindi, Tamil, Malayalam, Telugu, and Kannada with simple warnings and regional voice guidance.',
+  },
+  {
+    q: 'Do I need HireSmart to use CyberShield?',
+    a: 'No. Individuals, families, shops, and businesses can subscribe to CyberShield independently.',
+  },
+];
 
 export type ProtectCategory = 'mobile' | 'family' | 'shop' | 'business';
 
@@ -227,20 +243,22 @@ export const CyberShieldPublic: React.FC = () => {
         canonicalPath="/cybershield"
       />
 
-      {/* Minimal Header */}
-      <section className="bg-[#04091e] text-white">
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 text-center">
+      {/* Emerald / Teal Split-Screen Hero */}
+      <section className="bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#0D9488] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="flex items-center justify-between mb-10">
             <div className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-[#D1FAE5]">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <span>{t.brand}</span>
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
               <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
               <select
+                id="cybershield-language"
+                name="language"
                 aria-label="Language"
                 value={lang}
                 onChange={(e) => handleLangChange(e.target.value as CyberLang)}
@@ -255,12 +273,33 @@ export const CyberShieldPublic: React.FC = () => {
             </div>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            {i18n.headline}
-          </h1>
-          <p className="mt-4 text-lg sm:text-xl font-medium text-slate-300">
-            {i18n.subheading}
-          </p>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D1FAE5]">
+                WORKEZZY CYBERSHIELD
+              </span>
+              <h1 className="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                {i18n.headline}
+              </h1>
+              <p className="mt-4 text-lg sm:text-xl font-medium text-[#D1FAE5]">
+                {i18n.subheading}
+              </p>
+              <p className="mt-3 text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+                Scam awareness, UPI &amp; suspicious link checks, device safety, and encrypted business backups — built for everyday users in 6 Indian languages.
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl">
+                <img
+                  src="/images/workezzy/cybershield-showcase.jpg"
+                  alt="CyberShield digital security across smartphone and laptop"
+                  loading="eager"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -350,6 +389,18 @@ export const CyberShieldPublic: React.FC = () => {
             </div>
           </div>
         )}
+      </section>
+
+      {/* CyberShield FAQ & Support */}
+      <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 space-y-6">
+        <h2 className="text-2xl font-extrabold text-slate-900 text-center">CyberShield FAQ</h2>
+        <FaqAccordion items={CYBER_FAQS} />
+        <div className="text-center text-xs text-slate-500">
+          Need help activating your device or business shield?{' '}
+          <Link to="/contact" className="font-bold text-[#064E3B] hover:underline">
+            Contact Support
+          </Link>
+        </div>
       </section>
     </div>
   );

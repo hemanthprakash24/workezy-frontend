@@ -2,6 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Package, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
+import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
+
+const PACKAGE_FAQS: FaqItem[] = [
+  {
+    q: 'Are package prices and discounts fixed?',
+    a: 'All published packages reflect Super Admin configured regular and discounted INR pricing with transparent savings.',
+  },
+  {
+    q: 'Can I switch or upgrade my bundle later?',
+    a: 'Yes. You can manage active divisions from My Products or contact support for custom enterprise bundles.',
+  },
+];
 import {
   formatInr,
   loadPackagesCatalog,
@@ -35,8 +47,8 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
         canonicalPath="/packages"
       />
 
-      {/* Header */}
-      <section className="bg-[#04091e] text-white py-12 px-4 sm:px-6 lg:px-8">
+      {/* Corporate Gradient Header */}
+      <section className="bg-gradient-to-br from-[#10162F] via-[#1E2554] to-[#4C1D95] text-white py-14 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3.5 py-1 text-xs font-bold text-indigo-200">
             <Package className="h-3.5 w-3.5" aria-hidden="true" />
@@ -204,6 +216,18 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
               })}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Packages FAQ & Support */}
+      <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8 space-y-6">
+        <h2 className="text-2xl font-extrabold text-slate-900 text-center">Packages FAQ</h2>
+        <FaqAccordion items={PACKAGE_FAQS} />
+        <div className="text-center text-xs text-slate-500">
+          Looking for a custom multi-division plan?{' '}
+          <Link to="/contact" className="font-bold text-[#6246EA] hover:underline">
+            Contact Support
+          </Link>
         </div>
       </section>
     </div>
