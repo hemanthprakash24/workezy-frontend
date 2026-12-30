@@ -287,7 +287,7 @@ export const CyberShieldPublic: React.FC = () => {
                 {i18n.subheading}
               </p>
               <p className="mt-3 text-sm sm:text-base text-emerald-100/90 leading-relaxed">
-                Scam awareness, UPI &amp; suspicious link checks, device safety, and encrypted business backups — built for everyday users in 6 Indian languages.
+                Scam awareness, suspicious-link checks and digital-safety guidance across six languages. Device connectivity is being verified; continuous endpoint protection and encrypted business backups are not commercially released.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/5 px-4 py-2.5 text-xs font-bold text-white">Android app pending release verification</span>
