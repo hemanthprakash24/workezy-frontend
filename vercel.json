@@ -14,8 +14,108 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map)$).*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/hiresmart",
+      "destination": "/hiresmart.html"
+    },
+    {
+      "source": "/talent-search",
+      "destination": "/talent-search.html"
+    },
+    {
+      "source": "/application-screening",
+      "destination": "/application-screening.html"
+    },
+    {
+      "source": "/private-cv-screening",
+      "destination": "/private-cv-screening.html"
+    },
+    {
+      "source": "/requirement-feasibility",
+      "destination": "/requirement-feasibility.html"
+    },
+    {
+      "source": "/skill-passport",
+      "destination": "/skill-passport.html"
+    },
+    {
+      "source": "/job-assist",
+      "destination": "/job-assist.html"
+    },
+    {
+      "source": "/jobs",
+      "destination": "/jobs.html"
+    },
+    {
+      "source": "/academy",
+      "destination": "/academy.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/demo",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms-and-conditions.html"
+    },
+    {
+      "source": "/refund-policy",
+      "destination": "/refund-policy.html"
+    },
+    {
+      "source": "/cancellation-policy",
+      "destination": "/cancellation-policy.html"
+    },
+    {
+      "source": "/shipping-and-delivery-policy",
+      "destination": "/shipping-and-delivery-policy.html"
+    },
+    {
+      "source": "/grievance-redressal",
+      "destination": "/grievance-redressal.html"
+    },
+    {
+      "source": "/cybershield",
+      "destination": "/cybershield.html"
+    },
+    {
+      "source": "/ai-chiefs",
+      "destination": "/ai-chiefs.html"
+    },
+    {
+      "source": "/packages",
+      "destination": "/packages.html"
+    },
+    {
+      "source": "/downloads",
+      "destination": "/downloads.html"
+    },
+    {
+      "source": "/partners",
+      "destination": "/partners.html"
+    },
+    {
+      "source": "/((?!assets/|downloads/|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$).*)",
+      "destination": "/spa.html"
     }
   ],
   "headers": [

@@ -131,6 +131,7 @@ const PARTNER_TYPES = [
 ] as const;
 
 const HOME_FAQS: FaqItem[] = [
+    { q: 'What is Workezzy?', a: 'Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.' },
   {
     q: 'Can I buy Cyber THaD, AI Chiefs, or HireSmart separately?',
     a: 'Yes. Each Workezzy division has its own independent registration, workspace, and subscription. You only pay for what you use.',

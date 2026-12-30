@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } f
 import { warmupBackend } from './api/client';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { SeoRouteHead } from './components/SeoHead';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
 import { PublicSolutionPage } from './pages/PublicSolutionPage';
@@ -89,6 +90,7 @@ export const App: React.FC = () => {
   return (
     <Router>
       <ScrollToTop />
+      <SeoRouteHead />
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
         <main className="flex-1">

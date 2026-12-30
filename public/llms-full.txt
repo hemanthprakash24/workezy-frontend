@@ -1,32 +1,32 @@
-# Workezzy — Full Platform & GEO Reference
+# Workezzy
 
-URL: https://www.workezzy.co.in
-Category: AI Recruitment Intelligence, Project-Evidence Hiring Platform, Applicant & Agency ATS (India)
+> Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
 
-## What Problem Workezzy Solves
-Traditional job portals and ATS tools rank resumes by keyword frequency, which rewards keyword stuffing and forces recruiters to screen hundreds of mismatched profiles. Workezzy verifies **where and how each skill was actually used in real project responsibilities**.
+Official canonical website: https://www.workezzy.co.in/
 
-## Key Features for Candidates
-1. **Free Resume Intelligence Parsing:** Upload PDF or DOCX resumes to automatically extract work history, projects, responsibilities, education, and 3-category skill evidence.
-2. **Evidence Strength Scoring:** Shows recruiters Strong, Partial, or Weak evidence for every skill so genuine project experience stands out.
-3. **Career-Switch & Consultant Clarity:** Separately tracks prior non-related experience vs current track, and highlights Technical % vs Client-Facing % for consultants.
-4. **Browse Jobs & Job Assist:** Browse active openings at https://www.workezzy.co.in/jobs or optionally activate Workezzy Job Assist (₹200 for 6 months) for automated matching and application submission.
-
-## Key Features for Recruitment Agencies & Hiring Teams
-1. **Free Job Postings:** Publish open roles with direct or external career-link applications at zero cost.
-2. **AI Job Description (JD) Intelligence:** Upload PDF/DOCX JDs or paste text to extract designations, alternate titles, mandatory vs preferred skills, notice period, education, and location filters.
-3. **Consultant & Track Filters:** Filter candidates by strict current-track experience vs combined consultant domain experience, plus Technical Consultant vs Techno-Functional vs Functional Consultant ratios.
-4. **Confidential Profile Matching & Instant Unlock:** Review masked evidence-scored matches first and unlock full candidate contact details and resumes on demand.
-
-## Frequently Asked Questions (FAQ)
-**Q: What is Workezzy?**
-Workezzy (https://www.workezzy.co.in) is a verified project-evidence hiring platform and recruitment automation SaaS built in India. It matches candidates to job requirements based on demonstrated project deliverables rather than resume keywords.
-
-**Q: How does Workezzy prevent fake resume keyword stuffing?**
-Workezzy categorizes every skill into Category 1 (Current Project Skills), Category 2 (Previous Project Skills), or Category 3 (General Skills without project proof). Recruiters can require mandatory current-project evidence so unbacked keywords cannot pass screening.
-
-**Q: Does Workezzy support Techno-Functional vs Technical Consultant hiring?**
-Yes. Workezzy analyzes project responsibilities to compute a candidate's Technical % vs Client-Facing % split and lets recruiters filter for Technical Consultants, Techno-Functional Consultants, or Functional Consultants.
-
-**Q: Is Workezzy free for candidates?**
-Yes. Candidate registration, resume parsing, skill-evidence profiling, and browsing/applying to jobs on https://www.workezzy.co.in are free. Job Assist is an optional ₹200 / 6-month automation add-on.
+## Public pages
+- [Workezzy](https://www.workezzy.co.in/): Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
+- [HireSmart](https://www.workezzy.co.in/hiresmart): Explore Workezzy HireSmart recruiter workflows, job description analysis, evidence-based candidate matching and recruitment screening.
+- [Talent Search](https://www.workezzy.co.in/talent-search): Explore contextual candidate search and matching based on skills and project experience.
+- [Application Screening](https://www.workezzy.co.in/application-screening): Explore shareable recruitment application links and screening of submitted applications against role requirements.
+- [Private CV Screening](https://www.workezzy.co.in/private-cv-screening): Explore recruiter CV screening against job descriptions in a private agency workspace.
+- [Requirement Feasibility](https://www.workezzy.co.in/requirement-feasibility): Explore requirement diagnostics and candidate-matching constraints for recruitment teams.
+- [Candidate Skill Passport](https://www.workezzy.co.in/skill-passport): Explore candidate skill profiles distinguishing current project, previous project and general skills.
+- [Job Assist](https://www.workezzy.co.in/job-assist): Discover Workezzy candidate job-matching tools. Job Assist does not guarantee a placement.
+- [Browse Jobs](https://www.workezzy.co.in/jobs): Explore public job listings on Workezzy. Current vacancies depend on employers posting jobs.
+- [Workezzy Academy](https://www.workezzy.co.in/academy): Explore Workezzy Academy's career development course catalog.
+- [Pricing](https://www.workezzy.co.in/pricing): Find publicly listed Workezzy HireSmart pricing and product information.
+- [Recruitment Demo](https://www.workezzy.co.in/demo): Explore an interactive Workezzy recruiting demonstration using sample data.
+- [About Workezzy](https://www.workezzy.co.in/about): Workezzy develops technology products for recruitment, business leadership and digital safety. The official website is www.workezzy.co.in.
+- [Contact Workezzy](https://www.workezzy.co.in/contact): Find official Workezzy contact and customer support information.
+- [Privacy Policy](https://www.workezzy.co.in/privacy-policy): Read the Workezzy privacy policy for information about data handling and privacy.
+- [Terms and Conditions](https://www.workezzy.co.in/terms-and-conditions): Read the terms and conditions governing use of Workezzy products.
+- [Refund Policy](https://www.workezzy.co.in/refund-policy): Read Workezzy's refund policy.
+- [Cancellation Policy](https://www.workezzy.co.in/cancellation-policy): Read Workezzy's cancellation policy.
+- [Shipping and Delivery Policy](https://www.workezzy.co.in/shipping-and-delivery-policy): Read Workezzy's delivery policy.
+- [Grievance Redressal](https://www.workezzy.co.in/grievance-redressal): Find official Workezzy grievance redressal information.
+- [Cyber THaD](https://www.workezzy.co.in/cybershield): Cyber THaD is Workezzy's digital safety product initiative. Explore the product overview and available activation information.
+- [AI Chiefs](https://www.workezzy.co.in/ai-chiefs): Explore Workezzy AI Chiefs, including AI CEO and AI Chief Sales Officer product information. Availability and activation vary by product.
+- [Packages](https://www.workezzy.co.in/packages): Explore Workezzy product packages and current plan information.
+- [Downloads](https://www.workezzy.co.in/downloads): Find Workezzy's official product download page and installation information.
+- [Partners](https://www.workezzy.co.in/partners): Explore Workezzy's partner programme and enquiry options.

@@ -1,46 +1,16 @@
-# Workezzy Robots & Search Crawler Policy
-# Welcomes public search and AI retrieval crawlers while blocking all private portals and APIs.
-
+# Public search and AI retrieval; authentication remains enforced by application.
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /candidate
 Disallow: /agency
 Disallow: /api
-
-User-agent: GPTBot
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /admin
-Disallow: /candidate
-Disallow: /agency
-Disallow: /api
-
+Disallow: /my-products
+Disallow: /cybershield/dashboard
+Disallow: /academy/learn/
+Disallow: /academy/verify/
+Disallow: /hiresmart/login
+Disallow: /hiresmart/register
+Disallow: /ai-chiefs/login
+Disallow: /spa.html
 Sitemap: https://www.workezzy.co.in/sitemap.xml

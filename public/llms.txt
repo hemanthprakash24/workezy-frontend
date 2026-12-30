@@ -1,18 +1,32 @@
-# Workezzy — Hiring Intelligence OS
+# Workezzy
 
-> Workezzy (https://www.workezzy.co.in) is a Hiring Intelligence OS with RaaS — Result as a Service as its service delivery model. One Intelligence Engine drives HireSmart recruiter workflows, project-evidence candidate matching, Candidate Skill Passports, and Job Assist.
+> Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
 
-## Public Platform & Product Documentation
-- [Home](https://www.workezzy.co.in/): Overview of Workezzy Hiring Intelligence OS and RaaS.
-- [HireSmart](https://www.workezzy.co.in/hiresmart): Recruiter intelligence workspace — Intelligence behind every hire.
-- [Talent Search](https://www.workezzy.co.in/talent-search): Contextual keyword search and project-evidence matching over the authorized Workezzy pool.
-- [Smart Application Screening](https://www.workezzy.co.in/application-screening): Shareable free job links and deterministic screening of external applicants.
-- [Private CV Screening](https://www.workezzy.co.in/private-cv-screening): Isolated agency CV parsing and reusable requirement matching.
-- [Requirement Feasibility](https://www.workezzy.co.in/requirement-feasibility): Constraint-by-constraint pool diagnostics and leave-one-out recommendations.
-- [Candidate Skill Passport](https://www.workezzy.co.in/skill-passport): 3-category skill evidence (Current Project, Previous Project, General) and multi-track career profiles.
-- [Job Assist](https://www.workezzy.co.in/job-assist): Optional candidate job-matching automation (no placement guarantees).
-- [Find Jobs](https://www.workezzy.co.in/jobs): Public active job openings.
-- [Workezzy Academy](https://www.workezzy.co.in/academy): Self-paced career development courses.
-- [Pricing](https://www.workezzy.co.in/pricing): Transparent INR pricing and GST disclosures.
-- [About Workezzy](https://www.workezzy.co.in/about): Company background, mission, and RaaS principles.
-- [Contact & Support](https://www.workezzy.co.in/contact): Support channels and grievance redressal.
+Official canonical website: https://www.workezzy.co.in/
+
+## Public pages
+- [Workezzy](https://www.workezzy.co.in/): Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
+- [HireSmart](https://www.workezzy.co.in/hiresmart): Explore Workezzy HireSmart recruiter workflows, job description analysis, evidence-based candidate matching and recruitment screening.
+- [Talent Search](https://www.workezzy.co.in/talent-search): Explore contextual candidate search and matching based on skills and project experience.
+- [Application Screening](https://www.workezzy.co.in/application-screening): Explore shareable recruitment application links and screening of submitted applications against role requirements.
+- [Private CV Screening](https://www.workezzy.co.in/private-cv-screening): Explore recruiter CV screening against job descriptions in a private agency workspace.
+- [Requirement Feasibility](https://www.workezzy.co.in/requirement-feasibility): Explore requirement diagnostics and candidate-matching constraints for recruitment teams.
+- [Candidate Skill Passport](https://www.workezzy.co.in/skill-passport): Explore candidate skill profiles distinguishing current project, previous project and general skills.
+- [Job Assist](https://www.workezzy.co.in/job-assist): Discover Workezzy candidate job-matching tools. Job Assist does not guarantee a placement.
+- [Browse Jobs](https://www.workezzy.co.in/jobs): Explore public job listings on Workezzy. Current vacancies depend on employers posting jobs.
+- [Workezzy Academy](https://www.workezzy.co.in/academy): Explore Workezzy Academy's career development course catalog.
+- [Pricing](https://www.workezzy.co.in/pricing): Find publicly listed Workezzy HireSmart pricing and product information.
+- [Recruitment Demo](https://www.workezzy.co.in/demo): Explore an interactive Workezzy recruiting demonstration using sample data.
+- [About Workezzy](https://www.workezzy.co.in/about): Workezzy develops technology products for recruitment, business leadership and digital safety. The official website is www.workezzy.co.in.
+- [Contact Workezzy](https://www.workezzy.co.in/contact): Find official Workezzy contact and customer support information.
+- [Privacy Policy](https://www.workezzy.co.in/privacy-policy): Read the Workezzy privacy policy for information about data handling and privacy.
+- [Terms and Conditions](https://www.workezzy.co.in/terms-and-conditions): Read the terms and conditions governing use of Workezzy products.
+- [Refund Policy](https://www.workezzy.co.in/refund-policy): Read Workezzy's refund policy.
+- [Cancellation Policy](https://www.workezzy.co.in/cancellation-policy): Read Workezzy's cancellation policy.
+- [Shipping and Delivery Policy](https://www.workezzy.co.in/shipping-and-delivery-policy): Read Workezzy's delivery policy.
+- [Grievance Redressal](https://www.workezzy.co.in/grievance-redressal): Find official Workezzy grievance redressal information.
+- [Cyber THaD](https://www.workezzy.co.in/cybershield): Cyber THaD is Workezzy's digital safety product initiative. Explore the product overview and available activation information.
+- [AI Chiefs](https://www.workezzy.co.in/ai-chiefs): Explore Workezzy AI Chiefs, including AI CEO and AI Chief Sales Officer product information. Availability and activation vary by product.
+- [Packages](https://www.workezzy.co.in/packages): Explore Workezzy product packages and current plan information.
+- [Downloads](https://www.workezzy.co.in/downloads): Find Workezzy's official product download page and installation information.
+- [Partners](https://www.workezzy.co.in/partners): Explore Workezzy's partner programme and enquiry options.
