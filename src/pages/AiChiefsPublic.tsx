@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Bot, CheckCircle2, Clock, CreditCard, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
 import { AI_CHIEFS_CATALOG, formatInr } from '../data/workezzyCatalog';
 import { FaqAccordion, ProductBadge, type FaqItem } from '../components/ui/DesignSystem';
-import { useAuthStore } from '../store/authStore';
-import { startRazorpayCheckout } from '../utils/razorpayCheckout';
+
+
 
 const AI_CHIEFS_FAQS: FaqItem[] = [
   {
@@ -26,39 +26,15 @@ export const AiChiefsPublic: React.FC = () => {
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
   const [payMsg, setPayMsg] = useState<string | null>(null);
   const [payingId, setPayingId] = useState<string | null>(null);
-  const { isAuthenticated, user } = useAuthStore();
-  const navigate = useNavigate();
+
+
 
   const availableChiefs = AI_CHIEFS_CATALOG.filter((c) => c.status === 'Available');
   const plannedChiefs = AI_CHIEFS_CATALOG.filter((c) => c.status === 'Planned');
 
-  const handleDirectPay = async (chiefName: string, chiefId: string, amountRupees: number, workspacePath: string) => {
-    if (!isAuthenticated) {
-      navigate(`/hiresmart/login?next=${encodeURIComponent('/ai-chiefs')}`);
-      return;
-    }
-    setPayMsg(null);
+  const handleDirectPay = (chiefName: string, chiefId: string, amountRupees: number) => {
     setPayingId(chiefId);
-    await startRazorpayCheckout({
-      orderParams: {
-        itemType: 'wallet_topup',
-        amountRupees,
-        policyAccepted: true,
-        policyVersion: '2026-12',
-      },
-      description: `${chiefName} (${billing === 'monthly' ? 'Monthly' : 'Annual'})`,
-      prefill: { name: user?.fullName, email: user?.email },
-      themeColor: '#4C1D95',
-      onSuccess: () => {
-        setPayingId(null);
-        navigate(workspacePath);
-      },
-      onCancel: () => setPayingId(null),
-      onError: (msg: string) => {
-        setPayingId(null);
-        setPayMsg(msg);
-      },
-    });
+    setPayMsg(chiefName + ' — ' + formatInr(amountRupees) + ' / ' + (billing === 'monthly' ? 'month' : 'year') + '. Standalone checkout is not yet available. No payment has been taken.');
   };
 
   return (
@@ -192,12 +168,12 @@ export const AiChiefsPublic: React.FC = () => {
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <button
                     type="button"
-                    disabled={payingId === chief.id}
-                    onClick={() => handleDirectPay(chief.name, chief.id, price, chief.workspacePath)}
+                    aria-expanded={payingId === chief.id}
+                    onClick={() => handleDirectPay(chief.name, chief.id, price)}
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C1D95] px-4 py-3 text-xs font-bold text-white hover:bg-[#3E167A] transition cursor-pointer disabled:opacity-60"
                   >
                     <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                    {payingId === chief.id ? 'Opening Checkout...' : `Pay ${formatInr(price)} & Activate`}
+                    {`Review ${formatInr(price)} plan`}
                   </button>
                   <Link
                     to={chief.workspacePath}

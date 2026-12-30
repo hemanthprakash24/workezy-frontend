@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Package, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
 import { FaqAccordion, type FaqItem } from '../components/ui/DesignSystem';
-import { useAuthStore } from '../store/authStore';
-import { startRazorpayCheckout } from '../utils/razorpayCheckout';
+
+
 
 const PACKAGE_FAQS: FaqItem[] = [
   {
@@ -39,37 +39,12 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
   const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>(validInitialCat);
   const [payingPkgId, setPayingPkgId] = useState<string | null>(null);
   const [payFeedback, setPayFeedback] = useState<string | null>(null);
-  const { isAuthenticated, user } = useAuthStore();
-  const navigate = useNavigate();
 
-  const handlePayPackage = async (pkg: WorkezzyPackage) => {
-    if (!isAuthenticated) {
-      navigate(`/hiresmart/login?next=${encodeURIComponent('/packages')}`);
-      return;
-    }
-    setPayFeedback(null);
+
+
+  const handlePayPackage = (pkg: WorkezzyPackage) => {
     setPayingPkgId(pkg.id);
-    await startRazorpayCheckout({
-      orderParams: {
-        itemType: 'wallet_topup',
-        amountRupees: pkg.discountedPriceInr,
-        policyAccepted: true,
-        policyVersion: '2026-12',
-      },
-      description: `${pkg.name} (${pkg.billingPeriod})`,
-      prefill: { name: user?.fullName, email: user?.email },
-      themeColor: '#6246EA',
-      onSuccess: () => {
-        setPayingPkgId(null);
-        setPayFeedback(`Payment verified for ${pkg.name}.`);
-        navigate('/my-products');
-      },
-      onCancel: () => setPayingPkgId(null),
-      onError: (msg: string) => {
-        setPayingPkgId(null);
-        setPayFeedback(msg);
-      },
-    });
+    setPayFeedback(pkg.name + ' — ' + formatInr(pkg.discountedPriceInr) + ' (' + pkg.billingPeriod + '). Bundle checkout is not yet available. No payment has been taken.');
   };
   const allPackages = useMemo(
     () => (initialPackages ?? loadPackagesCatalog()).filter((p) => p.status === 'published'),
@@ -210,12 +185,12 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
                   <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                     <button
                       type="button"
-                      disabled={payingPkgId === pkg.id}
+                      aria-expanded={payingPkgId === pkg.id}
                       onClick={() => handlePayPackage(pkg)}
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#6246EA] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#5237D6] transition cursor-pointer disabled:opacity-60"
                     >
                       <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                      {payingPkgId === pkg.id ? 'Opening Razorpay...' : `Pay ${formatInr(pkg.discountedPriceInr)}`}
+                      {`Review ${formatInr(pkg.discountedPriceInr)} plan`}
                     </button>
                     <Link
                       to="/my-products"

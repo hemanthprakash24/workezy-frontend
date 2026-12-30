@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -18,6 +18,8 @@ import {
   Volume2,
 } from 'lucide-react';
 import api from '../../api/client';
+import { translateDashboardText } from '../../data/cyberDashboardText';
+import { DEFAULT_PLANS } from '../CyberShieldPublic';
 import { SeoHead } from '../../components/SeoHead';
 import {
   CYBER_I18N,
@@ -204,7 +206,7 @@ function getErrMsg(err: unknown, fallback: string): string {
   return typeof msg === 'string' && msg.trim() ? msg : fallback;
 }
 
-function analyzeQuickInput(raw: string, lang: 'en' | 'ta'): {
+function analyzeQuickInput(raw: string, lang: CyberLang): {
   risk: 'HIGH' | 'MEDIUM' | 'LOW';
   message: string;
 } {
@@ -218,26 +220,20 @@ function analyzeQuickInput(raw: string, lang: 'en' | 'ta'): {
     return {
       risk: 'HIGH',
       message:
-        lang === 'ta'
-          ? TAMIL_WARNING_TEXT
-          : 'High risk: Do not click, scan, or share OTP/PIN. Call 1930 if money was debited.',
+        translateDashboardText(lang, 'High risk: Do not click, scan, or share OTP/PIN. Call 1930 if money was debited.', TAMIL_WARNING_TEXT),
     };
   }
   if (hits === 1) {
     return {
       risk: 'MEDIUM',
       message:
-        lang === 'ta'
-          ? 'எச்சரிக்கை! இது சந்தேகமாக உள்ளது. அதிகாரப்பூர்வ எண்ணில் உறுதிப்படுத்திய பிறகே செயல்படவும்.'
-          : 'Suspicious — please verify independently through official channels before acting.',
+        translateDashboardText(lang, 'Suspicious — please verify independently through official channels before acting.', 'எச்சரிக்கை! இது சந்தேகமாக உள்ளது. அதிகாரப்பூர்வ எண்ணில் உறுதிப்படுத்திய பிறகே செயல்படவும்.'),
     };
   }
   return {
     risk: 'LOW',
     message:
-      lang === 'ta'
-        ? 'இந்தச் சோதனையில் வெளிப்படையான மோசடி அடையாளம் காணப்படவில்லை. இருப்பினும் கவனமாக இருங்கள்.'
-        : 'No known threat found in this check. Stay cautious with unknown senders.',
+      translateDashboardText(lang, 'No known threat found in this check. Stay cautious with unknown senders.', 'இந்தச் சோதனையில் வெளிப்படையான மோசடி அடையாளம் காணப்படவில்லை. இருப்பினும் கவனமாக இருங்கள்.'),
   };
 }
 
@@ -249,6 +245,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const i18n = CYBER_I18N[lang];
   const handleLangChange = (next: CyberLang) => {
     setLang(next);
+    setScanResult(null); setSosAck(''); setVoiceNotice(''); setAuthError(''); setAuthNotice(''); setDashMsg(''); setDashErr('');
     saveCyberLang(next);
   };
 
@@ -260,7 +257,9 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [sosAck, setSosAck] = useState('');
 
   // Customer auth & dashboard state
-  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const [params] = useSearchParams();
+  const selectedPlan = DEFAULT_PLANS.find(plan => plan.code === params.get('plan'));
+  const [authTab, setAuthTab] = useState<'login' | 'register'>(() => selectedPlan ? 'register' : 'login');
   const [customerToken, setCustomerToken] = useState('');
   const [dashboard, setDashboard] = useState<CustomerDashboardData | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -273,7 +272,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [regFullName, setRegFullName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  const [regAccountType, setRegAccountType] = useState<CustomerAccountType>('individual');
+  const [regAccountType, setRegAccountType] = useState<CustomerAccountType>(() => selectedPlan?.category === 'family' ? 'family_admin' : selectedPlan?.category === 'shop' ? 'shop_owner' : selectedPlan?.category === 'business' ? 'business_admin' : 'individual');
   const [regReferralCode, setRegReferralCode] = useState('');
 
   const [deviceLabel, setDeviceLabel] = useState('');
@@ -282,7 +281,13 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [dashMsg, setDashMsg] = useState('');
   const [dashErr, setDashErr] = useState('');
 
-  const t = COPY[lang === 'ta' ? 'ta' : 'en'];
+  const translate = (english: string, tamil?: string) => translateDashboardText(lang, english, tamil);
+  const t = Object.fromEntries(Object.entries(COPY.en).map(([key, value]) => [
+    key, translate(value, COPY.ta[key as keyof typeof COPY.ta])
+  ])) as Record<keyof typeof COPY.en, string>;
+  const hasActiveSubscription = dashboard?.subscriptionStatus === 'active' &&
+    !!dashboard.annualExpiresAt && Date.parse(dashboard.annualExpiresAt) > Date.now();
+  const checkoutNotice = translate('Online checkout is not available yet. Registration and sign-in do not require payment. Paid protection must be activated separately.');
   const selectedCard = PROFILE_CARDS.find((c) => c.key === activeProfile) ?? PROFILE_CARDS[0];
   const SelectedIcon = selectedCard.icon;
 
@@ -293,8 +298,8 @@ export const CyberShieldDashboardPage: React.FC = () => {
       return;
     }
     try {
-      const utterance = new SpeechSynthesisUtterance(TAMIL_WARNING_TEXT);
-      utterance.lang = 'ta-IN';
+      const utterance = new SpeechSynthesisUtterance(i18n.warningText);
+      utterance.lang = CYBER_LANGUAGES.find(item => item.code === lang)?.speechLocale ?? 'en-IN';
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utterance);
     } catch {
@@ -309,7 +314,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
       });
       setDashboard(res.data);
     } catch (err) {
-      setDashErr(getErrMsg(err, 'Unable to load dashboard.'));
+      setDashErr(translate(getErrMsg(err, 'Unable to load dashboard.')));
     }
   };
 
@@ -324,10 +329,10 @@ export const CyberShieldDashboardPage: React.FC = () => {
         password: loginPassword,
       });
       setCustomerToken(res.data.token);
-      setAuthNotice(lang === 'ta' ? 'வெற்றிகரமாக உள்நுழைந்துள்ளீர்கள்.' : 'Signed in successfully.');
+      setAuthNotice(translateDashboardText(lang, 'Signed in successfully.', 'வெற்றிகரமாக உள்நுழைந்துள்ளீர்கள்.'));
       await loadDashboard(res.data.token);
     } catch (err) {
-      setAuthError(getErrMsg(err, lang === 'ta' ? 'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.' : 'Invalid email or password.'));
+      setAuthError(translate(getErrMsg(err, 'Invalid email or password.'), 'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.'));
     } finally {
       setAuthBusy(false);
     }
@@ -348,13 +353,11 @@ export const CyberShieldDashboardPage: React.FC = () => {
       });
       setCustomerToken(res.data.token);
       setAuthNotice(
-        lang === 'ta'
-          ? 'கணக்கு பதிவு செய்யப்பட்டது. சாதனங்களைச் சேர்க்க கட்டணத் திட்டத்தை செயல்படுத்தவும்.'
-          : 'Account registered. Paid activation is required to enable device enrollment.',
+        translateDashboardText(lang, 'Account registered. Paid activation is required to enable device enrollment.', 'கணக்கு பதிவு செய்யப்பட்டது. சாதனங்களைச் சேர்க்க கட்டணத் திட்டத்தை செயல்படுத்தவும்.'),
       );
       await loadDashboard(res.data.token);
     } catch (err) {
-      setAuthError(getErrMsg(err, lang === 'ta' ? 'பதிவு தோல்வியடைந்தது.' : 'Registration failed.'));
+      setAuthError(translate(getErrMsg(err, 'Registration failed.'), 'பதிவு தோல்வியடைந்தது.'));
     } finally {
       setAuthBusy(false);
     }
@@ -372,10 +375,10 @@ export const CyberShieldDashboardPage: React.FC = () => {
         { headers: { Authorization: `Bearer ${customerToken}` } },
       );
       setDeviceLabel('');
-      setDashMsg(lang === 'ta' ? 'சாதனம் வெற்றிகரமாகச் சேர்க்கப்பட்டது.' : 'Device added successfully.');
+      setDashMsg(translateDashboardText(lang, 'Device added successfully.', 'சாதனம் வெற்றிகரமாகச் சேர்க்கப்பட்டது.'));
       await loadDashboard(customerToken);
     } catch (err) {
-      setDashErr(getErrMsg(err, lang === 'ta' ? 'சாதனத்தைச் சேர்க்க முடியவில்லை.' : 'Could not add device.'));
+      setDashErr(translate(getErrMsg(err, 'Could not add device.'), 'சாதனத்தைச் சேர்க்க முடியவில்லை.'));
     }
   };
 
@@ -391,10 +394,10 @@ export const CyberShieldDashboardPage: React.FC = () => {
         { headers: { Authorization: `Bearer ${customerToken}` } },
       );
       setInviteEmail('');
-      setDashMsg(lang === 'ta' ? 'குடும்ப அழைப்பு அனுப்பப்பட்டது.' : 'Family invitation sent.');
+      setDashMsg(translateDashboardText(lang, 'Family invitation sent.', 'குடும்ப அழைப்பு அனுப்பப்பட்டது.'));
       await loadDashboard(customerToken);
     } catch (err) {
-      setDashErr(getErrMsg(err, lang === 'ta' ? 'அழைப்பு அனுப்ப முடியவில்லை.' : 'Could not send invite.'));
+      setDashErr(translate(getErrMsg(err, 'Could not send invite.'), 'அழைப்பு அனுப்ப முடியவில்லை.'));
     }
   };
 
@@ -408,25 +411,21 @@ export const CyberShieldDashboardPage: React.FC = () => {
         { consent: true },
         { headers: { Authorization: `Bearer ${customerToken}` } },
       );
-      setDashMsg(lang === 'ta' ? 'குடும்ப அழைப்பு ஏற்கப்பட்டது.' : 'Family invitation accepted.');
+      setDashMsg(translateDashboardText(lang, 'Family invitation accepted.', 'குடும்ப அழைப்பு ஏற்கப்பட்டது.'));
       await loadDashboard(customerToken);
     } catch (err) {
-      setDashErr(getErrMsg(err, lang === 'ta' ? 'நிலுவையில் உள்ள அழைப்பு இல்லை.' : 'No pending invitation found.'));
+      setDashErr(translate(getErrMsg(err, 'No pending invitation found.'), 'நிலுவையில் உள்ள அழைப்பு இல்லை.'));
     }
   };
 
   const handleQuickCheck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!scanInput.trim()) return;
-    setScanResult(analyzeQuickInput(scanInput, lang === 'ta' ? 'ta' : 'en'));
+    setScanResult(analyzeQuickInput(scanInput, lang));
   };
 
   const handleSos = () => {
-    setSosAck(
-      lang === 'ta'
-        ? 'அவசர உதவி பதிவு செய்யப்பட்டது. உடனே 1930-க்கு அழைக்கவும் மற்றும் cybercrime.gov.in-ல் புகார் செய்யவும்.'
-        : 'SOS logged. Call 1930 immediately and report at cybercrime.gov.in.',
-    );
+    setSosAck(translate('Call 1930 immediately and report at cybercrime.gov.in.'));
     if (customerToken) {
       api
         .post(
@@ -439,11 +438,11 @@ export const CyberShieldDashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] pb-16">
+    <div lang={lang} className="min-h-screen bg-[#F8FAFC] text-[#0F172A] pb-16">
       <SeoHead
         title="CyberShield Protection Dashboard"
         description="Protect your mobile, family, shop, business, or enterprise with CyberShield."
-        canonicalPath="/cybershield/dashboard"
+        canonicalPath="/cybershield/dashboard" robots="noindex, nofollow"
       />
 
       {/* Top Bar */}
@@ -461,7 +460,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
               <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
               <select
-                aria-label="Language"
+                aria-label={translate('Language')}
                 value={lang}
                 onChange={(e) => handleLangChange(e.target.value as CyberLang)}
                 className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
@@ -517,7 +516,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="text-[11px] font-bold text-slate-500">
-                      {lang === 'ta' ? card.taBadge : card.enBadge}
+                      {translate(card.enBadge, card.taBadge)}
                     </span>
                   </div>
                   <span className="text-sm font-extrabold text-slate-900">
@@ -551,14 +550,14 @@ export const CyberShieldDashboardPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {(lang === 'ta' ? selectedCard.actionsTa : selectedCard.actionsEn).map((action) => (
+              {selectedCard.actionsEn.map((english, index) => { const action = translate(english, selectedCard.actionsTa[index]); return (
                 <div
                   key={action}
                   className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-900"
                 >
                   {action}
                 </div>
-              ))}
+              );})}
             </div>
 
             {/* Multilingual Safety Warning Banner */}
@@ -666,6 +665,10 @@ export const CyberShieldDashboardPage: React.FC = () => {
             )}
           </div>
 
+          {selectedPlan && <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm"><strong>{translate('Selected plan')}:</strong> {lang === 'ta' ? selectedPlan.tamilName : selectedPlan.name}</p>}
+          {(!customerToken || (dashboard && !hasActiveSubscription)) && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{checkoutNotice}</p>
+          )}
           {authError && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">{authError}</p>}
           {authNotice && <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800">{authNotice}</p>}
 
@@ -739,12 +742,12 @@ export const CyberShieldDashboardPage: React.FC = () => {
                     onChange={(e) => setRegAccountType(e.target.value as CustomerAccountType)}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                   >
-                    <option value="individual">{lang === 'ta' ? 'தனிநபர்' : 'Individual'}</option>
-                    <option value="family_admin">{lang === 'ta' ? 'குடும்ப நிர்வாகி' : 'Family Administrator'}</option>
-                    <option value="family_member">{lang === 'ta' ? 'குடும்ப உறுப்பினர்' : 'Family Member'}</option>
-                    <option value="shop_owner">{lang === 'ta' ? 'கடை உரிமையாளர்' : 'Shop Owner'}</option>
-                    <option value="business_admin">{lang === 'ta' ? 'வணிக நிர்வாகி' : 'Business Administrator'}</option>
-                    <option value="corporate_employee">{lang === 'ta' ? 'நிறுவன ஊழியர்' : 'Corporate Employee'}</option>
+                    <option value="individual">{translateDashboardText(lang, 'Individual', 'தனிநபர்')}</option>
+                    <option value="family_admin">{translateDashboardText(lang, 'Family Administrator', 'குடும்ப நிர்வாகி')}</option>
+                    <option value="family_member">{translateDashboardText(lang, 'Family Member', 'குடும்ப உறுப்பினர்')}</option>
+                    <option value="shop_owner">{translateDashboardText(lang, 'Shop Owner', 'கடை உரிமையாளர்')}</option>
+                    <option value="business_admin">{translateDashboardText(lang, 'Business Administrator', 'வணிக நிர்வாகி')}</option>
+                    <option value="corporate_employee">{translateDashboardText(lang, 'Corporate Employee', 'நிறுவன ஊழியர்')}</option>
                   </select>
                 </div>
                 <div>
@@ -795,7 +798,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                     </select>
                     <button
                       type="submit"
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 cursor-pointer"
+                      disabled={!hasActiveSubscription} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 cursor-pointer disabled:opacity-50"
                     >
                       {t.addDevice}
                     </button>
@@ -839,7 +842,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {dashboard.devices.map((d) => (
                       <li key={d.id} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium">
-                        {d.label} ({d.kind})
+                        {d.label} ({d.kind === 'mobile' ? t.mobileOpt : t.computerOpt})
                       </li>
                     ))}
                   </ul>

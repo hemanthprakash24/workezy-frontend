@@ -401,7 +401,7 @@ export const CyberShieldPublic: React.FC = () => {
                       to={`/cybershield/dashboard?plan=${encodeURIComponent(plan.code)}`}
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053E2F] transition"
                     >
-                      Pay &amp; Activate <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {i18n.signInCta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>

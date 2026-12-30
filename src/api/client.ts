@@ -13,7 +13,7 @@ api.interceptors.request.use((config) => {
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
   const token = getTokenForPortal(portal);
-  if (token && config.headers) {
+  if (token && config.headers && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
