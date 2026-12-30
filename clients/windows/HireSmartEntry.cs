@@ -13,7 +13,7 @@ namespace WorkezzyLauncher
             Application.Run(new AppForm(
                 "Workezzy HireSmart",
                 "Launch HireSmart Recruiter Workspace or Candidate Portal in a desktop window.",
-                "https://www.workezzy.co.in/agency",
+                "https://www.workezzy.co.in/hiresmart/login",
                 "Recruiter Workspace",
                 "https://www.workezzy.co.in/candidate/login",
                 "Candidate Portal"

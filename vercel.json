@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    {"source": "/downloads/Workezzy-AI-Chiefs-Desktop.exe", "destination": "/downloads", "permanent": false},
+    {"source": "/downloads/Workezzy-HireSmart-Desktop.exe", "destination": "/downloads", "permanent": false},
+    {"source": "/downloads/Workezzy-CyberShield-Windows.exe", "destination": "/downloads", "permanent": false},
     {
       "source": "/privacy",
       "destination": "/privacy-policy",

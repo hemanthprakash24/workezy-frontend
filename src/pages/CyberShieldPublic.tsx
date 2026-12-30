@@ -308,13 +308,7 @@ export const CyberShieldPublic: React.FC = () => {
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/5 px-4 py-2.5 text-xs font-bold text-white">Android app pending release verification</span>
-                <a
-                  href="/downloads/Workezzy-CyberShield-Windows.exe"
-                  download="Workezzy-CyberShield-Windows.exe"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition"
-                >
-                  Download Windows companion preview (.exe)
-                </a>
+                <Link to="/downloads" className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition">Windows companion signing pending</Link>
                 <Link
                   to="/downloads"
                   className="text-xs font-bold text-[#D1FAE5] underline hover:text-white"

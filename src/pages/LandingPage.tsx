@@ -611,17 +611,11 @@ export const LandingPage: React.FC = () => {
               Explore Cyber THaD device tools
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
-              Lightweight installers for PCs, laptops, and mobile phones — or open AI Chiefs &amp; HireSmart in any browser.
+              Use AI Chiefs &amp; HireSmart in any browser. Windows installers are pending trusted publisher signing.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <a
-              href="/downloads/Workezzy-CyberShield-Windows.exe"
-              download="Workezzy-CyberShield-Windows.exe"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10162F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition"
-            >
-              <Monitor className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" /> Windows preview (.exe)
-            </a>
+            <Link to="/downloads" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10162F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition"><Monitor className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" /> Windows signing status</Link>
             <Link
               to="/downloads"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"

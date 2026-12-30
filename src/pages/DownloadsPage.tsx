@@ -37,8 +37,8 @@ const DIVISION_DOWNLOADS = [
     ],
     downloads: [
       {
-        label: 'Windows companion (.exe)',
-        meta: '42 KB - pairing companion',
+        label: 'Windows companion',
+        meta: 'Trusted signing pending',
         href: '/downloads/Workezzy-CyberShield-Windows.exe',
         fileName: 'Workezzy-CyberShield-Windows.exe',
         icon: Monitor,
@@ -81,8 +81,8 @@ const DIVISION_DOWNLOADS = [
     ],
     downloads: [
       {
-        label: 'Windows Desktop (.exe)',
-        meta: 'AI CEO + AI CSO',
+        label: 'Windows desktop launcher',
+        meta: 'Trusted signing pending',
         href: '/downloads/Workezzy-AI-Chiefs-Desktop.exe',
         fileName: 'Workezzy-AI-Chiefs-Desktop.exe',
         icon: Monitor,
@@ -117,8 +117,8 @@ const DIVISION_DOWNLOADS = [
     ],
     downloads: [
       {
-        label: 'Windows Desktop (.exe)',
-        meta: 'Recruiter + Candidate',
+        label: 'Windows desktop launcher',
+        meta: 'Trusted signing pending',
         href: '/downloads/Workezzy-HireSmart-Desktop.exe',
         fileName: 'Workezzy-HireSmart-Desktop.exe',
         icon: Monitor,
@@ -154,7 +154,7 @@ export const DownloadsPage: React.FC = () => {
   const handleInstallPwa = async () => {
     if (!installPrompt) {
       setInstallStatus(
-        'To install on Mobile/Desktop: open browser menu (⋮ or Share) and choose "Add to Home screen" or "Install Workezzy".',
+        'To install on Mobile/Desktop: open the browser menu (three dots or Share) and choose "Add to Home screen" or "Install Workezzy".',
       );
       return;
     }
@@ -172,7 +172,7 @@ export const DownloadsPage: React.FC = () => {
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
         title="Download Workezzy Apps — Cyber THaD, AI Chiefs & HireSmart"
-        description="Download separate Desktop and Mobile installers for Workezzy Cyber THaD, AI Chiefs, and HireSmart."
+        description="Open Workezzy products in your browser or install the web app; check native installer availability."
         canonicalPath="/downloads"
       />
 
@@ -186,7 +186,7 @@ export const DownloadsPage: React.FC = () => {
             Download Workezzy for Desktop &amp; Mobile
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-            Every Workezzy product — Cyber THaD, AI Chiefs, and HireSmart — has its own lightweight, separate download for Desktop and Mobile.
+            Open each product securely in your browser, or install the Workezzy web app. Windows native downloads are temporarily paused while publisher signing and release verification are completed.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -197,6 +197,7 @@ export const DownloadsPage: React.FC = () => {
               <Smartphone className="h-4 w-4" aria-hidden="true" /> Install Mobile / Desktop Web App
             </button>
           </div>
+          <p className="mx-auto mt-4 max-w-xl text-xs text-slate-300">Do not bypass Chrome or Windows security warnings. The web app is not a native endpoint protection service.</p>
           {installStatus && (
             <p className="mx-auto mt-3 max-w-xl rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs text-[#FDE68A]">
               {installStatus}
@@ -240,10 +241,29 @@ export const DownloadsPage: React.FC = () => {
 
                     <div className="mt-6 space-y-2.5">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Download Installers
+                        Open app or check installer status
                       </p>
+                      {div.id === 'cybershield' ? (
+                        <Link to="/cybershield/dashboard" className="flex w-full items-center justify-between rounded-xl bg-[#064E3B] px-4 py-3 text-xs font-bold text-white hover:bg-[#053E2F]"><span>Open Cyber THaD web tools</span><ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+                      ) : div.id === 'ai-chiefs' ? (
+                        <>
+                          <Link to="/ai-chiefs/login?workspace=ai-ceo" className="flex w-full items-center justify-between rounded-xl bg-[#4C1D95] px-4 py-3 text-xs font-bold text-white hover:bg-[#3E167A]"><span>Open AI CEO</span><ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+                          <Link to="/ai-chiefs/login?workspace=ai-cso" className="flex w-full items-center justify-between rounded-xl border border-violet-200 px-4 py-3 text-xs font-bold text-violet-800 hover:bg-violet-50"><span>Open AI Chief Sales Officer</span><ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+                        </>
+                      ) : (
+                        <>
+                          <Link to="/hiresmart/login" className="flex w-full items-center justify-between rounded-xl bg-[#1E3A8A] px-4 py-3 text-xs font-bold text-white hover:bg-[#1E40AF]"><span>Open HireSmart Recruiter</span><ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+                          <Link to="/candidate/login" className="flex w-full items-center justify-between rounded-xl border border-blue-200 px-4 py-3 text-xs font-bold text-blue-800 hover:bg-blue-50"><span>Open Candidate Portal</span><ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+                        </>
+                      )}
                       {div.downloads.map((dl) => {
                         const DlIcon = dl.icon;
+                        if(dl.fileName.endsWith('.exe')) return (
+                          <div key={dl.fileName} className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                            <span className="inline-flex items-center gap-2"><DlIcon className="h-4 w-4 shrink-0" aria-hidden="true"/>{dl.label}</span>
+                            <span className="text-right font-semibold">Signing pending</span>
+                          </div>
+                        );
                         if(dl.fileName === "workezzy-cybershield-android.apk") return <div key={dl.fileName} className="flex items-center justify-between rounded-xl border border-slate-300 px-4 py-3 text-xs text-slate-600"><span>{dl.label}</span><span>{dl.meta}</span></div>;
                         return (
                           <a

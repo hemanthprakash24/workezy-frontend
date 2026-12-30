@@ -13,9 +13,9 @@ namespace WorkezzyLauncher
             Application.Run(new AppForm(
                 "Workezzy AI Chiefs",
                 "Launch AI CEO or AI Chief Sales Officer in a dedicated desktop window.",
-                "https://www.workezzy.co.in/agency/ai-ceo",
+                "https://www.workezzy.co.in/ai-chiefs/login?workspace=ai-ceo",
                 "Open AI CEO",
-                "https://www.workezzy.co.in/agency/ai-cso",
+                "https://www.workezzy.co.in/ai-chiefs/login?workspace=ai-cso",
                 "Open AI CSO"
             ));
         }

@@ -16,3 +16,6 @@ Build-only validation:
 .\clients\windows\build-msix.ps1 -IdentityName Workezzy.CyberTHaD.Preview -Publisher "CN=Workezzy Preview Validation" -PublisherDisplayName "Workezzy Preview Validation" -PreviewValidationOnly
 ```
 This generates an isolated, unsigned preview package solely for structural verification. Do not distribute or install it as a release.
+
+## Other Workezzy Windows products
+The same packaging workflow supports `-Product AIChiefs` and `-Product HireSmart`. Each application requires its own reserved Store package identity and publisher values from Partner Center, and a separate certification submission. These desktop launchers open web workspaces, not offline native business engines. The public EXE download links are temporarily redirected to the download help page until trusted releases are available. No self-signed test packages should be published.
