@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bot, Briefcase, Package, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Bot, Briefcase, CheckCircle2, Layers, Package, ShieldCheck, Users } from 'lucide-react';
 import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 
 const PRODUCTS = [
@@ -8,6 +8,12 @@ const PRODUCTS = [
     id: 'cybershield',
     name: 'CyberShield',
     description: 'Protect your money and devices.',
+    audience: 'For Individuals, Families, Shops & Businesses',
+    highlights: [
+      'Scam call, WhatsApp link & UPI fraud protection',
+      'Device malware, ransomware & encrypted backups',
+      '6 Indian languages (English, Hindi, Tamil, Malayalam, Telugu, Kannada)',
+    ],
     to: '/cybershield',
     icon: ShieldCheck,
     iconBg: 'bg-emerald-50 text-emerald-700',
@@ -18,6 +24,12 @@ const PRODUCTS = [
     id: 'ai-chiefs',
     name: 'AI Chiefs',
     description: 'Run and grow your business.',
+    audience: 'For Founders, Sales Teams & Agencies',
+    highlights: [
+      'AI CEO for revenue targets, daily team pulse & escalations',
+      'AI Chief Sales Officer for CRM, follow-ups & recovery plans',
+      'Persistent automated monitoring with owner approval gates',
+    ],
     to: '/ai-chiefs',
     icon: Bot,
     iconBg: 'bg-amber-50 text-amber-700',
@@ -28,11 +40,38 @@ const PRODUCTS = [
     id: 'hiresmart',
     name: 'HireSmart',
     description: 'Find and hire the right people.',
+    audience: 'For Employers, Recruitment Agencies & Candidates',
+    highlights: [
+      'AI JD analysis & source-grounded competency matching',
+      'Candidate screening, talent search & verified shortlists',
+      'Pay-as-you-go Result-as-a-Service (RaaS) workflows',
+    ],
     to: '/hiresmart',
     icon: Briefcase,
     iconBg: 'bg-indigo-50 text-indigo-700',
     buttonClass: 'bg-indigo-600 hover:bg-indigo-700 text-white',
     borderClass: 'border-indigo-200 hover:border-indigo-300',
+  },
+] as const;
+
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Choose what you need',
+    detail: 'Pick CyberShield, AI Chiefs, HireSmart, or combine them in Workezzy Packages.',
+    icon: Layers,
+  },
+  {
+    step: '02',
+    title: 'Create your account & activate',
+    detail: 'Sign up as an individual, shop owner, business, or job seeker with transparent INR pricing.',
+    icon: Users,
+  },
+  {
+    step: '03',
+    title: 'Access your workspace anytime',
+    detail: 'Open only the products you use from My Products — no cluttered dashboards.',
+    icon: CheckCircle2,
   },
 ] as const;
 
@@ -70,6 +109,9 @@ export const LandingPage: React.FC = () => {
           <p className="mt-4 text-lg sm:text-2xl font-medium text-slate-300">
             Choose what you need.
           </p>
+          <p className="mt-3 mx-auto max-w-2xl text-sm sm:text-base text-slate-400">
+            Workezzy brings personal &amp; business cybersecurity, autonomous AI leadership, and smart recruitment into one simple platform.
+          </p>
         </div>
       </section>
 
@@ -90,9 +132,20 @@ export const LandingPage: React.FC = () => {
                   <h2 className="mt-5 text-2xl font-extrabold text-slate-900">
                     {product.name}
                   </h2>
-                  <p className="mt-2 text-base text-slate-600">
+                  <p className="mt-2 text-base font-medium text-slate-700">
                     {product.description}
                   </p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    {product.audience}
+                  </p>
+                  <ul className="mt-4 space-y-2 text-sm text-slate-600">
+                    {product.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-slate-400 mt-0.5" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <Link
@@ -116,6 +169,9 @@ export const LandingPage: React.FC = () => {
               <h2 className="text-xl font-extrabold text-slate-900">
                 More products. Better savings.
               </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Bundle CyberShield, AI Chiefs, and HireSmart in custom plans for individuals, shops, and teams.
+              </p>
             </div>
           </div>
 
@@ -125,6 +181,40 @@ export const LandingPage: React.FC = () => {
           >
             Explore Workezzy Packages <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+        </div>
+
+        {/* How Workezzy Works */}
+        <div className="mt-12 rounded-3xl border border-slate-200 bg-white p-8 sm:p-10 shadow-xs">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-extrabold text-slate-900">
+              How Workezzy works
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-slate-600">
+              Start with a single product or run all three together. Every division works independently so you never pay for tools you do not use.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {HOW_IT_WORKS.map((item) => {
+              const StepIcon = item.icon;
+              return (
+                <div key={item.step} className="rounded-2xl border border-slate-100 bg-slate-50/70 p-6">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Step {item.step}
+                    </span>
+                    <StepIcon className="h-5 w-5 text-slate-600" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-3 text-base font-bold text-slate-900">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    {item.detail}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Discreet Job Seeker Links */}
