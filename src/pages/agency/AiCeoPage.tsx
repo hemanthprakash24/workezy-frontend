@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HireSmartSidebar } from '../../components/HireSmartSidebar';
+import { AiChiefsSidebar } from '../../components/AiChiefsSidebar';
+import { useAuthStore } from '../../store/authStore';
 import { ExecutiveInsights } from '../../components/ExecutiveInsights';
 import { workezzy3Api } from '../../api/workezzy3Api';
 import { Brain, Target, CheckCircle2, AlertTriangle, ShieldAlert, MessageSquareWarning, Award } from 'lucide-react';
@@ -35,6 +36,10 @@ function computeLocalPlanPreview(
 }
 
 export const AiCeoPage: React.FC = () => {
+  const {user}=useAuthStore();
+  const independent=user?.productAccountType==='ai_chiefs_only';
+  const [employee,setEmployee]=useState({fullName:'',email:'',department:'',roleTitle:''});
+  const [rosterMsg,setRosterMsg]=useState('');
   const [dashboard, setDashboard] = useState<any>(null);
   const [previewPlan, setPreviewPlan] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +136,7 @@ export const AiCeoPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
-      <HireSmartSidebar />
+      <AiChiefsSidebar />
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -141,7 +146,7 @@ export const AiCeoPage: React.FC = () => {
             </h1>
             <p className="text-xs sm:text-sm text-[#64748B] mt-1">
               Executive overview of yearly targets, company pulse, Revenue Rescue, and AI CEO daily standup reviews. Manage team roster, requirement allotments, and growth rules in{' '}
-              <Link to="/agency/team-ops" className="text-indigo-600 font-semibold underline">Team Ops &amp; Targets</Link>.
+              {independent?<a href="#team-roster" className="text-indigo-600 font-semibold underline">Team roster</a>:<Link to="/agency/team-ops" className="text-indigo-600 font-semibold underline">Team Ops &amp; Targets</Link>}.
             </p>
           </div>
           <button
@@ -153,6 +158,15 @@ export const AiCeoPage: React.FC = () => {
           </button>
         </div>
 
+        {independent&&user?.role==='agency_admin'&&dashboard&&<section id="team-roster" className="rounded-2xl border border-violet-200 bg-white p-5 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">AI CEO team profiles</h2>
+          <p className="text-sm text-slate-600">Add employee profiles to manage goals. Independent employee sign-in is not yet available.</p>
+          <form className="grid gap-3 sm:grid-cols-2" onSubmit={async e=>{e.preventDefault();setRosterMsg('');try{await workezzy3Api.upsertAiCeoEmployee(employee);setEmployee({fullName:'',email:'',department:'',roleTitle:''});setRosterMsg('Employee profile saved.');await load();}catch(err:any){setRosterMsg(err?.response?.data?.message||'Unable to save employee profile.');}}}>
+            {(['fullName','email','department','roleTitle'] as const).map(key=><label key={key} className="text-sm font-semibold text-slate-700">{{fullName:'Full name',email:'Work email',department:'Department',roleTitle:'Role title'}[key]}<input required type={key==='email'?'email':'text'} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" value={employee[key]} onChange={e=>setEmployee(p=>({...p,[key]:e.target.value}))}/></label>)}
+            <button type="submit" className="rounded-lg bg-violet-700 px-3 py-2 text-sm font-bold text-white">Save employee profile</button>
+          </form><p role="status" className="text-sm text-slate-600">{rosterMsg}</p>
+        </section>}
+        {independent&&!dashboard&&error&&<Link to="/ai-chiefs?purchase=ai-ceo" className="inline-flex rounded-lg bg-violet-700 px-4 py-2 text-sm font-bold text-white">Review AI CEO subscription</Link>}
         {pulseSummary && (
           <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950 space-y-1.5">
             <div className="font-bold">
@@ -296,6 +310,7 @@ export const AiCeoPage: React.FC = () => {
                       {s.atsDiscrepancyReason && <div className="mt-0.5">Reason: {s.atsDiscrepancyReason}</div>}
                     </div>
                   )}
+                  {s.leadershipReply&&<div className="text-[11px] text-violet-900 bg-white/70 rounded p-1.5">Leadership reply: {s.leadershipReply}</div>}
                   {s.employeeReply ? (
                     <div className="text-[11px] text-slate-600 bg-white/70 rounded p-1.5">Reply: {s.employeeReply}</div>
                   ) : (s.ceoFeedbackType === 'question' || s.atsDiscrepancyCount !== 0) && (

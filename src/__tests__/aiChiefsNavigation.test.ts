@@ -13,6 +13,7 @@ describe('AI Chiefs dedicated login navigation', () => {
     expect(getAiChiefsLoginDestination('ai-cso','annual')).toBe('/agency/ai-cso');
     expect(getAiChiefsLoginDestination(null,'annual')).toBe('/ai-chiefs?purchase=ai-cso&period=annual');
     expect(getAiChiefsLoginDestination(null,null)).toBe('/ai-chiefs?purchase=ai-cso&period=monthly');
+    expect(getAiChiefsLoginDestination(null,'annual','ai-ceo')).toBe('/ai-chiefs?purchase=ai-ceo&period=annual');
   });
   it('never accepts arbitrary redirects', () => {
     expect(getAiChiefsLoginDestination('https://example.com','unexpected')).toBe('/ai-chiefs?purchase=ai-cso&period=monthly');

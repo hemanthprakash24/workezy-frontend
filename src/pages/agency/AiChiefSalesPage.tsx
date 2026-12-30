@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
-import { HireSmartSidebar } from '../../components/HireSmartSidebar';
+import { AiChiefsSidebar } from '../../components/AiChiefsSidebar';
 import {
   AlertTriangle,
   Bot,
@@ -36,7 +36,6 @@ export const AiChiefSalesPage: React.FC = () => {
   const [industry, setIndustry] = useState('Staffing & SaaS');
   const [annualTargetInr, setAnnualTargetInr] = useState(10000000);
   const [salesStrategy, setSalesStrategy] = useState('Outbound + Partner channel growth');
-  const [paymentRef, setPaymentRef] = useState('');
 
   // Target decomposition form
   const [targetUserId, setTargetUserId] = useState('');
@@ -113,19 +112,6 @@ export const AiChiefSalesPage: React.FC = () => {
       await loadData();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Failed to onboard workspace');
-    }
-  };
-
-  const handleActivate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setNotice(null);
-    try {
-      await api.post('/ai-cso/activate', { paymentReference: paymentRef });
-      setNotice('AI Chief Sales Officer subscription activated.');
-      await loadData();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to activate subscription');
     }
   };
 
@@ -254,9 +240,9 @@ export const AiChiefSalesPage: React.FC = () => {
   const isEntitled = workspace?.subscriptionStatus === 'active';
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <HireSmartSidebar />
-      <main className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="flex flex-col lg:flex-row min-h-screen bg-slate-50 text-slate-900">
+      <AiChiefsSidebar />
+      <main className="flex-1 min-w-0 w-full p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
@@ -369,30 +355,11 @@ export const AiChiefSalesPage: React.FC = () => {
               </button>
             </form>
 
-            <form onSubmit={handleActivate} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">2. Activate Paid AI CSO Subscription</h2>
-              <p className="text-xs text-slate-600">
-                100% paid plan ({formatInrFromPaise(configData?.pricing?.monthlyPricePaise || 399900)} / month). Enter
-                your payment reference after checkout to activate.
-              </p>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Payment Reference</label>
-                <input
-                  value={paymentRef}
-                  onChange={(e) => setPaymentRef(e.target.value)}
-                  required
-                  placeholder="PAY_RAZOR_..."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={!workspace}
-                className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
-              >
-                Activate Paid Subscription
-              </button>
-            </form>
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+              <h2 className="text-lg font-bold text-slate-900">2. Review paid AI CSO subscription</h2>
+              <p className="text-sm text-slate-600">Use official checkout to review the current price and taxes. Verified payment automatically activates your subscription. A manual payment reference is not required.</p>
+              <Link to="/ai-chiefs?purchase=ai-cso" className="inline-flex rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">Review plan and pay</Link>
+            </section>
           </div>
         ) : view === 'owner' && ownerDash ? (
           <div className="space-y-6">

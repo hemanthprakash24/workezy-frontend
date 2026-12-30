@@ -379,31 +379,6 @@ export const DEFAULT_PUBLISHED_PACKAGES: WorkezzyPackage[] = [
   },
 ];
 
-const PACKAGES_STORAGE_KEY = 'workezzy_packages_catalog_v1';
-
-export function loadPackagesCatalog(): WorkezzyPackage[] {
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const raw = window.localStorage.getItem(PACKAGES_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    }
-  } catch {}
-  return DEFAULT_PUBLISHED_PACKAGES;
-}
-
-export function savePackagesCatalog(packages: WorkezzyPackage[]): void {
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(PACKAGES_STORAGE_KEY, JSON.stringify(packages));
-    }
-  } catch {}
-}
-
 export function formatInr(amount: number): string {
   return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }

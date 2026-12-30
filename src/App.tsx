@@ -24,6 +24,7 @@ import { CandidateLogin } from './pages/candidate/CandidateLogin';
 import { BrowseJobs } from './pages/candidate/BrowseJobs';
 import { AgencyLogin } from './pages/agency/AgencyLogin';
 import { AiChiefsBusinessLogin } from './pages/AiChiefsBusinessLogin';
+import { AiChiefsPricingPage } from './pages/admin/AiChiefsPricingPage';
 import { FreeJobPosting } from './pages/agency/FreeJobPosting';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { DemoRecruiterWorkspace } from './pages/demo/DemoRecruiterWorkspace';
@@ -122,6 +123,7 @@ export const App: React.FC = () => {
             <Route path="/packages" element={<PackagesPublic />} />
             <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="/my-products" element={<MyProductsPage />} />
+            <Route path="/admin/ai-chiefs-pricing" element={<ProtectedRoute allowedRoles={['super_admin']}><AiChiefsPricingPage /></ProtectedRoute>} />
             <Route path="/admin/cybershield" element={<ProtectedRoute allowedRoles={['super_admin']}><CyberShieldAdmin /></ProtectedRoute>} />
             <Route
               path="/admin/packages"

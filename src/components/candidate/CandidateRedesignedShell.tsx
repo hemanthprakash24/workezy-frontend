@@ -392,7 +392,7 @@ export const CandidateRedesignedShell: React.FC<CandidateRedesignedShellProps> =
                   <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 transition">
                     <Upload className="h-4 w-4 text-emerald-400" />
                     {uploading ? 'Parsing...' : 'Update Resume'}
-                    <input type="file" accept=".pdf,.docx,.doc" onChange={onFileUpload} className="hidden" />
+                    <input type="file" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg" onChange={onFileUpload} className="hidden" />
                   </label>
                   {!candidate?.isProfileConfirmed && (
                     <button

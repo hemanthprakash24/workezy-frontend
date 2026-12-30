@@ -25,6 +25,7 @@ object CyberShieldApi {
         val url = URL(urlString)
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = method
+            instanceFollowRedirects = false
             connectTimeout = 10000
             readTimeout = 15000
             setRequestProperty("Accept", "application/json")
@@ -42,6 +43,22 @@ object CyberShieldApi {
         val text = if (stream != null) BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { it.readText() } else "{}"
         val json = runCatching { JSONObject(text) }.getOrElse { JSONObject().put("raw", text) }
         return code to json
+    }
+
+    private const val customerApi = "https://workezy-backend.onrender.com/api/cybershield/customer"
+
+    fun pairCustomerDevice(code: String): Pair<Int, JSONObject> {
+        require(code.matches(Regex("^[A-Za-z0-9_-]{43}$"))) { "Invalid pairing code" }
+        return request("POST", "$customerApi/device-activation", null, JSONObject().apply {
+            put("pairingCode", code)
+            put("platform", "android")
+            put("consent", true)
+        })
+    }
+    fun checkCustomerDevice(deviceId: String, credential: String): Pair<Int, JSONObject> {
+        java.util.UUID.fromString(deviceId)
+        require(credential.matches(Regex("^[A-Za-z0-9_-]{43}$")))
+        return request("POST", "$customerApi/devices/$deviceId/heartbeat", credential, JSONObject())
     }
 
     fun login(baseUrl: String, email: String, password: String): Pair<Int, JSONObject> {

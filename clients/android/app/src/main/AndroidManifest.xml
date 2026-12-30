@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="Workezzy CyberShield"
+        android:label="Workezzy Cyber THaD"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
 
@@ -27,6 +27,7 @@
 
         <service
             android:name=".CyberShieldVpnService"
+            android:enabled="false"
             android:exported="false"
             android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE">
@@ -40,6 +41,7 @@
 
         <service
             android:name=".CyberShieldCallScreeningService"
+            android:enabled="false"
             android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>
@@ -49,6 +51,7 @@
 
         <receiver
             android:name=".BootReceiver"
+            android:enabled="false"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

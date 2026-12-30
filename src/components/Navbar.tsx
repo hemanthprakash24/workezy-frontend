@@ -92,10 +92,10 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const isCandidateRoute = location.pathname.startsWith('/candidate');
-  const isAgencyRoute =
-    location.pathname.startsWith('/agency') || /^\/hiresmart\/(login|register)/.test(location.pathname);
+  const isAiChiefsRoute=/^\/agency\/ai-(ceo|cso)(\/|$)/.test(location.pathname)||location.pathname==='/ai-chiefs/login';
+  const isAgencyRoute = !isAiChiefsRoute && (location.pathname.startsWith('/agency') || /^\/hiresmart\/(login|register)/.test(location.pathname));
   const isAdminRoute = location.pathname.startsWith('/admin');
-  const isDedicatedPortal = isCandidateRoute || isAgencyRoute || isAdminRoute;
+  const isDedicatedPortal = isCandidateRoute || isAgencyRoute || isAdminRoute || isAiChiefsRoute;
 
   const handleLogout = () => {
     logout();
@@ -145,10 +145,10 @@ export const Navbar: React.FC = () => {
 
               {(user.role === 'agency_admin' || user.role === 'recruiter') && (
                 <Link
-                  to="/agency"
+                  to={isAiChiefsRoute||user.productAccountType==='ai_chiefs_only'?'/my-products':'/agency'}
                   className="flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-indigo-800 hover:bg-indigo-100 transition"
                 >
-                  <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> HireSmart Workspace
+                  <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> {isAiChiefsRoute||user.productAccountType==='ai_chiefs_only'?'AI Chiefs Workspace':'HireSmart Workspace'}
                 </Link>
               )}
 
@@ -180,6 +180,8 @@ export const Navbar: React.FC = () => {
             <div className="hidden items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/60 px-3 py-1 font-semibold text-xs text-emerald-800 md:flex">
               <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate Portal
             </div>
+          ) : isAiChiefsRoute ? (
+            <div className="hidden items-center gap-1.5 rounded-lg bg-violet-50 border border-violet-200 px-3 py-1 font-semibold text-xs text-violet-800 md:flex">AI Chiefs Workspace</div>
           ) : isAgencyRoute ? (
             <div className="hidden items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-xs text-indigo-800 md:flex">
               <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> HireSmart Workspace
@@ -301,7 +303,7 @@ export const Navbar: React.FC = () => {
                 </span>
                 <span className="whitespace-nowrap rounded bg-slate-200 px-1.5 py-0.5 font-medium text-slate-700">
                   {user.role === 'agency_admin'
-                    ? 'Agency Admin'
+                    ? (user.productAccountType==='ai_chiefs_only'?'Business Owner':'Agency Admin')
                     : user.role === 'super_admin'
                     ? 'Super Admin'
                     : user.role === 'recruiter'

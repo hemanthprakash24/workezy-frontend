@@ -8,6 +8,7 @@ import { MyProductsPage } from '../pages/MyProductsPage';
 import { PackageBuilderPage } from '../pages/admin/PackageBuilderPage';
 import {
   PACKAGE_CATEGORIES,
+  DEFAULT_PUBLISHED_PACKAGES,
   syncPricingFromDiscounted,
   syncPricingFromPercent,
   syncPricingFromRegular,
@@ -94,7 +95,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
   it('renders /packages with all 7 category filters, regular vs discounted price, savings, billing period, and comparison', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/packages']}>
-        <PackagesPublic />
+        <PackagesPublic initialPackages={DEFAULT_PUBLISHED_PACKAGES} />
       </MemoryRouter>,
     );
 

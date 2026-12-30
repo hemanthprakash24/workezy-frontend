@@ -17,7 +17,8 @@ import {
   Users,
   Volume2,
 } from 'lucide-react';
-import api from '../../api/client';
+import api from '../../api/cyberCustomerApi';
+import {clearCyberCustomerSession,getCyberCustomerSession,onCyberCustomerSessionChange,saveCyberCustomerSession} from '../../store/cyberCustomerSession';
 import { getCyberQuote, getCyberPaymentStatus, openCyberCheckout, type CyberQuote } from '../../utils/cyberCustomerCheckout';
 import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
 import { translateDashboardText } from '../../data/cyberDashboardText';
@@ -46,6 +47,9 @@ export interface CustomerDevice {
   label: string;
   kind: 'mobile' | 'computer';
   enrolledAt?: string;
+  status?: 'pairing_pending' | 'connected' | 'not_connected';
+  platform?: string | null;
+  lastSeenAt?: string | null;
 }
 
 export interface CustomerDashboardData {
@@ -262,7 +266,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [params] = useSearchParams();
   const selectedPlan = DEFAULT_PLANS.find(plan => plan.code === params.get('plan'));
   const [authTab, setAuthTab] = useState<'login' | 'register'>(() => selectedPlan ? 'register' : 'login');
-  const [customerToken, setCustomerToken] = useState('');
+  const [customerToken, setCustomerToken] = useState(()=>getCyberCustomerSession());
   const [dashboard, setDashboard] = useState<CustomerDashboardData | null>(null);
   const [quote, setQuote] = useState<CyberQuote|null>(null);
   const [checkoutAccepted, setCheckoutAccepted] = useState(false);
@@ -284,6 +288,8 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [regReferralCode, setRegReferralCode] = useState('');
 
   const [deviceLabel, setDeviceLabel] = useState('');
+  const [devicePairing,setDevicePairing] = useState<{deviceId:string;pairingCode:string;expiresAt:string}|null>(null);
+  const [deviceBusy,setDeviceBusy] = useState(false);
   const [deviceKind, setDeviceKind] = useState<'mobile' | 'computer'>('mobile');
   const [inviteEmail, setInviteEmail] = useState('');
   const [dashMsg, setDashMsg] = useState('');
@@ -333,10 +339,21 @@ export const CyberShieldDashboardPage: React.FC = () => {
       const res = await api.get<CustomerDashboardData>('/cybershield/customer/dashboard', {
         headers: { Authorization: `Bearer ${token}` },
       });
-      setDashboard(res.data);
+      if(getCyberCustomerSession()===token)setDashboard(res.data);
     } catch (err) {
-      setDashErr(translate(getErrMsg(err, 'Unable to load dashboard.')));
+      if(getCyberCustomerSession()===token){setDashboard(null);setDashErr(translate(getErrMsg(err, 'Unable to load dashboard.')));}
     }
+  };
+
+  useEffect(()=>onCyberCustomerSessionChange(()=>{setDashboard(null);setCustomerToken(getCyberCustomerSession());}),[]);
+  useEffect(()=>{
+    setDashboard(null);setQuote(null);setDevicePairing(null);setPendingOrderId('');setRequestId('');
+    setCheckoutAccepted(false);setCheckoutBusy(false);setPurchaseError('');setDashMsg('');setDashErr('');
+    if(customerToken)void loadDashboard(customerToken);
+  },[customerToken]);
+  const signOutCustomer=()=>{
+    clearCyberCustomerSession(customerToken);setCustomerToken('');setLoginPassword('');setRegPassword('');
+    setAuthError('');setAuthNotice('');setAuthTab('login');
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -349,9 +366,10 @@ export const CyberShieldDashboardPage: React.FC = () => {
         email: loginEmail,
         password: loginPassword,
       });
+      if(!saveCyberCustomerSession(res.data.token))throw new Error('Unable to establish Cyber THaD session.');
       setCustomerToken(res.data.token);
       setAuthNotice(translateDashboardText(lang, 'Signed in successfully.', 'வெற்றிகரமாக உள்நுழைந்துள்ளீர்கள்.'));
-      await loadDashboard(res.data.token);
+      setLoginPassword('');setRegPassword('');
     } catch (err) {
       setAuthError(translate(getErrMsg(err, 'Invalid email or password.'), 'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.'));
     } finally {
@@ -372,11 +390,12 @@ export const CyberShieldDashboardPage: React.FC = () => {
         accountType: regAccountType,
         ...(regReferralCode.trim() ? { partnerReferralCode: regReferralCode.trim().toUpperCase() } : {}),
       });
+      if(!saveCyberCustomerSession(res.data.token))throw new Error('Unable to establish Cyber THaD session.');
       setCustomerToken(res.data.token);
       setAuthNotice(
         translateDashboardText(lang, 'Account registered. Paid activation is required to enable device enrollment.', 'கணக்கு பதிவு செய்யப்பட்டது. சாதனங்களைச் சேர்க்க கட்டணத் திட்டத்தை செயல்படுத்தவும்.'),
       );
-      await loadDashboard(res.data.token);
+      setLoginPassword('');setRegPassword('');
     } catch (err) {
       setAuthError(translate(getErrMsg(err, 'Registration failed.'), 'பதிவு தோல்வியடைந்தது.'));
     } finally {
@@ -386,21 +405,33 @@ export const CyberShieldDashboardPage: React.FC = () => {
 
   const handleEnrolDevice = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerToken) return;
+    if (!customerToken || deviceBusy) return;
+    setDeviceBusy(true); setDevicePairing(null);
     setDashErr('');
     setDashMsg('');
     try {
-      await api.post(
+      const result = await api.post<{deviceId:string;pairingCode:string;expiresAt:string}>(
         '/cybershield/customer/devices',
         { label: deviceLabel, kind: deviceKind },
         { headers: { Authorization: `Bearer ${customerToken}` } },
       );
+      setDevicePairing(result.data);
       setDeviceLabel('');
-      setDashMsg(translateDashboardText(lang, 'Device added successfully.', 'சாதனம் வெற்றிகரமாகச் சேர்க்கப்பட்டது.'));
+      setDashMsg(translate('Pairing code created. Connect the app to finish enrollment.'));
       await loadDashboard(customerToken);
     } catch (err) {
       setDashErr(translate(getErrMsg(err, 'Could not add device.'), 'சாதனத்தைச் சேர்க்க முடியவில்லை.'));
     }
+    finally { setDeviceBusy(false); }
+  };
+  const removeCustomerDevice = async (id:string) => {
+    if (!customerToken || deviceBusy) return;
+    setDeviceBusy(true); setDashErr(''); setDashMsg('');
+    try {
+      await api.delete('/cybershield/customer/devices/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+customerToken}});
+      if(devicePairing?.deviceId===id)setDevicePairing(null);
+      await loadDashboard(customerToken);
+    } catch(err){setDashErr(translate(getErrMsg(err,'Could not remove device.')));} finally {setDeviceBusy(false);}
   };
 
   const handleFamilyInvite = async (e: React.FormEvent) => {
@@ -477,15 +508,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
 
   const handleSos = () => {
     setSosAck(translate('Call 1930 immediately and report at cybercrime.gov.in.'));
-    if (customerToken) {
-      api
-        .post(
-          '/cybershield/sos',
-          { incidentType: 'upi_fraud', summary: 'Emergency SOS 1930 triggered' },
-          { headers: { Authorization: `Bearer ${customerToken}` } },
-        )
-        .catch(() => {});
-    }
+    // Emergency instructions are local; agency incident routes do not accept customer credentials.
   };
 
   return (
@@ -692,6 +715,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
               <h2 className="text-lg font-extrabold text-slate-900">{t.accountHeading}</h2>
             </div>
 
+            {customerToken && <button type="button" onClick={signOutCustomer} className="text-sm font-semibold text-emerald-700 underline">{translate('Sign out of Cyber THaD')}</button>}
             {!customerToken && (
               <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
                 <button
@@ -723,7 +747,9 @@ export const CyberShieldDashboardPage: React.FC = () => {
           {authError && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">{authError}</p>}
           {authNotice && <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800">{authNotice}</p>}
 
-          {!customerToken ? (
+          {customerToken && !dashboard ? (
+            <div className="space-y-2"><p role="status" className="text-sm text-slate-600">{translate('Checking Cyber THaD account access...')}</p>{dashErr && <p role="alert" className="text-sm text-rose-700">{dashErr}</p>}<button type="button" onClick={()=>loadDashboard(customerToken)} className="text-sm text-emerald-700 underline">{translate('Retry account check')}</button></div>
+          ) : !customerToken ? (
             authTab === 'login' ? (
               <form onSubmit={handleLogin} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <div>
@@ -851,6 +877,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                       required
                       value={deviceLabel}
                       onChange={(e) => setDeviceLabel(e.target.value)}
+                      maxLength={80}
                       placeholder={t.deviceName}
                       className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
                     />
@@ -864,11 +891,13 @@ export const CyberShieldDashboardPage: React.FC = () => {
                     </select>
                     <button
                       type="submit"
-                      disabled={!hasActiveSubscription} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                      disabled={!hasActiveSubscription || deviceBusy || !!dashboard && dashboard.devices.length >= dashboard.deviceLimit} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 cursor-pointer disabled:opacity-50"
                     >
                       {t.addDevice}
                     </button>
                   </div>
+                  <p className="text-xs text-slate-600">{translate('Device name is only a label; any name is allowed.')} {dashboard?.devices.length ?? 0}/{dashboard?.deviceLimit ?? 0}</p>
+                  {devicePairing && <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2"><p className="text-sm font-semibold">{translate('Copy this one-time code into the Cyber THaD app within 10 minutes.')}</p><code className="block break-all select-all text-sm">{devicePairing.pairingCode}</code><p className="text-xs text-slate-600">{translate('Keep the code private. Pairing is not proof of active protection.')}</p><Link className="underline text-xs text-emerald-800" to="/downloads">{translate('Download device apps')}</Link><button type="button" onClick={()=>loadDashboard(customerToken)} className="block text-xs underline">{translate('Refresh device status')}</button></div>}
                 </form>
 
                 <div className="space-y-3 rounded-2xl border border-slate-200 p-4">
@@ -903,12 +932,15 @@ export const CyberShieldDashboardPage: React.FC = () => {
               </div>
 
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 mb-2">{t.enrolledDevices}</h3>
+                <h3 className="text-sm font-extrabold text-slate-900 mb-2">{translate('Devices and connection status')}</h3>
                 {dashboard?.devices && dashboard.devices.length > 0 ? (
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {dashboard.devices.map((d) => (
                       <li key={d.id} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium">
-                        {d.label} ({d.kind === 'mobile' ? t.mobileOpt : t.computerOpt})
+                        <div>{d.label} ({d.kind === 'mobile' ? t.mobileOpt : t.computerOpt})</div>
+                        <p className="text-xs text-slate-600">{translate(d.status==='connected'?'Connected (not proof of protection)':d.status==='pairing_pending'?'Awaiting app connection':'Not connected')}</p>
+                        {d.lastSeenAt && <p className="text-xs text-slate-500">{new Date(d.lastSeenAt).toLocaleString()}</p>}
+                        <button type="button" disabled={deviceBusy} onClick={()=>removeCustomerDevice(d.id)} className="text-xs text-rose-700 underline mt-1">{translate('Remove device')}</button>
                       </li>
                     ))}
                   </ul>

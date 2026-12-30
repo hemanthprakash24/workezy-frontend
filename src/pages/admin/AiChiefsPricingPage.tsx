@@ -1,0 +1,17 @@
+import React,{useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import api from '../../api/client';
+
+type Pricing={monthlyPricePaise:number;annualPricePaise:number;maxEmployees?:number};
+type Chief='ai-ceo'|'ai-cso';
+function PriceEditor({sku,label}:{sku:Chief;label:string}){
+ const [pricing,setPricing]=useState<Pricing|null>(null);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');
+ async function refresh(){setBusy(true);setMsg('');try{const r=await api.get('/'+sku+'/admin/pricing');if(!r.data?.pricing)throw Error('Missing pricing');setPricing(r.data.pricing);}catch(e:any){setMsg(e?.response?.data?.message||'Unable to load stored prices.');setPricing(null);}finally{setBusy(false);}}
+ useEffect(()=>{void refresh();},[sku]);
+ async function save(e:React.FormEvent){e.preventDefault();if(!pricing||busy)return;const {monthlyPricePaise,annualPricePaise,maxEmployees}=pricing;if(![monthlyPricePaise,annualPricePaise].every(n=>Number.isSafeInteger(n)&&n>=100)||sku==='ai-ceo'&&(!Number.isSafeInteger(maxEmployees)||maxEmployees!<1||maxEmployees!>1000)){setMsg('Enter positive INR prices and a valid employee limit.');return;}setBusy(true);setMsg('');try{const r=await api.put('/'+sku+'/admin/pricing',{monthlyPricePaise,annualPricePaise,...(sku==='ai-ceo'?{maxEmployees}:{})});setPricing(r.data.pricing);setMsg('Saved. New quotes use the updated price.');}catch(e:any){setMsg(e?.response?.data?.message||'Unable to save pricing.');}finally{setBusy(false);}}
+ return <section className="rounded-2xl border bg-white p-5 space-y-4"><h2 className="text-xl font-bold">{label}</h2>{pricing?<form onSubmit={save} className="grid gap-4">
+ {(['monthlyPricePaise','annualPricePaise'] as const).map(key=><label key={key} className="text-sm font-semibold">{key==='monthlyPricePaise'?'Monthly price (INR before GST)':'Annual price (INR before GST)'}<input type="number" min="1" step="0.01" required value={pricing[key]/100} onChange={e=>setPricing({...pricing,[key]:Math.round(Number(e.target.value)*100)})} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"/></label>)}
+ {sku==='ai-ceo'&&<label className="text-sm font-semibold">Maximum employee profiles<input type="number" min="1" max="1000" step="1" required value={pricing.maxEmployees??''} onChange={e=>setPricing({...pricing,maxEmployees:Number(e.target.value)})} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"/></label>}
+ <button disabled={busy} type="submit" className="rounded-lg bg-violet-700 text-white font-semibold px-4 py-2 disabled:opacity-50">Save {label} prices</button></form>:<button type="button" disabled={busy} onClick={refresh} className="rounded-lg border p-2">{busy?'Loading...':'Retry loading prices'}</button>}<p role="status" className="text-sm text-slate-600">{msg}</p></section>;
+}
+export function AiChiefsPricingPage(){return <main className="mx-auto max-w-5xl p-6 space-y-6"><nav className="flex flex-wrap gap-3 text-sm font-semibold text-violet-700"><Link to="/admin">Super Admin</Link><Link to="/admin/packages">Bundle catalogue</Link></nav><h1 className="text-3xl font-extrabold">AI Chiefs standalone pricing</h1><p className="text-slate-600">Set separate monthly and annual prices. Changes affect new quotes only; paid terms are preserved. Checkout availability is managed separately from pricing.</p><div className="grid gap-5 md:grid-cols-2"><PriceEditor sku="ai-ceo" label="AI CEO"/><PriceEditor sku="ai-cso" label="AI Chief Sales Officer"/></div></main>;}

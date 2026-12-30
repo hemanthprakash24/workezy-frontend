@@ -8,6 +8,7 @@ export interface User {
   fullName: string;
   role: 'candidate' | 'recruiter' | 'agency_admin' | 'super_admin';
   agencyId?: string;
+  productAccountType?: 'hiresmart' | 'ai_chiefs_only';
   candidateId?: string;
 }
 

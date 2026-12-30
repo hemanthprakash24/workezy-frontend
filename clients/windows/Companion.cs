@@ -15,19 +15,90 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 class Companion : Form {
-    const string Instructions = "Read system drive BitLocker status, Windows Firewall, and Automatic Updates. Invoke Windows Defender scan, verify signed rule bundles, and send HTTPS enrolment/heartbeat when signed in.";
+    const string Instructions = "Check local BitLocker, update and firewall status, or request a Windows Defender Quick Scan. This companion does not provide continuous protection. Pair with your active Cyber THaD subscription below.";
     readonly TextBox output = new TextBox { Left = 20, Top = 182, Width = 410, ReadOnly = true };
+    readonly TextBox pairingCode = new TextBox { Left = 20, Top = 254, Width = 410, UseSystemPasswordChar = true };
+    readonly Button pair = new Button { Left = 20, Top = 286, Width = 180, Height = 36, Text = "Pair this device" };
+    readonly Button check = new Button { Left = 215, Top = 286, Width = 215, Height = 36, Text = "Check connection" };
+    readonly Label connection = new Label { Left = 20, Top = 334, Width = 410, Height = 48, Text = "Not checked. A connection is not proof of protection." };
+    bool connectionBusy;
+    const string CustomerApi = "https://workezy-backend.onrender.com/api/cybershield/customer";
+    static string CredentialPath() {
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Workezzy", "CyberTHaD", "device.dat");
+    }
+    class PairingData { public string deviceId {get;set;} public string deviceCredential {get;set;} }
+    static void SaveCredential(PairingData data) {
+        string path = CredentialPath();
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var json = new JavaScriptSerializer().Serialize(data);
+        var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(json), null, DataProtectionScope.CurrentUser);
+        File.WriteAllBytes(path, bytes);
+    }
+    static PairingData ReadCredential() {
+        string path = CredentialPath();
+        if (!File.Exists(path)) return null;
+        var raw = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
+        return new JavaScriptSerializer().Deserialize<PairingData>(Encoding.UTF8.GetString(raw));
+    }
+    static async Task<PairingData> PairCustomerDeviceAsync(string code) {
+        if (code.Length != 43 || code.Any(c => !(char.IsLetterOrDigit(c) || c == '-' || c == '_'))) throw new ArgumentException("Invalid pairing code.");
+        var json = new JavaScriptSerializer().Serialize(new {pairingCode=code,platform="windows",consent=true});
+        using (var client = CreateHttpsClient(null))
+        using (var content = new StringContent(json, Encoding.UTF8, "application/json")) {
+            var resp=await client.PostAsync(CustomerApi+"/device-activation",content);
+            if(!resp.IsSuccessStatusCode) throw new InvalidOperationException("Unable to pair. Verify code, platform and subscription.");
+            var data=new JavaScriptSerializer().Deserialize<PairingData>(await resp.Content.ReadAsStringAsync());
+            if(data==null || string.IsNullOrEmpty(data.deviceId) || string.IsNullOrEmpty(data.deviceCredential)) throw new InvalidOperationException("Invalid activation response.");
+            return data;
+        }
+    }
+    static async Task<bool> CheckCustomerDeviceAsync(PairingData data) {
+        if(data==null)return false;
+        Guid id;
+        if(!Guid.TryParse(data.deviceId,out id))return false;
+        using(var client=CreateHttpsClient(data.deviceCredential))
+        using(var content=new StringContent("{}",Encoding.UTF8,"application/json")) {
+            var resp=await client.PostAsync(CustomerApi+"/devices/"+id.ToString()+"/heartbeat",content);
+            return resp.IsSuccessStatusCode;
+        }
+    }
     readonly Button read = new Button { Left = 20, Top = 120, Width = 180, Height = 40, Text = "Read settings locally" };
     readonly Button scanBtn = new Button { Left = 215, Top = 120, Width = 215, Height = 40, Text = "Run Defender Quick Scan" };
 
     Companion() {
-        Text = "Workezzy CyberShield · Windows";
-        ClientSize = new System.Drawing.Size(460, 250);
+        Text = "Workezzy Cyber THaD - Windows companion";
+        ClientSize = new System.Drawing.Size(460, 405);
         AutoScaleMode = AutoScaleMode.Dpi;
         Controls.Add(new Label { Text = Instructions, Left = 20, Top = 22, Width = 410, Height = 90 });
         Controls.Add(output);
         Controls.Add(read);
         Controls.Add(scanBtn);
+        Controls.Add(new Label {Left=20,Top=228,Width=410,Height=24,Text="One-time pairing code from your paid customer dashboard:"});
+        Controls.Add(pairingCode);
+        Controls.Add(pair);
+        Controls.Add(check);
+        Controls.Add(connection);
+        pair.Click += async (s,e) => {
+            if(connectionBusy)return;
+            string code=pairingCode.Text.Trim();
+            pairingCode.Clear();
+            if(MessageBox.Show("Connect this computer to your Cyber THaD account? Device connection status will be sent; personal files will not be uploaded.", "Connect Cyber THaD",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+            connectionBusy=true;pair.Enabled=false;check.Enabled=false;
+            try {
+                var data=await PairCustomerDeviceAsync(code);
+                SaveCredential(data);
+                connection.Text="Device connected. Pairing does not verify protection.";
+            } catch {connection.Text="Pairing failed. Check the code, subscription or connection.";}
+            finally {connectionBusy=false;pair.Enabled=true;check.Enabled=true;}
+        };
+        check.Click += async (s,e) => {
+            if(connectionBusy)return;
+            connectionBusy=true;pair.Enabled=false;check.Enabled=false;
+            try {
+                connection.Text=await CheckCustomerDeviceAsync(ReadCredential())?"Subscription and connection verified.":"Not connected or subscription inactive.";
+            } catch { connection.Text="Unable to verify connection."; }
+            finally {connectionBusy=false;pair.Enabled=true;check.Enabled=true;}
+        };
 
         read.Click += async (s, e) => {
             read.Enabled = false;
@@ -344,7 +415,7 @@ class Companion : Form {
 
     static HttpClient CreateHttpsClient(string token) {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(15) };
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         if (!string.IsNullOrWhiteSpace(token)) {
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
@@ -397,7 +468,8 @@ class Companion : Form {
                 && Encode(null, null, null).StartsWith("Settings unavailable");
             string payload = CanonicalBundlePayload(2, "2099-01-01T00:00:00Z", new[] { "B.example", "a.example" }, new[] { "203.0.113.1" });
             bool canonicalOk = payload == "2|2099-01-01T00:00:00Z|a.example,b.example|203.0.113.1";
-            return (postureOk && canonicalOk) ? 0 : 1;
+            bool endpointOk = CustomerApi.StartsWith("https://") && CustomerApi.EndsWith("/cybershield/customer");
+            return (postureOk && canonicalOk && endpointOk) ? 0 : 1;
         }
         Application.EnableVisualStyles();
         Application.Run(new Companion());

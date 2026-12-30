@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Package, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
@@ -13,17 +13,18 @@ const PACKAGE_FAQS: FaqItem[] = [
   },
   {
     q: 'Can I switch or upgrade my bundle later?',
-    a: 'Yes. You can manage active divisions from My Products or contact support for custom enterprise bundles.',
+    a: 'You can contact support for custom enterprise bundles. Online bundle checkout opens only after independent product activation is verified.',
   },
 ];
 import {
   formatInr,
-  loadPackagesCatalog,
+
   PACKAGE_CATEGORIES,
   PackageCategory,
   WORK_DIVISIONS,
   WorkezzyPackage,
 } from '../data/workezzyCatalog';
+import { packagesApi } from '../api/packagesApi';
 
 interface PackagesPublicProps {
   initialPackages?: WorkezzyPackage[];
@@ -42,15 +43,26 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
 
 
 
-  const handlePayPackage = (pkg: WorkezzyPackage) => {
-    setPayingPkgId(pkg.id);
-    setPayFeedback(pkg.name + ' — ' + formatInr(pkg.discountedPriceInr) + ' (' + pkg.billingPeriod + '). Bundle checkout is not yet available. No payment has been taken.');
-  };
-  const allPackages = useMemo(
-    () => (initialPackages ?? loadPackagesCatalog()).filter((p) => p.status === 'published'),
-    [initialPackages],
-  );
+  const [serverPackages,setServerPackages]=useState<WorkezzyPackage[]>([]);
+  const [loading,setLoading]=useState(!initialPackages);
+  const [catalogError,setCatalogError]=useState('');
+  useEffect(()=>{
+    if(initialPackages)return;
+    let cancelled=false;
+    setLoading(true);
+    packagesApi.publicList().then(rows=>{if(!cancelled){setServerPackages(rows);setLoading(false);}})
+      .catch(()=>{if(!cancelled){setCatalogError('Catalogue temporarily unavailable. Please try again later.');setLoading(false);}});
+    return ()=>{cancelled=true;};
+  },[initialPackages]);
 
+  const handlePayPackage=async(pkg:WorkezzyPackage)=>{
+    setPayingPkgId(pkg.id);setPayFeedback('Checking the current server quote...');
+    try{
+      const quote=await packagesApi.quote(pkg.id);
+      setPayFeedback(pkg.name+' - INR '+(quote.totalPayablePaise/100).toFixed(2)+' inclusive of GST. '+quote.checkoutReason);
+    }catch(e:any){setPayFeedback(e?.response?.data?.message||'Server quote unavailable. No payment has been taken.');}
+  };
+  const allPackages=useMemo(()=>(initialPackages??serverPackages).filter(p=>p.status==='published'),[initialPackages,serverPackages]);
   const filteredPackages = useMemo(() => {
     if (selectedCategory === 'All') return allPackages;
     return allPackages.filter((pkg) => pkg.category === selectedCategory);
@@ -75,7 +87,7 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
             Packages Built for Life &amp; Business
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-300">
-            Bundle Cyber THaD, AI Chiefs, and HireSmart with transparent regular vs discounted pricing, guaranteed bundle savings, and clear billing periods.
+            Bundle Cyber THaD, AI Chiefs, and HireSmart with transparent regular vs discounted pricing, configured bundle savings, and clear billing periods.
           </p>
         </div>
       </section>
@@ -109,7 +121,7 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
             {payFeedback}
           </div>
         )}
-        {filteredPackages.length === 0 ? (
+        {loading ? (<p role="status" className="p-6">Loading approved packages...</p>) : catalogError ? (<p role="alert" className="p-6 text-red-700">{catalogError}</p>) : filteredPackages.length === 0 ? (
           <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
             No published packages in the {selectedCategory} category yet.
           </div>

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { jobsApi } from '../../api/jobsApi';
 import { candidateApi } from '../../api/candidateApi';
+import api from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
 import { SeoHead, PREFERRED_ORIGIN } from '../../components/SeoHead';
 
@@ -84,6 +85,7 @@ export const BrowseJobs: React.FC = () => {
   const [applicationNotes, setApplicationNotes] = useState('');
   const [consentScope, setConsentScope] = useState<'requirement_only' | 'public_to_agencies'>('requirement_only');
   const [applying, setApplying] = useState(false);
+  const [intelligentCreditsAvailable,setIntelligentCreditsAvailable]=useState(false);
   const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
   const [applicationSuccessMsg, setApplicationSuccessMsg] = useState<string | null>(null);
 
@@ -123,9 +125,8 @@ export const BrowseJobs: React.FC = () => {
         .then((res) => {
           if (res.data.success) {
             const cand = res.data.candidate;
-            const skillNames = Array.isArray(res.data.skills)
-              ? res.data.skills.map((s: any) => String(s.skillName || '').toLowerCase()).filter(Boolean)
-              : [];
+            const skillRows = Array.isArray(res.data.skills?.all) ? res.data.skills.all : Array.isArray(res.data.skills) ? res.data.skills : [];
+            const skillNames = [...new Set<string>(skillRows.map((s: any) => String(s.skillName || '').trim().toLowerCase()).filter(Boolean))];
             setCandidateProfile({
               skills: skillNames,
               title: String(cand?.currentTitle || '').toLowerCase(),
@@ -140,28 +141,29 @@ export const BrowseJobs: React.FC = () => {
   const computeResumeRelevance = (job: PublicJob): number => {
     if (!candidateProfile) return 0;
     let score = 0;
-    const jobText = `${job.title} ${job.description}`.toLowerCase();
-    const jobSkills = (job.skills || []).map((s) => s.skillName.toLowerCase());
-
-    for (const cs of candidateProfile.skills) {
-      if (!cs) continue;
-      if (jobSkills.some((js) => js === cs || js.includes(cs) || cs.includes(js))) {
-        score += 20;
-      } else if (jobText.includes(cs)) {
-        score += 10;
+    const jobText = String(job.title + ' ' + (job.description || '')).toLowerCase();
+    const jobSkills = [...new Set((job.skills || []).map((s) => s.skillName.trim().toLowerCase()).filter(Boolean))];
+    const candidateSkills=new Set(candidateProfile.skills);
+    const containsTerm = (text:string,term:string) => {
+      const haystack=text.toLowerCase();
+      let index=haystack.indexOf(term.toLowerCase());
+      while(index>=0){
+        const before=haystack[index-1]||'', after=haystack[index+term.length]||'';
+        if(!/[a-z0-9]/.test(before)&&!/[a-z0-9]/.test(after)) return true;
+        index=haystack.indexOf(term.toLowerCase(),index+1);
       }
+      return false;
+    };
+    if(jobSkills.length){
+      score += Math.round(70 * jobSkills.filter(skill=>candidateSkills.has(skill)).length / jobSkills.length);
+    } else {
+      score += Math.min(50,candidateProfile.skills.filter(skill=>containsTerm(jobText,skill)).length*10);
     }
-
-    if (candidateProfile.title) {
-      const titleTokens = candidateProfile.title.split(/\s+/).filter((t) => t.length >= 3);
-      for (const tok of titleTokens) {
-        if (job.title.toLowerCase().includes(tok)) score += 12;
-      }
+    if(candidateProfile.title){
+      const tokens=candidateProfile.title.split(/\s+/).filter(t=>t.length>=3);
+      score+=tokens.length?Math.round(20*tokens.filter(t=>containsTerm(job.title,t)).length/tokens.length):0;
     }
-
-    if (candidateProfile.city && job.location && job.location.toLowerCase().includes(candidateProfile.city)) {
-      score += 8;
-    }
+    if(candidateProfile.city && job.location && job.location.toLowerCase().includes(candidateProfile.city)) score+=10;
 
     return Math.min(100, score);
   };
@@ -202,13 +204,12 @@ export const BrowseJobs: React.FC = () => {
       const res = await jobsApi.getPublicJobs(params);
       if (res.data.success) {
         let list: PublicJob[] = res.data.jobs || [];
-        if (sortBy === 'relevant' && candidateProfile) {
-          list = [...list]
-            .sort((a, b) => computeResumeRelevance(b) - computeResumeRelevance(a))
-            .slice(0, 12);
+        if (sortBy === 'relevant') {
+          if(candidateProfile) list = [...list].sort((a, b) => computeResumeRelevance(b) - computeResumeRelevance(a));
+          list=list.slice((page-1)*12,page*12);
         }
         setJobs(list);
-        setTotal(res.data.total || 0);
+        setTotal(sortBy === 'relevant' ? Math.min(50,res.data.total||0) : res.data.total || 0);
         setPreviewJob((prev) => (prev && list.some((j) => j.id === prev.id) ? prev : list[0] || null));
       }
     } catch (err: any) {
@@ -256,6 +257,13 @@ export const BrowseJobs: React.FC = () => {
     }
     setSelectedJob(job);
     setApplicationNotes('');
+    setConsentScope('requirement_only');
+    setIntelligentCreditsAvailable(false);
+    api.get('/growth/candidate/entitlements').then(r=>{
+      const t=r.data?.entitlements?.totalsByCategory || {};
+      const c=['candidate_resume_pro','candidate_career_apply'];
+      setIntelligentCreditsAvailable(c.reduce((n,k)=>n+Number(t[k]?.jd_resume_customization||0),0)>0 && c.reduce((n,k)=>n+Number(t[k]?.intelligent_application||0),0)>0);
+    }).catch(()=>undefined);
     setApplicationSuccessMsg(null);
   };
 
@@ -270,7 +278,7 @@ export const BrowseJobs: React.FC = () => {
       });
       if (res.data.success) {
         setAppliedJobIds((prev) => new Set(prev).add(selectedJob.id));
-        setApplicationSuccessMsg('Application submitted successfully! Recruiter has received your verified profile.');
+        setApplicationSuccessMsg('Application submitted successfully! Your submitted profile is awaiting recruiter screening.');
         setTimeout(() => {
           setSelectedJob(null);
           setApplicationSuccessMsg(null);
@@ -281,6 +289,22 @@ export const BrowseJobs: React.FC = () => {
     } finally {
       setApplying(false);
     }
+  };
+
+  const handleIntelligentApplication = async () => {
+    if (!selectedJob || applying || !intelligentCreditsAvailable || consentScope !== 'requirement_only') return;
+    const jobId=selectedJob.id;
+    try {
+      setApplying(true);
+      const res=await api.post('/growth/candidate/customize-and-apply',{requirementId:jobId});
+      if(res.data?.success){
+        setAppliedJobIds(prev=>new Set(prev).add(jobId));
+        setApplicationSuccessMsg('Tailored resume generated and application submitted. One customization and one application credit used.');
+        setIntelligentCreditsAvailable(false);
+      }
+    } catch(err:any){
+      alert(err?.response?.data?.message || 'Unable to submit. Check application history before trying again.');
+    } finally { setApplying(false); }
   };
 
   const totalPages = Math.max(1, Math.ceil(total / 12));
@@ -516,7 +540,7 @@ export const BrowseJobs: React.FC = () => {
                   className="rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"
                 >
                   <option value="recent">Most Recent</option>
-                  <option value="relevant">Most Relevant to My Resume</option>
+                  <option value="relevant">Resume relevance estimate (latest 50)</option>
                   <option value="salary">Highest Salary</option>
                   <option value="experience">Experience</option>
                   <option value="openings">Most Openings</option>
@@ -931,6 +955,12 @@ export const BrowseJobs: React.FC = () => {
                       className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
                     />
                   </div>
+                  {intelligentCreditsAvailable && consentScope === 'requirement_only' && (
+                    <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-slate-700">
+                      <p>Optional intelligent application uses one JD customization and one application credit from your existing plan if you meet mandatory competencies. Shares only with this job's recruiter. Free manual application remains available.</p>
+                      <button type="button" disabled={applying} onClick={handleIntelligentApplication} className="mt-2 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white disabled:opacity-50">Customize &amp; Apply (use 2 existing credits)</button>
+                    </div>
+                  )}
                   <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
                     <button
                       onClick={() => setSelectedJob(null)}

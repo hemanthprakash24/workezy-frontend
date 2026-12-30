@@ -1,6 +1,7 @@
 package co.workezzy.shield
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.app.admin.DevicePolicyManager
 import android.content.Context
@@ -55,72 +56,59 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             content.addView(this)
         }
 
-        label(if (isTamil) "வொர்கெஸ்ஸி சைபர்ஷீல்ட்" else "Workezzy CyberShield", 26f)
+        label(if (isTamil) "வொர்கெஸ்ஸி சைபர்ஷீல்ட்" else "Workezzy Cyber THaD", 26f)
         content.addView(Button(this).apply {
             text = if (isTamil) "Switch to English" else "தமிழ் மொழிக்கு மாற்றவும்"
             setOnClickListener { isTamil = !isTamil; renderUi() }
         })
 
-        // 1. Secure Login & Paid Subscription Entitlement Gate
-        label(if (isTamil) "கட்டணச் சந்தா உள்நுழைவு (Paid Only)" else "Subscriber Sign-In (100% Paid · No Free Plans)", 17f)
-        val apiInput = EditText(this).apply {
-            hint = "https://api.workezzy.co.in"
-            setText(prefs.getString("apiBase", "https://api.workezzy.co.in"))
-        }
-        val emailInput = EditText(this).apply {
-            hint = if (isTamil) "மின்னஞ்சல்" else "Work Email"
-            setText(prefs.getString("email", ""))
-        }
-        val passInput = EditText(this).apply {
-            hint = if (isTamil) "கடவுச்சொல்" else "Password"
+        // Customer pairing: never request account passwords in the native client.
+        label("Cyber THaD device connection (paid subscription)")
+        label("Pairing connects the app to your subscription. It does not confirm continuous protection.")
+        val codeInput = EditText(this).apply {
+            hint = "One-time pairing code from customer dashboard"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
-        content.addView(apiInput)
-        content.addView(emailInput)
-        content.addView(passInput)
-
-        val statusLabel = label(
-            "Entitlement: ${prefs.getString("entitlement", "Unverified")} | Device: ${prefs.getString("deviceId", "Not enrolled")} | Rules v${RuleStore.getRuleVersion(this)} | Blocked: ${RuleStore.getBlockedCount(this)}"
-        )
-
-        content.addView(Button(this).apply {
-            text = if (isTamil) "உள்நுழைந்து சந்தாவைச் சரிபார்க்கவும்" else "Sign In & Verify Subscription"
-            setOnClickListener {
-                val base = apiInput.text.toString()
-                val email = emailInput.text.toString()
-                val pass = passInput.text.toString()
-                thread {
-                    val result = runCatching {
-                        val (code, loginJson) = CyberShieldApi.login(base, email, pass)
-                        if (code !in 200..299) throw IllegalStateException("Login failed ($code)")
-                        val token = loginJson.optString("token")
-                        val (ovCode, ovJson) = CyberShieldApi.fetchOverview(base, token)
-                        if (ovCode !in 200..299 || !ovJson.optBoolean("active", false)) {
-                            throw IllegalStateException("Active paid CyberShield subscription required")
-                        }
-                        val (_, devJson) = CyberShieldApi.enrollDevice(base, token, android.os.Build.MODEL)
-                        val devId = devJson.optString("id", prefs.getString("deviceId", "") ?: "")
-                        val (rbCode, rbJson) = CyberShieldApi.syncRuleBundle(base, token)
-                        if (rbCode in 200..299) {
-                            val arr = rbJson.optJSONArray("activeDomains")
-                            val list = List(arr?.length() ?: 0) { i -> arr!!.optString(i) }
-                            val sha = rbJson.optString("digestSha256", "")
-                            RuleStore.saveVerifiedRuleBundle(this@MainActivity, rbJson.optInt("version", 1), list, emptyList(), sha.ifBlank { null })
-                        }
-                        prefs.edit()
-                            .putString("apiBase", base)
-                            .putString("email", email)
-                            .putString("token", token)
-                            .putString("deviceId", devId)
-                            .putString("entitlement", "ACTIVE")
-                            .apply()
-                        "Active · Device $devId · Rules v${RuleStore.getRuleVersion(this@MainActivity)}"
-                    }.getOrElse { it.message ?: "Error" }
-                    runOnUiThread { statusLabel.text = result }
-                }
+        content.addView(codeInput)
+        val statusLabel = label("Not checked.")
+        val pairButton = Button(this).apply { text = "Pair this Android device" }
+        val statusButton = Button(this).apply { text = "Check paid device connection" }
+        content.addView(pairButton)
+        content.addView(statusButton)
+        fun busy(value: Boolean) { pairButton.isEnabled = !value; statusButton.isEnabled = !value }
+        pairButton.setOnClickListener {
+            val code = codeInput.text.toString().trim()
+            codeInput.text.clear()
+            AlertDialog.Builder(this)
+                .setTitle("Connect Cyber THaD")
+                .setMessage("Connect this phone to your paid account? Connection status will be sent; personal files will not be uploaded.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Connect") { _, _ ->
+                    busy(true)
+                    thread {
+                        val result = runCatching {
+                            val (status, result) = CyberShieldApi.pairCustomerDevice(code)
+                            if (status !in 200..299) error("Pairing failed.")
+                            val id = result.getString("deviceId")
+                            val credential = result.getString("deviceCredential")
+                            CustomerDeviceCredential.save(this@MainActivity, id, credential)
+                            "Device connected. Pairing is not proof of protection."
+                        }.getOrElse { "Pairing failed. Check the code, subscription or connection." }
+                        runOnUiThread { statusLabel.text = result; busy(false) }
+                    }
+                }.show()
+        }
+        statusButton.setOnClickListener {
+            busy(true)
+            thread {
+                val result = runCatching {
+                    val data=CustomerDeviceCredential.load(this@MainActivity) ?: error("Not paired")
+                    val (status, _) = CyberShieldApi.checkCustomerDevice(data.first, data.second)
+                    if(status in 200..299) "Subscription and connection verified." else "Not connected or subscription inactive."
+                }.getOrElse { "Unable to verify connection." }
+                runOnUiThread { statusLabel.text=result; busy(false) }
             }
-        })
-
+        }
         // 2. Device Security Posture
         content.addView(Button(this).apply {
             text = if (isTamil) "சாதனப் பாதுகாப்பைச் சரிபார்க்கவும்" else "Check Device Lock & Encryption"
@@ -138,21 +126,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             }
         })
 
-        // 3. VPN DNS Domain-Blocking Firewall
-        content.addView(Button(this).apply {
-            text = if (isTamil) "VPN டொமைன் தடுப்பைத் தொடங்குக" else "Start VPN Domain Firewall"
-            setOnClickListener {
-                val prep = VpnService.prepare(this@MainActivity)
-                if (prep != null) startActivityForResult(prep, vpnRequestCode)
-                else startForegroundService(Intent(this@MainActivity, CyberShieldVpnService::class.java))
-            }
-        })
-        content.addView(Button(this).apply {
-            text = if (isTamil) "VPN தடுப்பை நிறுத்துக" else "Stop VPN Firewall"
-            setOnClickListener {
-                startService(Intent(this@MainActivity, CyberShieldVpnService::class.java).apply { action = "STOP" })
-            }
-        })
+        label("VPN and call blocking are not enabled in this preview.")
 
         // 4. WhatsApp Share-to-CyberShield + Message / QR Analysis + Tamil Voice Warning
         label(if (isTamil) "செய்தி / QR / வாட்ஸ்அப் ஆய்வு" else "Suspicious Message, WhatsApp Share & QR Analyzer", 17f)

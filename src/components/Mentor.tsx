@@ -39,7 +39,7 @@ export function Practice({job}:{job:any}){
       <p>{index+1}. {job.questions[index]}</p>
       <textarea key={index} className="w-full rounded-lg border p-2" name="answer" placeholder="Describe the situation, your action, your reasoning and the outcome" minLength={20} maxLength={2500} required/>
       <label className="block"><input type="checkbox" name="ai"/> Send my answer to the configured AI provider for additional feedback</label>
-      <p className="text-xs">Leave out personal and confidential details. The score checks four writing cues. It cannot verify technical accuracy. Questions and feedback are saved.</p>
+      <p className="text-xs">Leave out personal and confidential details. The score checks four writing cues and explicit question-topic words; it cannot verify technical accuracy or judge eligibility. Questions and feedback are saved.</p>
       <button disabled={busy} className="rounded-lg bg-indigo-700 px-3 py-2 text-white">Check answer</button>
       <button type="button" disabled={busy} className="ml-3" onClick={()=>{choose((index+1)%job.questions.length);set(null)}}>Next question</button>
       {result&&<p role="status">{result.source&&result.source+' · '+result.score+'/100 · '}{result.feedback}</p>}

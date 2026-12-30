@@ -2,6 +2,7 @@ import api from './client';
 
 export const agencyApi = {
   registerAgency: (data: any) => api.post('/agency/register', data),
+  registerAiChiefs: (data: any) => api.post('/agency/register-ai-chiefs', data),
   getDashboardStats: () => api.get('/agency/dashboard-stats'),
   getCreditsSummary: () => api.get('/agency/credits-summary'),
   assignPackage: (kind: string, packageId: string, requirementId: string) =>

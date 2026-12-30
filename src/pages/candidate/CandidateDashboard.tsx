@@ -535,6 +535,16 @@ export const CandidateDashboard: React.FC = () => {
               onReloadProfile={loadProfile}
             />
 
+            <div className="mx-auto max-w-6xl px-4 py-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" className="text-left rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" onClick={() => navigate('/resume-readiness')}>
+                <strong className="text-indigo-700">Resume Readiness &amp; ATS Preview</strong>
+                <p className="text-xs text-slate-600">Review your existing resume and improve the structure for free.</p>
+              </button>
+              <button type="button" className="text-left rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" onClick={() => navigate('/candidate/career-agent')}>
+                <strong className="text-indigo-700">AI Career Agent &amp; Interview Practice</strong>
+                <p className="text-xs text-slate-600">Explore your role preferences, opportunities and interview preparation.</p>
+              </button>
+            </div>
             {/* Workezzy 2.0 Candidate Skill Passport, Intent & Consistency */}
             <div className="mx-auto max-w-6xl px-4 pb-6">
               <CandidateOsPanel />

@@ -143,7 +143,7 @@ const PARTNER_TYPES = [
 ] as const;
 
 const HOME_FAQS: FaqItem[] = [
-    { q: 'What is Workezzy?', a: 'Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.' },
+    { q: 'What is Workezzy?', a: 'Workezzy (spelled with two Zs) is an Indian technology product brand at www.workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.' },
   {
     q: 'Can I buy Cyber THaD, AI Chiefs, or HireSmart separately?',
     a: 'Yes. Each Workezzy division has its own independent registration, workspace, and subscription. You only pay for what you use.',
@@ -337,10 +337,10 @@ export const LandingPage: React.FC = () => {
             <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 text-sm text-emerald-50">
               {[
                 'Scam awareness & suspicious message checking',
-                'Financial fraud risk detection',
-                'Mobile & computer security',
-                'Business data backup & recovery',
-                'AI-assisted security intelligence',
+                'Financial scam risk guidance',
+                'Device enrollment and connection preview',
+                'Emergency fraud-reporting guidance',
+                'Security checks and recommendations',
                 'Regional language accessibility (6 languages)',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
@@ -350,7 +350,7 @@ export const LandingPage: React.FC = () => {
               ))}
             </ul>
             <p className="mt-4 text-xs text-emerald-200/80">
-              Validated protection features are active by subscription tier; hardware-dependent and institutional integrations are clearly marked as planned or testing-stage.
+              Cyber THaD is in development and checkout is not yet open. Continuous endpoint protection, backup/recovery and hardware integrations require further verification.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
@@ -608,7 +608,7 @@ export const LandingPage: React.FC = () => {
               Desktop &amp; Mobile Apps
             </p>
             <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900">
-              Download Cyber THaD for Windows, Android, macOS &amp; Linux
+              Explore Cyber THaD device tools
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
               Lightweight installers for PCs, laptops, and mobile phones — or open AI Chiefs &amp; HireSmart in any browser.
@@ -620,14 +620,7 @@ export const LandingPage: React.FC = () => {
               download="Workezzy-CyberShield-Windows.exe"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10162F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition"
             >
-              <Monitor className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" /> Windows (.exe)
-            </a>
-            <a
-              href="/downloads/workezzy-cybershield-android.apk"
-              download="workezzy-cybershield-android.apk"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#064E3B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#065F46] transition"
-            >
-              <Smartphone className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" /> Android (.apk)
+              <Monitor className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" /> Windows preview (.exe)
             </a>
             <Link
               to="/downloads"

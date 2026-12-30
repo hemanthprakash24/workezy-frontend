@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../api/client';
 import { useAuthStore } from '../store/authStore';
@@ -13,6 +13,7 @@ import { FaqAccordion, ProductBadge, type FaqItem } from '../components/ui/Desig
 
 
 
+const money = (amount:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
 const AI_CHIEFS_FAQS: FaqItem[] = [
   {
     q: 'Do AI Chiefs require HireSmart to run?',
@@ -33,8 +34,14 @@ export const AiChiefsPublic: React.FC = () => {
   const navigate=useNavigate();
   const {user,isAuthenticated}=useAuthStore();
   const [billing,setBilling]=useState<'monthly'|'annual'>(()=>params.get('period')==='annual'?'annual':'monthly');
-  const [quote,setQuote]=useState<{bill:{basePriceRupees:number;gstAmountRupees:number;totalAmountRupees:number};checkoutEnabled:boolean;mode:string}|null>(null);
+  const [quote,setQuote]=useState<{sku:'ai-ceo'|'ai-cso';period:'monthly'|'annual';bill:{basePriceRupees:number;gstAmountRupees:number;totalAmountRupees:number};checkoutEnabled:boolean;mode:string}|null>(null);
   const [accepted,setAccepted]=useState(false);
+  const [quoteLoading,setQuoteLoading]=useState(false);
+  const quoteRequest=useRef(false);
+  const [readiness,setReadiness]=useState<Record<string,boolean>>({});
+  useEffect(()=>{let ok=true;api.get('/payments/ai-chiefs/public-readiness').then(r=>{if(ok&&r.data?.products)setReadiness(r.data.products);}).catch(()=>{});return()=>{ok=false;};},[]);
+  const [publicPrices,setPublicPrices]=useState<Record<string,{monthlyPricePaise:number;annualPricePaise:number;available:boolean}>>({});
+  useEffect(()=>{let active=true;api.get('/ai-ceo/public-catalog').then(r=>{if(active&&Array.isArray(r.data?.products))setPublicPrices(Object.fromEntries(r.data.products.filter((p:any)=>['ai-ceo','ai-cso'].includes(p.sku)&&Number.isSafeInteger(p.monthlyPricePaise)&&Number.isSafeInteger(p.annualPricePaise)&&p.monthlyPricePaise>0&&p.annualPricePaise>0).map((p:any)=>[p.sku,p])));}).catch(()=>{});return()=>{active=false;};},[]);
   const [busy,setBusy]=useState(false);
   const [retry,setRetry]=useState<VerifyPaymentParams|null>(null);
   const [payMsg, setPayMsg] = useState<string | null>(null);
@@ -45,32 +52,37 @@ export const AiChiefsPublic: React.FC = () => {
   const availableChiefs = AI_CHIEFS_CATALOG.filter((c) => c.status === 'Available');
   const plannedChiefs = AI_CHIEFS_CATALOG.filter((c) => c.status === 'Planned');
 
-  const handleDirectPay = async (chiefName:string,chiefId:string,amountRupees:number) => {
+  const handleDirectPay = async (chiefName:string,chiefId:string,_amountRupees:number) => {
+    if (quoteRequest.current || busy || retry) return;
+    if (chiefId!=='ai-cso'&&chiefId!=='ai-ceo')return;
     setPayingId(chiefId);setQuote(null);setAccepted(false);setPayMsg(null);
-    if(chiefId!=='ai-cso'){setPayMsg('AI CEO checkout is not yet available. No payment has been taken.');return;}
-    if(!isAuthenticated||user?.role!=='agency_admin'){navigate('/ai-chiefs/login?period='+billing);return;}
+    if(!isAuthenticated||user?.role!=='agency_admin'){navigate('/ai-chiefs/login?purchase='+chiefId+'&period='+billing);return;}
+    quoteRequest.current=true;setQuoteLoading(true);
     try{
-      const result=await api.get('/payments/ai-chiefs/quote',{params:{sku:'ai-cso',period:billing}});
+      const result=await api.get('/payments/ai-chiefs/quote',{params:{sku:chiefId,period:billing}});
+      if(result.data.sku!==chiefId||result.data.period!==billing)throw Error('The plan quote could not be verified.');
       setQuote(result.data);
-      if(!result.data.checkoutEnabled)setPayMsg('Standalone checkout is not yet available. No payment has been taken.');
+      if(!result.data.checkoutEnabled)setPayMsg(chiefName+' checkout is not yet available. No payment has been taken.');
     }catch(e:any){setPayMsg(e?.response?.data?.message||'Unable to load the business subscription quote.');}
+    finally{quoteRequest.current=false;setQuoteLoading(false);}
   };
-  useEffect(()=>{if(params.get('purchase')==='ai-cso'&&isAuthenticated&&user?.role==='agency_admin'){void handleDirectPay('AI Chief Sales Officer','ai-cso',0);}},[params.get('purchase'),isAuthenticated,user?.id]);
+  useEffect(()=>{const sku=params.get('purchase');if((sku==='ai-cso'||sku==='ai-ceo')&&isAuthenticated&&user?.role==='agency_admin'){void handleDirectPay(sku==='ai-ceo'?'AI CEO':'AI Chief Sales Officer',sku,0);}},[params.get('purchase'),isAuthenticated,user?.id]);
   const paySelected=async()=>{
-    if(!quote?.checkoutEnabled||!accepted||busy||retry)return;
+    if(!quote?.checkoutEnabled||!accepted||busy||retry||quoteLoading)return;
+    const sku=quote.sku,period=quote.period;
     setBusy(true);setPayMsg(null);
     await startRazorpayCheckout({
-      orderParams:{itemType:'ai_chiefs_subscription',sku:'ai-cso',period:billing,policyAccepted:true,policyVersion:POLICY_VERSION},
-      description:'AI Chief Sales Officer ('+billing+')',prefill:{name:user?.fullName,email:user?.email},themeColor:'#4C1D95',
-      onSuccess:()=>{setBusy(false);setRetry(null);navigate('/agency/ai-cso');},
+      orderParams:{itemType:'ai_chiefs_subscription',sku,period,policyAccepted:true,policyVersion:POLICY_VERSION},
+      description:(sku==='ai-ceo'?'AI CEO':'AI Chief Sales Officer')+' ('+period+')',prefill:{name:user?.fullName,email:user?.email},themeColor:'#4C1D95',
+      onSuccess:()=>{setBusy(false);setRetry(null);navigate('/agency/'+sku);},
       onCancel:()=>setBusy(false),
       onError:(message,payload)=>{setBusy(false);setPayMsg(message);if(payload)setRetry(payload);}
     });
   };
   const retrySelected=async()=>{
-    if(!retry||busy)return;
-    setBusy(true);
-    await retryRazorpayVerification(retry,()=>{setBusy(false);setRetry(null);navigate('/agency/ai-cso');},(message,payload)=>{setBusy(false);setPayMsg(message);if(payload)setRetry(payload);});
+    if(!retry||busy||!quote)return;
+    const sku=quote.sku;setBusy(true);
+    await retryRazorpayVerification(retry,()=>{setBusy(false);setRetry(null);navigate('/agency/'+sku);},(message,payload)=>{setBusy(false);setPayMsg(message);if(payload)setRetry(payload);});
   };
 
   return (
@@ -93,13 +105,14 @@ export const AiChiefsPublic: React.FC = () => {
               Your Intelligent Business Leadership Team
             </h1>
             <p className="mt-3 text-sm sm:text-base text-[#F3E8FF] leading-relaxed">
-              Dedicated AI executive agents with independent workspaces and transparent pricing. Start with AI CEO and AI Chief Sales Officer today, or bundle with Cyber THaD and HireSmart.
+              Dedicated AI executive agents with independent workspaces and transparent pricing. Explore AI CEO and AI Chief Sales Officer, and review available subscription plans.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <div className="inline-flex rounded-xl border border-white/15 bg-white/10 p-1 text-xs font-bold">
                 <button
                   type="button"
+                  disabled={busy||quoteLoading||!!retry}
                   onClick={() => {setBilling('monthly');setQuote(null);setAccepted(false);}}
                   className={`rounded-lg px-3.5 py-1.5 transition cursor-pointer ${
                     billing === 'monthly' ? 'bg-[#F59E0B] text-slate-950' : 'text-slate-200 hover:text-white'
@@ -109,6 +122,7 @@ export const AiChiefsPublic: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  disabled={busy||quoteLoading||!!retry}
                   onClick={() => {setBilling('annual');setQuote(null);setAccepted(false);}}
                   className={`rounded-lg px-3.5 py-1.5 transition cursor-pointer ${
                     billing === 'annual' ? 'bg-[#F59E0B] text-slate-950' : 'text-slate-200 hover:text-white'
@@ -144,22 +158,22 @@ export const AiChiefsPublic: React.FC = () => {
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-3 mb-6">
           <div>
-            <ProductBadge theme="aiChiefs">Available Now</ProductBadge>
+            <ProductBadge theme="aiChiefs">Available products</ProductBadge>
             <h2 className="mt-2 text-2xl font-extrabold text-slate-900">Active AI Chiefs</h2>
           </div>
           <span className="rounded-full bg-[#F3E8FF] border border-[#DDD6FE] px-3 py-1 text-xs font-bold text-[#4C1D95]">
-            {availableChiefs.length} Live Agents
+            {availableChiefs.length} AI Chief products
           </span>
         </div>
 
         {quote && <div className="mb-6 rounded-2xl border border-violet-200 bg-white p-5 space-y-3" aria-live="polite">
-          <h3 className="font-bold">AI Chief Sales Officer subscription</h3>
-          <p>Plan amount: {formatInr(quote.bill.basePriceRupees)} + GST {formatInr(quote.bill.gstAmountRupees)}</p>
-          <p className="font-extrabold">Total payable: {formatInr(quote.bill.totalAmountRupees)}</p>
+          <h3 className="font-bold">{quote.sku==='ai-ceo'?'AI CEO':'AI Chief Sales Officer'} subscription</h3>
+          <p>Plan amount: {money(quote.bill.basePriceRupees)} + GST {money(quote.bill.gstAmountRupees)}</p>
+          <p className="font-extrabold">Total payable: {money(quote.bill.totalAmountRupees)}</p>
           {quote.mode==='test' && <p>Test payment only. No real money will be collected.</p>}
           {quote.checkoutEnabled && <>
-            <CheckoutConsentBox accepted={accepted} onChange={setAccepted} productLabel="AI Chief Sales Officer"/>
-            <button type="button" onClick={paySelected} disabled={!accepted||busy||!!retry} className="rounded-xl bg-violet-700 px-5 py-2 font-bold text-white disabled:opacity-50">Pay and activate</button>
+            <CheckoutConsentBox accepted={accepted} onChange={setAccepted} productLabel={quote.sku==='ai-ceo'?'AI CEO':'AI Chief Sales Officer'}/>
+            <button type="button" onClick={paySelected} disabled={!accepted||busy||quoteLoading||!!retry||quote?.period!==billing} className="rounded-xl bg-violet-700 px-5 py-2 font-bold text-white disabled:opacity-50">Pay and activate</button>
           </>}
           {retry && <button type="button" onClick={retrySelected} disabled={busy} className="rounded-xl border border-violet-600 px-4 py-2 font-bold text-violet-700">Check payment status</button>}
         </div>}
@@ -171,7 +185,8 @@ export const AiChiefsPublic: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {availableChiefs.map((chief) => {
-            const price = billing === 'monthly' ? chief.monthlyPriceInr : chief.annualPriceInr;
+            const publicPricing=publicPrices[chief.id];
+            const price = publicPricing?(billing==='monthly'?publicPricing.monthlyPricePaise:publicPricing.annualPricePaise)/100:null;
             return (
               <article
                 key={chief.id}
@@ -183,7 +198,7 @@ export const AiChiefsPublic: React.FC = () => {
                       <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" /> {chief.role}
                     </span>
                     <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                      Available
+                      {readiness[chief.id]===true?'Available to purchase':readiness[chief.id]===false?'Checkout pending':'Check plan availability'}
                     </span>
                   </div>
 
@@ -195,7 +210,7 @@ export const AiChiefsPublic: React.FC = () => {
                       Independent Pricing
                     </p>
                     <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                      {formatInr(price)}{' '}
+                      {price===null?'Price in plan review':formatInr(price)}{' '}
                       <span className="text-xs font-semibold text-slate-500">
                         / {billing === 'monthly' ? 'month' : 'year'}
                       </span>
@@ -216,11 +231,12 @@ export const AiChiefsPublic: React.FC = () => {
                   <button
                     type="button"
                     aria-expanded={payingId === chief.id}
-                    onClick={() => handleDirectPay(chief.name, chief.id, price)}
+                    disabled={busy||quoteLoading||!!retry}
+                    onClick={() => handleDirectPay(chief.name, chief.id, price??0)}
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C1D95] px-4 py-3 text-xs font-bold text-white hover:bg-[#3E167A] transition cursor-pointer disabled:opacity-60"
                   >
                     <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                    {`Review ${formatInr(price)} plan`}
+                    {price===null?'Review plan':`Review ${formatInr(price)} plan`}
                   </button>
                   <Link
                     to={chief.workspacePath}

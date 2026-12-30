@@ -2,6 +2,8 @@ import React, { useEffect, useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, CheckCircle2, Mail, ShieldCheck, UserPlus, Users, AlertCircle } from 'lucide-react';
 import api from '../api/client';
+import {startRazorpayCheckout,retryRazorpayVerification} from '../utils/razorpayCheckout';
+import type {VerifyPaymentParams} from '../api/paymentApi';
 
 type OrgMember = {
   userId: string;
@@ -20,13 +22,21 @@ type PendingInvite = {
   expiresAt?: string;
 };
 
-type PlanInfo = {
-  name?: string;
-  seats: number;
-  basePrice: number;
-  description?: string;
+type SeatConfig = {
+  freeSeatsPerOrg: number;
+  pricePerAdditionalSeatRupees: number;
+  includedServicesPerPaidSeat: number;
+  eligiblePackageTypes: string[];
+  benefitValidityDays: number;
+  maxOrganizationSeats: number;
+  billingIntervalDays: number;
 };
-
+type SeatQuote = {
+  totalSeats: number; freeSeats: number; paidSeats:number; includedServices:number;
+  basePriceRupees:number; gstRatePercent:number; gstAmountRupees:number; totalPayableRupees:number;
+};
+type QuoteResult={quote:SeatQuote;checkoutEnabled:boolean;blockedReason?:string};
+const inr=(n:number)=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'});
 type OrgState = {
   organizationName?: string;
   verificationStatus?: string;
@@ -36,13 +46,14 @@ type OrgState = {
   usedSeats?: number;
   availableSeats?: number;
   expiresAt?: string;
+  graceExpiresAt?: string;
   nextPlan?: string;
   role?: string;
   userId?: string;
   permissions?: string[];
   members?: OrgMember[];
   pendingInvitations?: PendingInvite[];
-  plans?: Record<string, PlanInfo>;
+  membership?: {config:SeatConfig;gstRatePercent:number;enabled:boolean;checkoutEnabled:boolean};
   review?: string;
   teamsFeatureEnabled?: boolean;
   enabled?: boolean;
@@ -120,13 +131,19 @@ export const OrganizationPanel: React.FC = () => {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [selectedPlanKey, setSelectedPlanKey] = useState<string>('');
+  const [selectedSeats,setSelectedSeats]=useState<number>(2);
+  const [seatQuote,setSeatQuote]=useState<QuoteResult|null>(null);
+  const [policyAccepted,setPolicyAccepted]=useState(false);
+  const [paymentRetry,setPaymentRetry]=useState<VerifyPaymentParams|null>(null);
 
   const load = async () => {
     setLoading(true);
     try {
       const res = await api.get('/organization');
       setOrg(res.data);
+      setSelectedSeats(Math.max(res.data.seats??1,(res.data.membership?.config?.freeSeatsPerOrg??1)+1));
+      setSeatQuote(null);
+      setPolicyAccepted(false);
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || 'Team information unavailable.');
     } finally {
@@ -178,15 +195,15 @@ export const OrganizationPanel: React.FC = () => {
 
   const permissions = org.permissions || [];
   const canManage = permissions.includes('manage');
-  const planKey = (org.plan || 'solo').toLowerCase();
-  const totalSeats = Number(org.seats ?? 1);
+    const totalSeats = Number(org.seats ?? 1);
   const members = org.members || [];
   const pendingInvites = org.pendingInvitations || [];
   const usedSeats = Number(org.usedSeats ?? Math.max(1, members.filter((m) => m.active).length));
   const availableSeats = Number(
     org.availableSeats ?? Math.max(0, totalSeats - usedSeats - pendingInvites.length)
   );
-  const isSolo = planKey === 'solo' || totalSeats <= 1;
+  const isSolo = totalSeats <= 1;
+  const planLabel=isSolo?'Free (1 seat)':totalSeats+'-seat';
   const teamsEnabled = Boolean(org.enabled);
   const canInviteNow = canManage && teamsEnabled && availableSeats > 0 && org.review === 'verified';
 
@@ -195,19 +212,46 @@ export const OrganizationPanel: React.FC = () => {
     inviteBlockReason = 'Only the workspace owner or administrator can invite or manage team members.';
   } else if (isSolo) {
     inviteBlockReason =
-      'Your workspace is on the Solo membership (1 occupied seat of 1). Upgrade to Starter, Business, or Growth to invite additional team members.';
+      'Your workspace has one seat. Purchase additional seats to invite team members.';
   } else if (!teamsEnabled) {
     inviteBlockReason =
       'Multi-seat invitations are currently paused at workspace configuration level. Contact support or Super Admin to enable team invitations.';
   } else if (org.review !== 'verified') {
     inviteBlockReason =
       'Organization verification must be completed before sending external team invitations.';
+  } else if (org.expiresAt && new Date(org.expiresAt)<=new Date()) {
+    inviteBlockReason='Renew your membership before inviting additional team members.';
   } else if (availableSeats <= 0) {
     inviteBlockReason = `All ${totalSeats} seats are currently occupied or reserved by pending invitations. Upgrade your plan or suspend an inactive member to free a seat.`;
   }
 
-  const plans = Object.entries(org.plans || {});
 
+
+  const reviewSeats=async()=>{
+    if(busy || paymentRetry)return;
+    setBusy(true);setStatus('');setError('');setSeatQuote(null);setPolicyAccepted(false);
+    try{
+      const res=await api.get('/organization/membership/quote',{params:{seats:selectedSeats}});
+      setSeatQuote(res.data);
+    }catch(err:any){setError(err?.response?.data?.message||'Unable to review seat membership.');}
+    finally{setBusy(false);}
+  };
+  const paymentSuccess=async()=>{
+    setPaymentRetry(null);setBusy(false);setStatus('Seat membership verified.');await load();
+  };
+  const paymentError=(message:string,retry?:VerifyPaymentParams)=>{
+    setError(message);setPaymentRetry(retry??null);setBusy(false);
+  };
+  const paySeats=async()=>{
+    if(busy||!seatQuote?.checkoutEnabled||!policyAccepted||paymentRetry)return;
+    setBusy(true);setError('');setStatus('');
+    await startRazorpayCheckout({
+      orderParams:{itemType:'seat_membership',quantity:seatQuote.quote.totalSeats,
+        policyAccepted:true,policyVersion:'v1.0-2026-12-15'},
+      description:'HireSmart membership: '+seatQuote.quote.totalSeats+' total seats',
+      onSuccess:paymentSuccess,onError:paymentError,onCancel:()=>setBusy(false)
+    });
+  };
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canInviteNow) return;
@@ -241,7 +285,7 @@ export const OrganizationPanel: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold capitalize text-indigo-700">
-              {planKey} Membership
+              {planLabel} Membership
             </span>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
               {usedSeats} / {totalSeats} Seats Used
@@ -253,7 +297,7 @@ export const OrganizationPanel: React.FC = () => {
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
             <div className="text-xs font-medium text-slate-500">Current Membership</div>
-            <div className="mt-1 text-xl font-bold capitalize text-slate-900">{planKey}</div>
+            <div className="mt-1 text-xl font-bold capitalize text-slate-900">{planLabel}</div>
             <div className="mt-1 text-xs text-slate-500">
               {org.expiresAt
                 ? `Valid until ${new Date(org.expiresAt).toLocaleDateString('en-IN')}`
@@ -282,7 +326,7 @@ export const OrganizationPanel: React.FC = () => {
           <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
             <div className="text-xs font-medium text-slate-500">Organization Wallet</div>
             <div className="mt-1 text-xl font-bold text-slate-900">
-              ₹{Number(org.walletBalanceRupees ?? 0).toLocaleString('en-IN')}
+              {org.walletBalanceRupees===undefined?'Not permitted':inr(org.walletBalanceRupees)}
             </div>
             <div className="mt-1 text-xs text-slate-500">Shared RaaS wallet balance</div>
           </div>
@@ -544,146 +588,76 @@ export const OrganizationPanel: React.FC = () => {
         )}
       </div>
 
-      {/* Membership Plans & Upgrade Notice */}
+      {/* Seat-based HireSmart membership — checkout uses the server quote. */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">Organization Membership Plans</h3>
-            <p className="text-xs text-slate-500">
-              Select a pack below to review seat limits, credits, and upgrade availability.{' '}
-              {org.nextPlan ? `Next renewal plan — ${org.nextPlan}` : ''}
-            </p>
-          </div>
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-            Membership Checkout Paused
-          </span>
+        <div className="border-b border-slate-100 pb-3">
+          <h3 className="text-base font-bold text-slate-900">HireSmart Seat Membership</h3>
+          <p className="text-xs text-slate-500">One independent HireSmart workspace. Select the number of seats you need; included services renew each paid billing period.</p>
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {plans.length > 0 ? (
-            plans.map(([key, info]) => {
-              const isCurrent = key.toLowerCase() === planKey;
-              const isSelected = selectedPlanKey.toLowerCase() === key.toLowerCase();
-              return (
-                <div
-                  key={key}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedPlanKey(key)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedPlanKey(key);
-                    }
-                  }}
-                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
-                    isSelected
-                      ? 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/30'
-                      : isCurrent
-                        ? 'border-indigo-400 bg-indigo-50/30'
-                        : 'border-slate-200 bg-white hover:border-indigo-300'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold capitalize text-slate-900">
-                        {info.name || key}
-                      </span>
-                      {isCurrent ? (
-                        <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                          Current
-                        </span>
-                      ) : isSelected ? (
-                        <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                          Selected
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="mt-2 text-lg font-extrabold text-slate-900">
-                      ₹{Number(info.basePrice ?? 0).toLocaleString('en-IN')} + GST / 30 days
-                    </div>
-                    <div className="mt-1 text-xs font-medium text-slate-600">
-                      {info.seats ?? 1} seat{(info.seats ?? 1) > 1 ? 's' : ''} · ₹
-                      {Number(info.basePrice ?? 0).toLocaleString('en-IN')} credits / 60 days
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedPlanKey(key);
-                      }}
-                      className={`w-full rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                        isSelected
-                          ? 'bg-indigo-600 text-white'
-                          : isCurrent
-                            ? 'border border-indigo-200 bg-white text-indigo-700'
-                            : 'border border-slate-300 bg-slate-50 text-slate-800 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700'
-                      }`}
-                    >
-                      {isCurrent ? 'Current Plan' : isSelected ? 'Selected Pack' : 'Select Pack'}
-                    </button>
-                    {teamsEnabled && org.role === 'owner' && info.seats < totalSeats && (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void change('downgrade', { plan: key });
-                        }}
-                        className="text-xs font-semibold text-indigo-700 underline"
-                      >
-                        Select for next renewal
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="text-sm text-slate-500">Plan details unavailable.</div>
-          )}
-        </div>
-
-        {selectedPlanKey && selectedPlanKey.toLowerCase() !== planKey && (() => {
-          const matched = plans.find(([k]) => k.toLowerCase() === selectedPlanKey.toLowerCase());
-          if (!matched) return null;
-          const [key, info] = matched;
-          const base = Number(info.basePrice ?? 0);
-          const gst = Math.round(base * 0.18);
-          const total = base + gst;
-          return (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
-              <div>
-                <div className="text-sm font-bold capitalize text-slate-900">
-                  Selected Pack: {info.name || key} ({info.seats ?? 1} seat{(info.seats ?? 1) > 1 ? 's' : ''})
-                </div>
-                <div className="mt-0.5 text-xs text-slate-600">
-                  Base ₹{base.toLocaleString('en-IN')} + 18% GST ₹{gst.toLocaleString('en-IN')} ={' '}
-                  <strong className="text-slate-900">₹{total.toLocaleString('en-IN')}</strong> · Includes ₹
-                  {base.toLocaleString('en-IN')} RaaS wallet credits (60 days)
-                </div>
+        {org.membership ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border border-slate-200 p-3">
+                <div className="text-xs text-slate-500">Free seats</div>
+                <strong>{org.membership.config.freeSeatsPerOrg}</strong>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setStatus('');
-                    setError(
-                      `Online checkout for the ${info.name || key} pack (₹${total.toLocaleString('en-IN')} incl. GST) is currently paused pending final commercial activation. Please contact support@workezzy.co.in to activate seats.`
-                    );
-                  }}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  Proceed with {info.name || key} Pack
-                </button>
+              <div className="rounded-lg border border-slate-200 p-3">
+                <div className="text-xs text-slate-500">Each additional seat</div>
+                <strong>{inr(org.membership.config.pricePerAdditionalSeatRupees)} + GST</strong>
+                <div className="text-xs text-slate-500">per {org.membership.config.billingIntervalDays} days</div>
+              </div>
+              <div className="rounded-lg border border-slate-200 p-3">
+                <div className="text-xs text-slate-500">Included services per paid seat</div>
+                <strong>{org.membership.config.includedServicesPerPaidSeat}</strong>
+                <div className="text-xs text-slate-500">eligible monthly services</div>
               </div>
             </div>
-          );
-        })()}
+            {org.role==='owner' ? (
+              <>
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="grid gap-1 text-sm font-medium text-slate-700">
+                    Total seats (owner included)
+                    <input type="number" min={1} max={org.membership.config.maxOrganizationSeats} step={1}
+                      value={selectedSeats}
+                      disabled={busy||!!paymentRetry}
+                      onChange={e=>{setSelectedSeats(Number(e.target.value));setSeatQuote(null);setPolicyAccepted(false);}}
+                      className={field}/>
+                  </label>
+                  <button type="button" disabled={busy||!!paymentRetry||!Number.isInteger(selectedSeats)||selectedSeats<1||selectedSeats>org.membership.config.maxOrganizationSeats}
+                    onClick={()=>void reviewSeats()} className={button}>Review seat price</button>
+                  {org.nextPlan && <button type="button" disabled={busy||!!paymentRetry}
+                    onClick={()=>void change('downgrade',{seats:totalSeats})} className="text-sm font-medium text-indigo-700 underline">Keep current seat count at renewal</button>}
+                  {selectedSeats<totalSeats&&selectedSeats>=1&&teamsEnabled && <button type="button" disabled={busy||!!paymentRetry}
+                    onClick={()=>void change('downgrade',{seats:selectedSeats})} className="text-sm font-medium text-indigo-700 underline">Schedule lower seat count at renewal</button>}
+                </div>
+                {org.nextPlan&&<p className="text-xs text-slate-500">Scheduled renewal: {org.nextPlan.replace('seats_','')} seat(s).</p>}
+                <p className="text-xs text-slate-500">You may renew the same seat count in advance. A different seat count is available once your current paid period ends.</p>
+                {seatQuote && (
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+                    <div className="text-sm font-semibold">{seatQuote.quote.totalSeats} total seats · {seatQuote.quote.paidSeats} paid · {seatQuote.quote.includedServices} included service(s)</div>
+                    <div className="text-sm">Base {inr(seatQuote.quote.basePriceRupees)} + {seatQuote.quote.gstRatePercent}% GST {inr(seatQuote.quote.gstAmountRupees)} = <strong>{inr(seatQuote.quote.totalPayableRupees)}</strong></div>
+                    {seatQuote.blockedReason && <p role="status" className="text-sm text-amber-800">{seatQuote.blockedReason}</p>}
+                    {seatQuote.checkoutEnabled&&(
+                      <>
+                        <label className="flex items-start gap-2 text-xs text-slate-700">
+                          <input type="checkbox" checked={policyAccepted} disabled={busy||!!paymentRetry} onChange={e=>setPolicyAccepted(e.target.checked)} />
+                          <span>I accept the <Link to="/terms-and-conditions" className="underline" target="_blank">Terms and Conditions</Link> and <Link to="/refund-policy" className="underline" target="_blank">Refund Policy</Link>.</span>
+                        </label>
+                        <button type="button" className={button} disabled={busy||!policyAccepted||!!paymentRetry} onClick={()=>void paySeats()}>Pay {inr(seatQuote.quote.totalPayableRupees)}</button>
+                      </>
+                    )}
+                  </div>
+                )}
+                {paymentRetry&&<button type="button" className={button} disabled={busy} onClick={()=>{
+                  setBusy(true);
+                  void retryRazorpayVerification(paymentRetry,paymentSuccess,paymentError);
+                }}>Retry payment verification (do not pay again)</button>}
+              </>
+            ):<p className="text-sm text-slate-600">Only the workspace owner can purchase or renew seats.</p>}
+          </>
+        ):<p className="text-sm text-slate-500">Membership settings unavailable. Refresh to try again.</p>}
+        {error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}
+        {status&&<p role="status" className="text-sm text-green-700">{status}</p>}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import api from '../api/client';
+import api from '../api/cyberCustomerApi';
 import { loadRazorpaySdk } from './razorpayCheckout';
 import { POLICY_VERSION } from '../config/merchantConfig';
 export interface CyberQuote {

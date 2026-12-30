@@ -4,8 +4,8 @@ export function getAiChiefsLoginPath(pathname: string): string | null {
   return null;
 }
 
-export function getAiChiefsLoginDestination(workspace: string | null, period: string | null): string {
+export function getAiChiefsLoginDestination(workspace: string | null, period: string | null, purchase: string | null = null): string {
   if (workspace === 'ai-ceo') return '/agency/ai-ceo';
   if (workspace === 'ai-cso') return '/agency/ai-cso';
-  return '/ai-chiefs?purchase=ai-cso&period=' + (period === 'annual' ? 'annual' : 'monthly');
+  return '/ai-chiefs?purchase='+(purchase==='ai-ceo'?'ai-ceo':'ai-cso')+'&period=' + (period === 'annual' ? 'annual' : 'monthly');
 }

@@ -1,11 +1,11 @@
 # Workezzy
 
-> Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
+> Workezzy (spelled with two Zs) is an Indian technology product brand at www.workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
 
 Official canonical website: https://www.workezzy.co.in/
 
 ## Public pages
-- [Workezzy](https://www.workezzy.co.in/): Workezzy is an Indian technology product brand at workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
+- [Workezzy](https://www.workezzy.co.in/): Workezzy (spelled with two Zs) is an Indian technology product brand at www.workezzy.co.in, developing HireSmart recruitment intelligence, AI Chiefs business tools and Cyber THaD digital safety.
 - [HireSmart](https://www.workezzy.co.in/hiresmart): Explore Workezzy HireSmart recruiter workflows, job description analysis, evidence-based candidate matching and recruitment screening.
 - [Talent Search](https://www.workezzy.co.in/talent-search): Explore contextual candidate search and matching based on skills and project experience.
 - [Application Screening](https://www.workezzy.co.in/application-screening): Explore shareable recruitment application links and screening of submitted applications against role requirements.

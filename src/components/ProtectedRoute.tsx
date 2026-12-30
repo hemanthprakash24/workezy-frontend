@@ -29,6 +29,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
     return <Navigate to="/" state={{ from: location }} replace />;
   }
 
+  if(user.productAccountType==='ai_chiefs_only'&&location.pathname.startsWith('/agency')&&!aiChiefsLoginPath){
+    return <Navigate to='/my-products' replace />;
+  }
+
   // 2. Role-Based Access Enforcement
   if (allowedRoles && !allowedRoles.includes(user.role as any)) {
     const userDashboard =

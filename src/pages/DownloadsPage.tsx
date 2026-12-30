@@ -26,35 +26,35 @@ const DIVISION_DOWNLOADS = [
     theme: 'cybershield' as const,
     title: 'Cyber THaD Security Apps',
     subtitle:
-      'Protect money, devices, family, and business data with lightweight native protection.',
+      'Early device companions and local security health checks. They do not provide complete or continuous device protection.',
     borderClass: 'border-[#A7F3D0]',
     headerBg: 'from-[#042F25] to-[#064E3B] text-white',
     icon: ShieldCheck,
     features: [
-      'Scam call, WhatsApp link & QR fraud checks',
-      'Windows Defender & malware health monitoring',
-      'Encrypted business backups & 6 Indian languages',
+      'Android preview: local scam-message checks',
+      'Windows: local settings checks and user-initiated Defender scan',
+      'macOS/Linux: local root disk encryption status only',
     ],
     downloads: [
       {
-        label: 'Windows PC (.exe)',
-        meta: '32 KB',
+        label: 'Windows companion (.exe)',
+        meta: '42 KB - pairing companion',
         href: '/downloads/Workezzy-CyberShield-Windows.exe',
         fileName: 'Workezzy-CyberShield-Windows.exe',
         icon: Monitor,
         btnClass: 'bg-[#064E3B] hover:bg-[#053E2F] text-white',
       },
       {
-        label: 'Android Mobile (.apk)',
-        meta: '2.4 MB',
+        label: 'Android app',
+        meta: 'Pending release verification',
         href: '/downloads/workezzy-cybershield-android.apk',
         fileName: 'workezzy-cybershield-android.apk',
         icon: Smartphone,
         btnClass: 'bg-[#10B981] hover:bg-[#059669] text-[#042F25]',
       },
       {
-        label: 'macOS & Linux (.mjs)',
-        meta: '4.6 KB',
+        label: 'macOS & Linux health check (.mjs)',
+        meta: 'Local settings only',
         href: '/downloads/workezzy-cybershield-unix.mjs',
         fileName: 'workezzy-cybershield-unix.mjs',
         icon: Terminal,
@@ -244,6 +244,7 @@ export const DownloadsPage: React.FC = () => {
                       </p>
                       {div.downloads.map((dl) => {
                         const DlIcon = dl.icon;
+                        if(dl.fileName === "workezzy-cybershield-android.apk") return <div key={dl.fileName} className="flex items-center justify-between rounded-xl border border-slate-300 px-4 py-3 text-xs text-slate-600"><span>{dl.label}</span><span>{dl.meta}</span></div>;
                         return (
                           <a
                             key={dl.fileName}

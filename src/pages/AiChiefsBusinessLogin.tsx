@@ -9,7 +9,7 @@ export function AiChiefsBusinessLogin(){
   const [params]=useSearchParams(); const period=params.get('period')==='annual'?'annual':'monthly';
   const workspace=params.get('workspace');
   const isWorkspace=workspace==='ai-ceo'||workspace==='ai-cso';
-  const destination=getAiChiefsLoginDestination(workspace,period);
+  const destination=getAiChiefsLoginDestination(workspace,period,params.get('purchase'));
   const navigate=useNavigate();const setAuth=useAuthStore(s=>s.setAuth);
   const [register,setRegister]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[owner,setOwner]=useState(''),[phone,setPhone]=useState(''),[city,setCity]=useState(''),[consent,setConsent]=useState(false);
@@ -17,7 +17,7 @@ export function AiChiefsBusinessLogin(){
     e.preventDefault();setBusy(true);setError('');
     try{
       if(register&&!consent)throw new Error('Accept the account policies before registering.');
-      const r=register?await agencyApi.registerAgency({name,officialEmail:email,phone,city,adminFullName:owner,password}):await authApi.login({email,password});
+      const r=register?await agencyApi.registerAiChiefs({name,officialEmail:email.trim().toLowerCase(),phone,city,adminFullName:owner,password,policyAccepted:true}):await authApi.login({email:email.trim().toLowerCase(),password});
       if(!r.data?.success || !r.data.token || (r.data.user?.role!=='agency_admin' && !(isWorkspace && r.data.user?.role==='recruiter')))throw new Error(isWorkspace?'Use a Workezzy business account.':'Use a verified business owner account.');
       setAuth(r.data.token,r.data.user);navigate(destination,{replace:true});
     }catch(err:any){setError(err?.response?.data?.message||err?.message||'Sign-in failed.');}finally{setBusy(false);}

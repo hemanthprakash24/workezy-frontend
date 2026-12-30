@@ -48,7 +48,7 @@ describe('Standalone purchase safety and language coverage', () => {
     expect(html).not.toContain('Pay ₹');
     expect(html).not.toContain('Pay &amp; Activate');
     const bundles = renderToStaticMarkup(<MemoryRouter><PackagesPublic/></MemoryRouter>);
-    expect(bundles).toContain('Review');
+    expect(bundles).toContain('Loading approved packages');
     expect(bundles).not.toContain('Pay ₹');
   });
 });
