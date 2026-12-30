@@ -31,6 +31,7 @@ import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
 import {CyberCustomerProtectionTools,type CustomerHealthSnapshot} from '../../components/cybershield/CyberCustomerProtectionTools';
 import { translateDashboardText } from '../../data/cyberDashboardText';
 import { DEFAULT_PLANS, planCodeForPeriod, type CyberBillingPeriod } from '../CyberShieldPublic';
+import { requestSecurityPushPermission } from '../../utils/pwaManager';
 import { SeoHead } from '../../components/SeoHead';
 import {
   CYBER_I18N,
@@ -961,8 +962,8 @@ export const CyberShieldDashboardPage: React.FC = () => {
 
         <CyberCustomerProtectionTools token={customerToken} active={!!hasActiveSubscription} devices={dashboard?.devices||[]} lang={lang} onRefresh={()=>{if(customerToken)void loadDashboard(customerToken);}}/>
 
-        {/* Hybrid Protection Panels: Smart Daily Protection, Defender Guide, Repair Centre & Daily Report */}
-        <section aria-label="Hybrid Protection Suite" className="space-y-6">
+        {/* Smart Daily Protection (One-Click Activation), Repair Centre & Daily Report */}
+        <section aria-label="Smart Protection Suite" className="space-y-6">
           {hybridError && (
             <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
               {hybridError}
@@ -974,161 +975,161 @@ export const CyberShieldDashboardPage: React.FC = () => {
             </p>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Smart Daily Protection (8 PM Default) */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <Clock className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+          <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+                <div>
                   <h2 className="text-lg font-extrabold text-slate-900">
-                    Smart Daily Protection (8 PM Default)
+                    {translate('Cyber THaD Smart Protection', 'சைபர் THaD ஸ்மார்ட் பாதுகாப்பு')}
                   </h2>
+                  <p className="text-xs text-slate-600">
+                    {translate(
+                      'One-click activation enables daily 8:00 PM online checks, missed-check recovery, reconnection sync, AI Chief Security Officer, and daily security reports.',
+                      'ஒரே கிளிக்கில் தினமும் இரவு 8:00 மணி ஆன்லைன் சோதனை, விடுபட்ட சோதனை மீட்பு, AI பாதுகாப்பு அதிகாரி மற்றும் தினசரி அறிக்கைகள் தானாக இயக்கப்படும்.',
+                    )}
+                  </p>
                 </div>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                  Hybrid Schedule
-                </span>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block text-xs font-bold text-slate-700">
-                  Timezone
-                  <input
-                    type="text"
-                    value={hybridTimezone}
-                    onChange={(e) => setHybridTimezone(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </label>
-                <label className="block text-xs font-bold text-slate-700">
-                  Daily Scan Time
-                  <input
-                    type="time"
-                    value={hybridScanTime}
-                    onChange={(e) => setHybridScanTime(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </label>
-              </div>
-
-              <div className="space-y-2 text-xs text-slate-700">
-                <label className="flex items-center gap-2 font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={missedScanRecovery}
-                    onChange={(e) => setMissedScanRecovery(e.target.checked)}
-                  />
-                  <span>Enable missed-scan recovery when device was offline at 8:00 PM</span>
-                </label>
-                <label className="flex items-center gap-2 font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={notifyInApp}
-                    onChange={(e) => setNotifyInApp(e.target.checked)}
-                  />
-                  <span>In-app security alerts</span>
-                </label>
-                <label className="flex items-center gap-2 font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={notifyEmail}
-                    onChange={(e) => setNotifyEmail(e.target.checked)}
-                  />
-                  <span>Daily security email reminders</span>
-                </label>
-              </div>
-
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={!customerToken || hybridBusy}
-                  onClick={() => void handleHybridSync()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sync &amp; Run Assessment Now</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!customerToken || hybridBusy}
-                  onClick={() => void handleSaveHybridPreferences()}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-                >
-                  Save Schedule Preferences
-                </button>
-              </div>
-              {!customerToken && (
-                <p className="text-xs text-slate-500">
-                  Sign in below to sync your Smart Daily Protection schedule.
-                </p>
-              )}
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                {translate('8:00 PM Daily Auto-Check', 'தினமும் இரவு 8:00 மணி')}
+              </span>
             </div>
 
-            {/* Windows Defender-Assisted Setup Guide */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-5 w-5 text-indigo-700" aria-hidden="true" />
-                  <h2 className="text-lg font-extrabold text-slate-900">
-                    Windows Defender-Assisted Setup Guide
-                  </h2>
-                </div>
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setDefenderGuideLang('en')}
-                    className={`rounded-md px-2.5 py-1 font-bold cursor-pointer ${
-                      defenderGuideLang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-                    }`}
-                  >
-                    English
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDefenderGuideLang('ta')}
-                    className={`rounded-md px-2.5 py-1 font-bold cursor-pointer ${
-                      defenderGuideLang === 'ta' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-                    }`}
-                  >
-                    தமிழ்
-                  </button>
-                </div>
-              </div>
-
-              {defenderGuideLang === 'en' ? (
-                <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
-                  <li>Open <strong>Windows Security → Virus &amp; threat protection</strong> and ensure real-time protection is On.</li>
-                  <li>Open <strong>Task Scheduler</strong> → Create Basic Task named <code>Workezzy Defender 8PM</code>.</li>
-                  <li>Set Trigger to <strong>Daily at 8:00 PM (20:00)</strong>.</li>
-                  <li>Set Action to start <code>&quot;C:\Program Files\Windows Defender\MpCmdRun.exe&quot;</code> with argument <code>-Scan -ScanType 1</code>.</li>
-                </ol>
-              ) : (
-                <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
-                  <li><strong>Windows Security → Virus &amp; threat protection</strong> திறந்து நிகழ்நேரப் பாதுகாப்பு (Real-time protection) இயக்கத்தில் உள்ளதா என சரிபார்க்கவும்.</li>
-                  <li><strong>Task Scheduler</strong> திறந்து <code>Workezzy Defender 8PM</code> என்ற புதிய பணியை உருவாக்கவும்.</li>
-                  <li>தினமும் <strong>இரவு 8:00 மணி (20:00)</strong> என நேரத்தை அமைக்கவும்.</li>
-                  <li><code>MpCmdRun.exe</code> உடன் <code>-Scan -ScanType 1</code> இயக்கவும்.</li>
-                </ol>
-              )}
-
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold">Customer-Confirmed — Not Independently Verified</span>
-                {defenderConfirmedAt && (
-                  <span className="text-[11px] text-amber-800">
-                    Confirmed: {new Date(defenderConfirmedAt).toLocaleString()}
-                  </span>
-                )}
-              </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={!customerToken || hybridBusy}
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      await requestSecurityPushPermission();
+                    } catch {
+                      // Non-blocking if browser blocks permission prompt
+                    }
+                    await handleSaveHybridPreferences();
+                    await handleHybridSync();
+                  })();
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer shadow-xs"
+              >
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>{translate('Activate Smart Protection', 'ஸ்மார்ட் பாதுகாப்பை இயக்கு')}</span>
+              </button>
 
               <button
                 type="button"
                 disabled={!customerToken || hybridBusy}
-                onClick={() => void handleDefenderConfirm()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50 cursor-pointer"
+                onClick={() => void handleHybridSync()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
               >
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Confirm Defender Scan Status</span>
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{translate('Run Check Now', 'இப்போது சோதனை செய்')}</span>
               </button>
             </div>
+
+            <p className="text-[11px] text-slate-500">
+              {translate(
+                'Note: Cyber THaD performs online threat, scam, link, and account assessments. Your built-in Windows Defender continues protecting files independently; an unverified device is never shown as fully protected.',
+                'குறிப்பு: சைபர் THaD ஆன்லைன் அச்சுறுத்தல், மோசடி மற்றும் கணக்கு பாதுகாப்பை மதிப்பிடுகிறது. உங்கள் Windows Defender தனிப்பட்ட முறையில் தொடர்ந்து செயல்படும்.',
+              )}
+            </p>
+
+            {!customerToken && (
+              <p className="text-xs font-semibold text-amber-800">
+                {translate(
+                  'Sign in below to activate Smart Protection for your account.',
+                  'உங்கள் கணக்கிற்கு ஸ்மார்ட் பாதுகாப்பை இயக்க கீழே உள்நுழையவும்.',
+                )}
+              </p>
+            )}
+
+            {/* Collapsed Advanced Settings & Optional Antivirus Help */}
+            <details className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <summary className="cursor-pointer text-xs font-bold text-slate-800">
+                {translate(
+                  'Advanced Settings & Optional Antivirus Help',
+                  'மேம்பட்ட அமைப்புகள் & விருப்பமான வைரஸ் தடுப்பு உதவி',
+                )}
+              </summary>
+              <div className="mt-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block text-xs font-bold text-slate-700">
+                    {translate('Timezone', 'நேர மண்டலம்')}
+                    <input
+                      type="text"
+                      value={hybridTimezone}
+                      onChange={(e) => setHybridTimezone(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-700">
+                    {translate('Daily Assessment Time', 'தினசரி சோதனை நேரம்')}
+                    <input
+                      type="time"
+                      value={hybridScanTime}
+                      onChange={(e) => setHybridScanTime(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </label>
+                </div>
+
+                <div className="space-y-2 text-xs text-slate-700">
+                  <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={missedScanRecovery}
+                      onChange={(e) => setMissedScanRecovery(e.target.checked)}
+                    />
+                    <span>{translate('Automatic missed assessment recovery when back online', 'இணையம் திரும்பியதும் விடுபட்ட சோதனையை தானாக மீட்கவும்')}</span>
+                  </label>
+                  <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={notifyInApp}
+                      onChange={(e) => setNotifyInApp(e.target.checked)}
+                    />
+                    <span>{translate('In-app security alerts', 'பயன்பாட்டு பாதுகாப்பு எச்சரிக்கைகள்')}</span>
+                  </label>
+                  <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={notifyEmail}
+                      onChange={(e) => setNotifyEmail(e.target.checked)}
+                    />
+                    <span>{translate('Daily security summary emails', 'தினசரி பாதுகாப்பு மின்னஞ்சல் சுருக்கம்')}</span>
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={!customerToken || hybridBusy}
+                    onClick={() => void handleSaveHybridPreferences()}
+                    className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    {translate('Save Custom Schedule', 'தனிப்பயன் நேரத்தை சேமி')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!customerToken || hybridBusy}
+                    onClick={() => void handleDefenderConfirm()}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{translate('Optional: Record Windows Security Check', 'விருப்பம்: Windows Security சரிபார்ப்பை பதிவு செய்')}</span>
+                  </button>
+                </div>
+
+                <p className="text-[11px] text-slate-600">
+                  {translate(
+                    'Optional Windows Security guidance: Open Windows Security → Virus & threat protection to review your existing antivirus status. No manual setup is required.',
+                    'விருப்ப உதவி: உங்கள் கணினியின் Windows Security → Virus & threat protection பகுதியில் தற்போதைய பாதுகாப்பை பார்க்கலாம். கைமுறை அமைப்பு தேவையில்லை.',
+                  )}
+                  {defenderConfirmedAt ? ` (${translate('Last recorded', 'கடைசி பதிவு')}: ${new Date(defenderConfirmedAt).toLocaleString()})` : ''}
+                </p>
+              </div>
+            </details>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1137,13 +1138,16 @@ export const CyberShieldDashboardPage: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Wrench className="h-5 w-5 text-amber-700" aria-hidden="true" />
                 <h2 className="text-lg font-extrabold text-slate-900">
-                  Smart Security Repair Centre
+                  {translate('Smart Security Repair Centre', 'ஸ்மார்ட் பாதுகாப்பு சரிசெய்தல் மையம்')}
                 </h2>
               </div>
 
               {repairIssues.length === 0 ? (
                 <p className="text-xs text-slate-600">
-                  No open repair items reported. Run &quot;Sync &amp; Run Assessment Now&quot; to check for pending items.
+                  {translate(
+                    'No open repair items reported. Click "Activate Smart Protection" to run a fresh online assessment.',
+                    'திறந்த சரிசெய்தல் உருப்படிகள் எதுவும் இல்லை. புதிய சோதனைக்கு "ஸ்மார்ட் பாதுகாப்பை இயக்கு" என்பதை கிளிக் செய்யவும்.',
+                  )}
                 </p>
               ) : (
                 <ul className="space-y-3">

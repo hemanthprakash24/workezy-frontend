@@ -27,38 +27,43 @@ vi.mock('../api/cyberCustomerApi', () => ({
 }));
 
 describe('Hybrid Downloads, Dashboard & Super Admin Update Centre', () => {
-  it('renders PWA install actions, 5-step onboarding checklist, and hybrid vs native disclosure on DownloadsPage', () => {
+  it('renders simplified commercial cards, Install buttons, one-click Smart Protection, and Upcoming Protection Upgrades without jargon on DownloadsPage', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/downloads']}>
         <DownloadsPage />
       </MemoryRouter>,
     );
 
+    expect(html).toContain('Cyber THaD Security');
+    expect(html).toContain('AI Chiefs');
+    expect(html).toContain('HireSmart');
     expect(html).toContain('Install Cyber THaD');
     expect(html).toContain('Install AI Chiefs');
     expect(html).toContain('Install HireSmart');
-    expect(html).toContain('5-Step Hybrid Onboarding Checklist');
-    expect(html).toContain('Configure Windows Defender daily 8 PM scan');
-    expect(html).toContain('Active Hybrid Protection (Available Now)');
-    expect(html).toContain('Upcoming Native Protection (Release-Gated)');
+    expect(html).toContain('Activate Smart Protection');
+    expect(html).toContain('Upcoming Protection Upgrades');
+    expect(html).not.toContain('PWA');
+    expect(html).not.toContain('hybrid architecture');
+    expect(html).not.toContain('unsigned installers');
+    expect(html).not.toContain('Super Admin');
     expect(html).not.toMatch(/href="[^"]+\.(exe|apk)"/);
   });
 
-  it('renders Smart Daily Protection, Defender-Assisted Guide, Repair Centre, and Daily Report on CyberShieldDashboardPage', () => {
+  it('renders one-click Activate Smart Protection, collapsed Advanced Help, Repair Centre, and Daily Report on CyberShieldDashboardPage', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/cybershield/dashboard']}>
         <CyberShieldDashboardPage />
       </MemoryRouter>,
     );
 
-    expect(html).toContain('Smart Daily Protection (8 PM Default)');
-    expect(html).toContain('Sync &amp; Run Assessment Now');
-    expect(html).toContain('Windows Defender-Assisted Setup Guide');
-    expect(html).toContain('Customer-Confirmed — Not Independently Verified');
-    expect(html).toContain('Confirm Defender Scan Status');
+    expect(html).toContain('Cyber THaD Smart Protection');
+    expect(html).toContain('Activate Smart Protection');
+    expect(html).toContain('Advanced Settings &amp; Optional Antivirus Help');
     expect(html).toContain('Smart Security Repair Centre');
     expect(html).toContain('Daily Customer Security Report');
     expect(html).toContain('Unverified — Local/Customer-Confirmed Only');
+    expect(html).not.toContain('Task Scheduler');
+    expect(html).not.toContain('MpCmdRun.exe');
   });
 
   it('renders Hybrid Update Centre controls in Super Admin CyberShieldAdmin', () => {

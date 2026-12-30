@@ -1,21 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Bot,
   Briefcase,
   CheckCircle2,
+  ChevronDown,
   Download,
   ExternalLink,
   Globe,
   Monitor,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Terminal,
 } from 'lucide-react';
 import api from '../api/cyberCustomerApi';
 import { SeoHead } from '../components/SeoHead';
 import { ProductBadge } from '../components/ui/DesignSystem';
+import { getCyberCustomerSession } from '../store/cyberCustomerSession';
 import { syncDivisionManifest } from '../utils/pwaManager';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -72,125 +75,15 @@ function detectPlatform(ua: string): { os: DetectedOS; browser: DetectedBrowser 
   return { os, browser };
 }
 
-const PLATFORM_INSTRUCTIONS: Array<{
-  os: DetectedOS;
-  icon: React.ElementType;
-  steps: string;
-}> = [
-  {
-    os: 'Windows',
-    icon: Monitor,
-    steps: 'In Edge or Chrome, click the App Available icon in the address bar (or Menu → Apps → Install) to install as a desktop app.',
-  },
-  {
-    os: 'Android',
-    icon: Smartphone,
-    steps: 'In Chrome, tap the three-dot menu → "Install app" or "Add to Home screen" for instant mobile access.',
-  },
-  {
-    os: 'macOS',
-    icon: Monitor,
-    steps: 'In Chrome or Edge, choose Menu → "Install Workezzy", or in Safari use File → "Add to Dock".',
-  },
-  {
-    os: 'Linux',
-    icon: Terminal,
-    steps: 'In Chrome or Chromium, click the install icon in the address bar or Menu → "Install Workezzy".',
-  },
-];
-
-const HYBRID_ONBOARDING_STEPS = [
-  {
-    step: 1,
-    title: 'Install Cyber THaD PWA',
-    detail: 'Add the Cyber THaD Progressive Web App to your desktop or mobile home screen for fast access.',
-  },
-  {
-    step: 2,
-    title: 'Activate Browser Guard (where approved)',
-    detail: 'Enable the verified Edge, Firefox, or Chrome extension once released by Super Admin.',
-  },
-  {
-    step: 3,
-    title: 'Configure Windows Defender daily 8 PM scan',
-    detail: 'Follow the authorized Windows Security / Task Scheduler guide in your Cyber THaD Dashboard.',
-  },
-  {
-    step: 4,
-    title: 'Enable security notifications',
-    detail: 'Allow browser and account alerts so you never miss scam warnings or daily scan reminders.',
-  },
-  {
-    step: 5,
-    title: 'Activate Smart Daily Protection',
-    detail: 'Set your timezone and 8:00 PM schedule in the dashboard to track daily assessments.',
-  },
-] as const;
-
-const DIVISION_DOWNLOADS = [
-  {
-    id: 'cybershield',
-    badge: 'WORKEZZY Cyber THaD',
-    theme: 'cybershield' as const,
-    title: 'Cyber THaD Hybrid Protection',
-    subtitle:
-      'Active hybrid protection via Cyber THaD PWA, daily 8 PM assessment, and Defender-assisted setup. Native Windows & Android installers are withheld until Super Admin release approval.',
-    borderClass: 'border-[#A7F3D0]',
-    headerBg: 'from-[#042F25] to-[#064E3B] text-white',
-    icon: ShieldCheck,
-    pwaLabel: 'Install Cyber THaD',
-    features: [
-      'Scam, UPI, link & QR checks in Cyber THaD PWA',
-      'Smart Daily Protection (8 PM schedule) & Defender-assisted guide',
-      'Browser Guard & native apps released only after verified approval',
-    ],
-    exploreTo: '/cybershield',
-    exploreLabel: 'Explore Cyber THaD Plans',
-  },
-  {
-    id: 'ai-chiefs',
-    badge: 'WORKEZZY AI CHIEFS',
-    theme: 'aiChiefs' as const,
-    title: 'AI Chiefs Desktop & Mobile App',
-    subtitle:
-      'Run AI CEO and AI Chief Sales Officer in a dedicated desktop window or mobile home-screen app.',
-    borderClass: 'border-[#DDD6FE]',
-    headerBg: 'from-[#1E0B3B] to-[#4C1D95] text-white',
-    icon: Bot,
-    pwaLabel: 'Install AI Chiefs',
-    features: [
-      'AI CEO: Yearly targets, Daily Pulse & escalations',
-      'AI Chief Sales Officer: CRM, follow-ups & recovery',
-      'Persistent automated questioning & approval gates',
-    ],
-    exploreTo: '/ai-chiefs',
-    exploreLabel: 'Explore AI Chiefs',
-  },
-  {
-    id: 'hiresmart',
-    badge: 'WORKEZZY HIRESMART',
-    theme: 'hiresmart' as const,
-    title: 'HireSmart Desktop & Mobile App',
-    subtitle:
-      'Dedicated recruiter and candidate launcher for JD intelligence, CV matching, and job discovery.',
-    borderClass: 'border-[#BFDBFE]',
-    headerBg: 'from-[#1E3A8A] to-[#2563EB] text-white',
-    icon: Briefcase,
-    pwaLabel: 'Install HireSmart',
-    features: [
-      'Source-grounded JD & competency intelligence',
-      'Project-evidence CV matching & Smart Screening',
-      'Recruiter Workspace & Candidate Job Assist',
-    ],
-    exploreTo: '/hiresmart',
-    exploreLabel: 'Explore HireSmart',
-  },
-] as const;
-
 export const DownloadsPage: React.FC = () => {
+  const navigate = useNavigate();
+  const [lang, setLang] = useState<'en' | 'ta'>('en');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installStatus, setInstallStatus] = useState<string | null>(null);
+  const [activatingSmart, setActivatingSmart] = useState(false);
   const [releaseStatus, setReleaseStatus] = useState<HybridReleaseStatus>(DEFAULT_RELEASE_STATUS);
+
+  const tr = (en: string, ta: string) => (lang === 'ta' ? ta : en);
 
   const platform = useMemo(
     () => detectPlatform(typeof navigator !== 'undefined' ? navigator.userAgent : ''),
@@ -209,103 +102,258 @@ export const DownloadsPage: React.FC = () => {
   useEffect(() => {
     let active = true;
     api
-      .get<Partial<HybridReleaseStatus> & { releaseStatus?: Partial<HybridReleaseStatus> }>('/cybershield/public/release-status')
+      .get<Partial<HybridReleaseStatus> & { releaseStatus?: Partial<HybridReleaseStatus> }>(
+        '/cybershield/public/release-status',
+      )
       .then((res) => {
         const data = res?.data?.releaseStatus ?? res?.data;
         if (!active || !data) return;
         setReleaseStatus({ ...DEFAULT_RELEASE_STATUS, ...data });
       })
-      .catch(() => {
-        // Safe fallback when offline or unauthenticated
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
 
-  const handleInstallPwa = async (appName = 'Workezzy', divisionId = 'workezzy') => {
+  const handleInstallApp = async (
+    appName: string,
+    divisionId: 'cybershield' | 'aichiefs' | 'hiresmart',
+    dashboardRoute: string,
+  ) => {
     syncDivisionManifest(divisionId);
-    if (!installPrompt) {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      setInstallPrompt(null);
+      if (choice.outcome === 'accepted') {
+        setInstallStatus(
+          tr(`${appName} installed. Opening your dashboard...`, `${appName} நிறுவப்பட்டது. உங்கள் முகப்புப் பக்கம் திறக்கிறது...`),
+        );
+        navigate(dashboardRoute);
+        return;
+      }
       setInstallStatus(
-        `To install ${appName} on ${platform.os} (${platform.browser}): open your browser menu and choose "Install app" or "Add to Home screen".`,
+        tr('Installation cancelled. You can install anytime from your browser menu.', 'நிறுவல் ரத்து செய்யப்பட்டது. எப்போது வேண்டுமானாலும் மீண்டும் நிறுவலாம்.'),
       );
       return;
     }
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
+
     setInstallStatus(
-      choice.outcome === 'accepted'
-        ? `${appName} Web App installed.`
-        : 'Install dismissed — you can install anytime from your browser menu.',
+      tr(
+        `To add ${appName} on ${platform.os} (${platform.browser}), use your browser's "Install app" or "Add to Home screen" option. Opening your dashboard now.`,
+        `${platform.os} (${platform.browser})-இல் ${appName} சேர்க்க, உலாவியின் "Install app" அல்லது "Add to Home screen" பயன்படுத்தவும். முகப்புப் பக்கம் திறக்கிறது.`,
+      ),
     );
-    setInstallPrompt(null);
+    navigate(dashboardRoute);
   };
 
-  const approvedBrowsers = [
+  const handleOneClickSmartProtection = async () => {
+    const token = getCyberCustomerSession();
+    if (!token) {
+      navigate('/cybershield/dashboard?activate=smart');
+      return;
+    }
+    setActivatingSmart(true);
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+      const headers = { Authorization: `Bearer ${token}` };
+      await api.put(
+        '/cybershield/customer/hybrid/config',
+        {
+          timezone: tz,
+          dailyScanTime: '20:00',
+          missedScanRecovery: true,
+          onlineSyncEnabled: true,
+          dailySummaryEnabled: true,
+          notificationPreferences: { inApp: true, browserPush: true, email: true, criticalAlerts: true },
+        },
+        { headers },
+      );
+      await api.post('/cybershield/customer/hybrid/sync', { timezone: tz, dailyScanTime: '20:00' }, { headers });
+      setInstallStatus(
+        tr(
+          'Smart Protection activated! Daily 8:00 PM assessments, recovery sync, and reports are now active.',
+          'ஸ்மார்ட் பாதுகாப்பு இயக்கப்பட்டது! தினமும் இரவு 8:00 மணி சோதனை மற்றும் அறிக்கைகள் செயலில் உள்ளன.',
+        ),
+      );
+      navigate('/cybershield/dashboard');
+    } catch {
+      navigate('/cybershield/dashboard?activate=smart');
+    } finally {
+      setActivatingSmart(false);
+    }
+  };
+
+  const cards = [
     {
-      key: 'edge',
-      label: 'Microsoft Edge Browser Guard',
-      approved: releaseStatus.browserEdgeApproved,
-      url: releaseStatus.browserEdgeUrl,
+      id: 'cybershield' as const,
+      division: 'cybershield' as const,
+      badge: 'WORKEZZY Cyber THaD',
+      theme: 'cybershield' as const,
+      title: tr('Cyber THaD Security', 'சைபர் THaD பாதுகாப்பு'),
+      subtitle: tr(
+        'Protect yourself and your business from online scams, fake UPI requests, suspicious links, and account threats.',
+        'ஆன்லைன் மோசடிகள், போலி UPI கோரிக்கைகள் மற்றும் சந்தேகத்திற்கிடமான இணைப்புகளிலிருந்து பாதுகாக்கவும்.',
+      ),
+      borderClass: 'border-[#A7F3D0]',
+      headerBg: 'from-[#042F25] to-[#064E3B] text-white',
+      icon: ShieldCheck,
+      installLabel: tr('Install Cyber THaD', 'Cyber THaD நிறுவு'),
+      dashboardRoute: '/cybershield/dashboard',
+      btnClass: 'bg-[#064E3B] hover:bg-[#053E2F] text-white',
+      features: [
+        tr('Daily 8:00 PM automatic online security checks', 'தினமும் இரவு 8:00 மணி தானியங்கி ஆன்லைன் சோதனை'),
+        tr('Scam message, fake link, QR & UPI protection', 'மோசடி செய்தி, போலி இணைப்பு & UPI பாதுகாப்பு'),
+        tr('AI Chief Security Officer & daily reports', 'AI பாதுகாப்பு அதிகாரி & தினசரி அறிக்கைகள்'),
+      ],
+      exploreTo: '/cybershield',
+      exploreLabel: tr('Explore Cyber THaD Plans', 'திட்டங்களைப் பார்க்க'),
     },
     {
-      key: 'firefox',
-      label: 'Mozilla Firefox Browser Guard',
-      approved: releaseStatus.browserFirefoxApproved,
-      url: releaseStatus.browserFirefoxUrl,
+      id: 'ai-chiefs' as const,
+      division: 'aichiefs' as const,
+      badge: 'WORKEZZY AI CHIEFS',
+      theme: 'aiChiefs' as const,
+      title: tr('AI Chiefs', 'AI தலைவர்கள்'),
+      subtitle: tr(
+        'Run AI CEO and AI Chief Sales Officer in a dedicated desktop or mobile app for daily targets, follow-ups, and team updates.',
+        'தினசரி இலக்குகள், விற்பனை பின்தொடர்தல் மற்றும் குழு கண்காணிப்புக்கு AI CEO மற்றும் AI Chief Sales Officer.',
+      ),
+      borderClass: 'border-[#DDD6FE]',
+      headerBg: 'from-[#1E0B3B] to-[#4C1D95] text-white',
+      icon: Bot,
+      installLabel: tr('Install AI Chiefs', 'AI Chiefs நிறுவு'),
+      dashboardRoute: '/ai-chiefs/login',
+      btnClass: 'bg-[#4C1D95] hover:bg-[#3E167A] text-white',
+      features: [
+        tr('AI CEO: Yearly targets, Daily Pulse & escalations', 'AI CEO: ஆண்டு இலக்குகள் & தினசரி கண்காணிப்பு'),
+        tr('AI Chief Sales Officer: CRM, follow-ups & recovery', 'AI Chief Sales Officer: CRM & விற்பனை பின்தொடர்தல்'),
+        tr('Works cleanly on desktop and mobile screens', 'கணினி மற்றும் மொபைலில் எளிதாக செயல்படும்'),
+      ],
+      exploreTo: '/ai-chiefs',
+      exploreLabel: tr('Explore AI Chiefs', 'AI Chiefs பார்க்க'),
     },
     {
-      key: 'chrome',
-      label: 'Google Chrome Browser Guard',
-      approved: releaseStatus.browserChromeApproved,
-      url: releaseStatus.browserChromeUrl,
+      id: 'hiresmart' as const,
+      division: 'hiresmart' as const,
+      badge: 'WORKEZZY HIRESMART',
+      theme: 'hiresmart' as const,
+      title: tr('HireSmart', 'HireSmart'),
+      subtitle: tr(
+        'Install the dedicated recruitment and job-search workspace for instant CV matching, smart screening, and candidate alerts.',
+        'விரைவான CV பொருத்தம், ஸ்மார்ட் screening மற்றும் வேலை தேடலுக்கு HireSmart.',
+      ),
+      borderClass: 'border-[#BFDBFE]',
+      headerBg: 'from-[#1E3A8A] to-[#2563EB] text-white',
+      icon: Briefcase,
+      installLabel: tr('Install HireSmart', 'HireSmart நிறுவு'),
+      dashboardRoute: '/hiresmart/login',
+      btnClass: 'bg-[#1E3A8A] hover:bg-[#1E40AF] text-white',
+      features: [
+        tr('Accurate JD & competency intelligence', 'துல்லியமான JD மற்றும் திறன் பகுப்பாய்வு'),
+        tr('Project-evidence CV matching & Smart Screening', 'ஆதார அடிப்படையிலான CV பொருத்தம்'),
+        tr('Recruiter Workspace & Candidate Portal', 'நிறுவனங்கள் மற்றும் விண்ணப்பதாரர் போர்டல்'),
+      ],
+      exploreTo: '/hiresmart',
+      exploreLabel: tr('Explore HireSmart', 'HireSmart பார்க்க'),
+    },
+  ];
+
+  const osHelp = [
+    {
+      os: 'Windows' as const,
+      icon: Monitor,
+      text: tr(
+        'Click "Install" above or use the install icon in your Edge/Chrome address bar.',
+        'மேலே உள்ள "நிறுவு" பொத்தானை அழுத்தவும் அல்லது Edge/Chrome முகவரிப் பட்டையில் உள்ள நிறுவல் ஐகானை கிளிக் செய்யவும்.',
+      ),
+    },
+    {
+      os: 'Android' as const,
+      icon: Smartphone,
+      text: tr(
+        'Tap "Install" above or open Chrome menu → "Add to Home screen".',
+        'மேலே உள்ள "நிறுவு" என்பதைத் தட்டவும் அல்லது Chrome மெனுவில் "Add to Home screen" தேர்வு செய்யவும்.',
+      ),
+    },
+    {
+      os: 'macOS' as const,
+      icon: Monitor,
+      text: tr(
+        'Use Safari File → "Add to Dock" or Chrome/Edge "Install" option.',
+        'Safari-இல் "Add to Dock" அல்லது Chrome/Edge-இல் "Install" பயன்படுத்தவும்.',
+      ),
+    },
+    {
+      os: 'Linux' as const,
+      icon: Terminal,
+      text: tr(
+        'Click "Install" in Chrome or Chromium to launch in its own window.',
+        'Chrome அல்லது Chromium-இல் "Install" கிளிக் செய்து தனி சாளரத்தில் இயக்கவும்.',
+      ),
     },
   ];
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
-        title="Install & Download Workezzy Apps — Cyber THaD, AI Chiefs & HireSmart"
-        description="Install Workezzy Progressive Web Apps or check verified native & browser extension release status."
+        title="Install Workezzy Apps — Cyber THaD Security, AI Chiefs & HireSmart"
+        description="Install Cyber THaD Security, AI Chiefs, and HireSmart directly on Windows, Android, macOS, and Linux."
         canonicalPath="/downloads"
       />
 
-      {/* Luxury Obsidian Hero */}
-      <section className="bg-gradient-to-br from-[#090D1C] via-[#10162F] to-[#1E133D] text-white py-14 px-4 sm:px-6 lg:px-8">
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-[#090D1C] via-[#10162F] to-[#1E133D] text-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FDE68A]">
-            <Download className="h-3.5 w-3.5" aria-hidden="true" /> Hybrid Web Apps &amp; Verified Releases
-          </span>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FDE68A]">
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {tr('Simple One-Click Installation', 'எளிய ஒரு-கிளிக் நிறுவல்')}
+            </span>
+            <div className="inline-flex rounded-full border border-white/20 bg-white/10 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`rounded-full px-3 py-1 font-bold cursor-pointer ${
+                  lang === 'en' ? 'bg-white text-slate-900' : 'text-white/80'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('ta')}
+                className={`rounded-full px-3 py-1 font-bold cursor-pointer ${
+                  lang === 'ta' ? 'bg-white text-slate-900' : 'text-white/80'
+                }`}
+              >
+                தமிழ்
+              </button>
+            </div>
+          </div>
+
           <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight">
-            Install Workezzy for Desktop &amp; Mobile
+            {tr('Install Workezzy on Your Device', 'உங்கள் சாதனத்தில் Workezzy-ஐ நிறுவவும்')}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-            Install our Progressive Web Apps directly from your browser. Unsigned Windows executables and unreleased Android packages are not offered publicly; verified native releases appear here automatically once approved.
+            {tr(
+              'Install Cyber THaD Security, AI Chiefs, and HireSmart directly on your phone or computer — no complex setup required.',
+              'Cyber THaD பாதுகாப்பு, AI Chiefs மற்றும் HireSmart ஆகியவற்றை உங்கள் கணினி அல்லது மொபைலில் நேரடியாக நிறுவலாம் — சிக்கலான அமைப்பு தேவையில்லை.',
+            )}
           </p>
 
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-200">
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              Detected Platform: {platform.os} · {platform.browser}
+              {tr('Detected Device', 'கண்டறியப்பட்ட சாதனம்')}: {platform.os} · {platform.browser}
             </span>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => void handleInstallPwa('Workezzy')}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] px-5 py-2.5 text-xs font-extrabold text-[#0B0F19] hover:brightness-105 transition cursor-pointer"
-            >
-              <Smartphone className="h-4 w-4" aria-hidden="true" /> Install Mobile / Desktop Web App
-            </button>
-          </div>
-          <p className="mx-auto mt-4 max-w-xl text-xs text-slate-300">
-            Do not bypass Chrome or Windows security warnings. The web app is active hybrid protection and is not a native endpoint protection service.
-          </p>
           {installStatus && (
             <p
               role="status"
-              className="mx-auto mt-3 max-w-xl rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs text-[#FDE68A]"
+              className="mx-auto mt-4 max-w-xl rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs text-[#FDE68A]"
             >
               {installStatus}
             </p>
@@ -313,182 +361,93 @@ export const DownloadsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Active Hybrid vs Upcoming Native Disclosure */}
-      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
-              Active Hybrid Protection (Available Now)
-            </p>
-            <p className="mt-1.5 text-xs text-emerald-950 leading-relaxed">
-              Includes the Cyber THaD PWA, scam/link/QR inspection, Smart Daily Protection (8 PM schedule), Windows Defender-assisted setup guidance, and any Super Admin–approved Browser Guard extensions.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-              Upcoming Native Protection (Release-Gated)
-            </p>
-            <p className="mt-1.5 text-xs text-amber-950 leading-relaxed">
-              Signed Windows Store/native installers and verified Android Store/APK builds remain disabled until Super Admin release verification is complete.
-              {releaseStatus.releaseNotes ? ` Latest note: ${releaseStatus.releaseNotes}` : ''}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Three Separate Division Cards */}
+      {/* Three Equal-Height Product Cards */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-3">
-          {DIVISION_DOWNLOADS.map((div) => {
-            const Icon = div.icon;
+        <div className="grid gap-8 lg:grid-cols-3 items-stretch">
+          {cards.map((card) => {
+            const Icon = card.icon;
             return (
               <article
-                key={div.id}
-                className={`flex flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-sm ${div.borderClass}`}
+                key={card.id}
+                className={`flex h-full flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-sm ${card.borderClass}`}
               >
-                <div>
-                  <div className={`bg-gradient-to-r p-6 ${div.headerBg}`}>
+                <div className="flex-1 flex flex-col">
+                  <div className={`bg-gradient-to-r p-6 ${card.headerBg}`}>
                     <div className="flex items-center justify-between">
-                      <ProductBadge theme={div.theme}>{div.badge}</ProductBadge>
+                      <ProductBadge theme={card.theme}>{card.badge}</ProductBadge>
                       <Icon className="h-6 w-6 opacity-90" aria-hidden="true" />
                     </div>
-                    <h2 className="mt-4 text-2xl font-extrabold">{div.title}</h2>
-                    <p className="mt-1.5 text-xs text-white/85 leading-relaxed">{div.subtitle}</p>
+                    <h2 className="mt-4 text-2xl font-extrabold">{card.title}</h2>
+                    <p className="mt-1.5 min-h-[3.25rem] text-xs text-white/85 leading-relaxed">
+                      {card.subtitle}
+                    </p>
                   </div>
 
-                  <div className="p-6">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Included Features
-                    </p>
-                    <ul className="mt-3 space-y-2 text-xs text-slate-700">
-                      {div.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-6 space-y-2.5">
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div>
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Install PWA or Open Workspace
+                        {tr('What You Get Today', 'இப்போது கிடைக்கும் வசதிகள்')}
                       </p>
+                      <ul className="mt-3 space-y-2.5 text-xs text-slate-700">
+                        {card.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="space-y-2.5 pt-2">
                       <button
                         type="button"
-                        onClick={() => void handleInstallPwa(div.pwaLabel.replace('Install ', ''), div.id === 'ai-chiefs' ? 'aichiefs' : div.id)}
-                        className="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                        onClick={() => void handleInstallApp(card.title, card.division, card.dashboardRoute)}
+                        className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-xs font-extrabold transition cursor-pointer ${card.btnClass}`}
                       >
                         <span className="inline-flex items-center gap-2">
-                          <Smartphone className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                          {div.pwaLabel}
+                          <Smartphone className="h-4 w-4" aria-hidden="true" />
+                          {card.installLabel}
                         </span>
-                        <span className="text-[11px] font-semibold text-emerald-700">PWA</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </button>
 
-                      {div.id === 'cybershield' ? (
-                        <>
-                          <Link
-                            to="/cybershield/dashboard"
-                            className="flex w-full items-center justify-between rounded-xl bg-[#064E3B] px-4 py-3 text-xs font-bold text-white hover:bg-[#053E2F]"
-                          >
-                            <span>Open Cyber THaD web tools</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-
-                          {releaseStatus.nativeWindowsApproved && releaseStatus.nativeWindowsUrl ? (
-                            <a
-                              href={releaseStatus.nativeWindowsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex w-full items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
-                            >
-                              <span className="inline-flex items-center gap-2">
-                                <Monitor className="h-4 w-4" aria-hidden="true" />
-                                Verified Windows App
-                              </span>
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
-                          ) : (
-                            <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-                              <span className="inline-flex items-center gap-2">
-                                <Monitor className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                Windows native app
-                              </span>
-                              <span className="font-semibold">Awaiting Super Admin approval</span>
-                            </div>
-                          )}
-
-                          {releaseStatus.nativeAndroidApproved && releaseStatus.nativeAndroidUrl ? (
-                            <a
-                              href={releaseStatus.nativeAndroidUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex w-full items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
-                            >
-                              <span className="inline-flex items-center gap-2">
-                                <Smartphone className="h-4 w-4" aria-hidden="true" />
-                                Verified Android App
-                              </span>
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
-                          ) : (
-                            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-                              <span className="inline-flex items-center gap-2">
-                                <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                Android native app
-                              </span>
-                              <span className="font-semibold">Pending release verification</span>
-                            </div>
-                          )}
-                        </>
-                      ) : div.id === 'ai-chiefs' ? (
-                        <>
-                          <Link
-                            to="/ai-chiefs/login?workspace=ai-ceo"
-                            className="flex w-full items-center justify-between rounded-xl bg-[#4C1D95] px-4 py-3 text-xs font-bold text-white hover:bg-[#3E167A]"
-                          >
-                            <span>Open AI CEO</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-                          <Link
-                            to="/ai-chiefs/login?workspace=ai-cso"
-                            className="flex w-full items-center justify-between rounded-xl border border-violet-200 px-4 py-3 text-xs font-bold text-violet-800 hover:bg-violet-50"
-                          >
-                            <span>Open AI Chief Sales Officer</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-                        </>
-                      ) : (
-                        <>
-                          <Link
-                            to="/hiresmart/login"
-                            className="flex w-full items-center justify-between rounded-xl bg-[#1E3A8A] px-4 py-3 text-xs font-bold text-white hover:bg-[#1E40AF]"
-                          >
-                            <span>Open HireSmart Recruiter</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-                          <Link
-                            to="/candidate/login"
-                            className="flex w-full items-center justify-between rounded-xl border border-blue-200 px-4 py-3 text-xs font-bold text-blue-800 hover:bg-blue-50"
-                          >
-                            <span>Open Candidate Portal</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-                        </>
+                      {card.id === 'cybershield' && (
+                        <button
+                          type="button"
+                          disabled={activatingSmart}
+                          onClick={() => void handleOneClickSmartProtection()}
+                          className="flex w-full items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50 transition cursor-pointer"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                            {tr('Activate Smart Protection', 'ஸ்மார்ட் பாதுகாப்பை இயக்கு')}
+                          </span>
+                          <span className="text-[11px] font-semibold text-emerald-700">
+                            {tr('1-Click', '1-கிளிக்')}
+                          </span>
+                        </button>
                       )}
+
+                      <Link
+                        to={card.dashboardRoute}
+                        className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                      >
+                        <span>{tr('Open Dashboard', 'முகப்புப் பக்கத்தைத் திற')}</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
                     </div>
                   </div>
                 </div>
 
                 <div className="border-t border-slate-100 bg-slate-50/70 px-6 py-4 flex items-center justify-between">
                   <Link
-                    to={div.exploreTo}
+                    to={card.exploreTo}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-[#6246EA] transition"
                   >
-                    {div.exploreLabel} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    {card.exploreLabel} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link to="/contact" className="text-xs text-slate-500 hover:underline">
-                    Install Help
+                    {tr('Help', 'உதவி')}
                   </Link>
                 </div>
               </article>
@@ -497,17 +456,24 @@ export const DownloadsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Platform Install Instructions & Approved Browser Guards */}
-      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8 space-y-8">
+      {/* Honest Disclosure + OS Guide + Expandable Upcoming Protection Upgrades */}
+      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8 space-y-6">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-xs text-emerald-950 leading-relaxed">
+          <strong className="font-extrabold">
+            {tr('Clear Protection Disclosure:', 'தெளிவான பாதுகாப்பு தகவல்:')}
+          </strong>{' '}
+          {tr(
+            'Cyber THaD Security currently provides online scam, UPI/payment link, QR, account, and daily 8:00 PM security assessments. It does not replace your device’s built-in antivirus for local file scanning until our verified native apps are released.',
+            'Cyber THaD பாதுகாப்பு தற்போது ஆன்லைன் மோசடி, UPI/இணைப்பு, QR, கணக்கு மற்றும் தினசரி இரவு 8:00 மணி பாதுகாப்பு மதிப்பீடுகளை வழங்குகிறது. சரிபார்க்கப்பட்ட கணினி/மொபைல் செயலிகள் வெளியாகும் வரை உங்கள் சாதனத்தின் உள்ளமைந்த வைரஸ் தடுப்பு தொடர்ந்து செயல்படும்.',
+          )}
+        </div>
+
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-extrabold text-slate-900">
-            Platform PWA Install Instructions
+          <h2 className="text-base font-extrabold text-slate-900">
+            {tr('Quick Install Guide by Device', 'சாதனத்திற்கேற்ப எளிய நிறுவல் வழிகாட்டி')}
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Your detected platform ({platform.os}) is highlighted below.
-          </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PLATFORM_INSTRUCTIONS.map((item) => {
+            {osHelp.map((item) => {
               const OsIcon = item.icon;
               const isCurrent = item.os === platform.os;
               return (
@@ -526,66 +492,62 @@ export const DownloadsPage: React.FC = () => {
                     </span>
                     {isCurrent && (
                       <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-                        Your OS
+                        {tr('Your Device', 'உங்கள் சாதனம்')}
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 text-xs text-slate-700 leading-relaxed">{item.steps}</p>
+                  <p className="mt-2 text-xs text-slate-700 leading-relaxed">{item.text}</p>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Browser Guard Extensions */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-extrabold text-slate-900">
-            Cyber THaD Browser Guard Extensions
-          </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {approvedBrowsers.map((b) => (
-              <div
-                key={b.key}
-                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs"
-              >
-                <span className="font-semibold text-slate-800">{b.label}</span>
-                {b.approved && b.url ? (
+        {/* Expandable Upcoming Protection Upgrades */}
+        <details className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+          <summary className="flex cursor-pointer items-center justify-between text-sm font-extrabold text-slate-900">
+            <span>{tr('Upcoming Protection Upgrades', 'வரவிருக்கும் பாதுகாப்பு மேம்பாடுகள்')}</span>
+            <ChevronDown className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          </summary>
+          <div className="mt-4 space-y-3 text-xs text-slate-700 leading-relaxed">
+            <p>
+              {tr(
+                'Verified Windows, Android, and Browser Guard store releases will appear here automatically once ready. Existing subscribers will be notified automatically and receive included upgrades at no extra cost.',
+                'சரிபார்க்கப்பட்ட Windows, Android மற்றும் Browser Guard பதிப்புகள் தயாரானதும் இங்கே தானாகத் தோன்றும். தற்போதைய சந்தாதாரர்களுக்கு தானாக அறிவிக்கப்பட்டு கூடுதல் கட்டணமின்றி வழங்கப்படும்.',
+              )}
+            </p>
+            {(releaseStatus.nativeWindowsApproved && releaseStatus.nativeWindowsUrl) ||
+            (releaseStatus.nativeAndroidApproved && releaseStatus.nativeAndroidUrl) ||
+            (releaseStatus.browserEdgeApproved && releaseStatus.browserEdgeUrl) ||
+            (releaseStatus.browserFirefoxApproved && releaseStatus.browserFirefoxUrl) ||
+            (releaseStatus.browserChromeApproved && releaseStatus.browserChromeUrl) ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {releaseStatus.nativeWindowsApproved && releaseStatus.nativeWindowsUrl && (
                   <a
-                    href={b.url}
+                    href={releaseStatus.nativeWindowsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 font-bold text-white"
                   >
-                    Install <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    {tr('Download Verified Windows App', 'சரிபார்க்கப்பட்ட Windows செயலி')}
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                ) : (
-                  <span className="text-slate-500 font-medium">Pending approval</span>
+                )}
+                {releaseStatus.nativeAndroidApproved && releaseStatus.nativeAndroidUrl && (
+                  <a
+                    href={releaseStatus.nativeAndroidUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 font-bold text-white"
+                  >
+                    {tr('Download Verified Android App', 'சரிபார்க்கப்பட்ட Android செயலி')}
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                 )}
               </div>
-            ))}
+            ) : null}
           </div>
-        </div>
-
-        {/* 5-Step Hybrid Onboarding Checklist */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-extrabold text-slate-900">
-            5-Step Hybrid Onboarding Checklist
-          </h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {HYBRID_ONBOARDING_STEPS.map((item) => (
-              <li
-                key={item.step}
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5"
-              >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs font-extrabold text-white">
-                  {item.step}
-                </span>
-                <p className="text-xs font-extrabold text-slate-900">{item.title}</p>
-                <p className="text-[11px] text-slate-600 leading-relaxed">{item.detail}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        </details>
       </section>
     </div>
   );
