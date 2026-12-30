@@ -9,6 +9,16 @@ import { chromium } from 'playwright';
 const extDir = path.resolve('clients/browser');
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cybershield-ext-'));
 
+// Verify manifest & expanded ruleset structure before browser launch
+const manifest = JSON.parse(fs.readFileSync(path.join(extDir, 'manifest.json'), 'utf8'));
+const rules = JSON.parse(fs.readFileSync(path.join(extDir, 'rules.json'), 'utf8'));
+if (manifest.manifest_version !== 3 || !manifest.browser_specific_settings?.gecko?.id) {
+  throw new Error('Manifest must be MV3 with gecko browser_specific_settings');
+}
+if (!Array.isArray(rules) || rules.length < 10) {
+  throw new Error(`Expected expanded rules.json (>=10 rules), got ${rules?.length}`);
+}
+
 const server = http.createServer((_req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('Legitimate site OK');
@@ -97,8 +107,16 @@ async function testSession(blockedUrl) {
 
 try {
   const first = await testSession('http://kyc-update-alert-verify.example/');
-  const afterRestart = await testSession('http://sbi-kyc-blocked-urgent.example/');
-  console.log(JSON.stringify({ ok: true, firstBlock: first, afterRestartBlock: afterRestart, legitStatus: 200 }));
+  const afterRestart = await testSession('http://paypa1-security-check.example/');
+  console.log(
+    JSON.stringify({
+      ok: true,
+      rulesCount: rules.length,
+      firstBlock: first,
+      afterRestartBlock: afterRestart,
+      legitStatus: 200,
+    })
+  );
 } finally {
   server.closeAllConnections?.();
   server.close();

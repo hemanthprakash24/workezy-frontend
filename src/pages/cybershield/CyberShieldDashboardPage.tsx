@@ -4,18 +4,25 @@ import {
   AlertTriangle,
   ArrowLeft,
   Building2,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
   Factory,
+  FileCheck2,
   Globe,
   Laptop,
   Lock,
   PhoneCall,
+  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Store,
   UserPlus,
   Users,
   Volume2,
+  Wrench,
 } from 'lucide-react';
 import api from '../../api/cyberCustomerApi';
 import {clearCyberCustomerSession,getCyberCustomerSession,onCyberCustomerSessionChange,saveCyberCustomerSession} from '../../store/cyberCustomerSession';
@@ -68,6 +75,48 @@ export interface CustomerDashboardData {
   devices: CustomerDevice[];
   familyMembersCount: number;
   annualExpiresAt: string | null;
+}
+
+export interface HybridRepairIssue {
+  id: string;
+  threat: string;
+  source: string;
+  severity: 'low' | 'medium' | 'high' | 'critical' | string;
+  remediationClassification: string;
+  resolved?: boolean;
+}
+
+export interface HybridStateResponse {
+  preferences?: {
+    timezone?: string;
+    dailyScanTime?: string;
+    missedScanRecovery?: boolean;
+    notifications?: { inApp?: boolean; email?: boolean };
+  };
+  defenderStatus?: {
+    confirmed?: boolean;
+    confirmedAt?: string | null;
+    label?: string;
+  };
+  issues?: HybridRepairIssue[];
+}
+
+export interface HybridDailyReport {
+  statusLabel: string;
+  verified: boolean;
+  lastAssessmentAt?: string | null;
+  summary?: string;
+}
+
+export interface HybridReleaseStatus {
+  nativeWindowsApproved?: boolean;
+  nativeWindowsUrl?: string | null;
+  nativeAndroidApproved?: boolean;
+  nativeAndroidUrl?: string | null;
+  browserEdgeApproved?: boolean;
+  browserFirefoxApproved?: boolean;
+  browserChromeApproved?: boolean;
+  releaseNotes?: string | null;
 }
 
 export const TAMIL_WARNING_TEXT =
@@ -303,6 +352,27 @@ export const CyberShieldDashboardPage: React.FC = () => {
   const [dashMsg, setDashMsg] = useState('');
   const [dashErr, setDashErr] = useState('');
 
+  // Hybrid protection state
+  const [releaseStatus, setReleaseStatus] = useState<HybridReleaseStatus | null>(null);
+  const [hybridTimezone, setHybridTimezone] = useState(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+    } catch {
+      return 'Asia/Kolkata';
+    }
+  });
+  const [hybridScanTime, setHybridScanTime] = useState('20:00');
+  const [missedScanRecovery, setMissedScanRecovery] = useState(true);
+  const [notifyInApp, setNotifyInApp] = useState(true);
+  const [notifyEmail, setNotifyEmail] = useState(true);
+  const [defenderGuideLang, setDefenderGuideLang] = useState<'en' | 'ta'>(() => (lang === 'ta' ? 'ta' : 'en'));
+  const [defenderConfirmedAt, setDefenderConfirmedAt] = useState<string | null>(null);
+  const [repairIssues, setRepairIssues] = useState<HybridRepairIssue[]>([]);
+  const [dailyReport, setDailyReport] = useState<HybridDailyReport | null>(null);
+  const [hybridBusy, setHybridBusy] = useState(false);
+  const [hybridNotice, setHybridNotice] = useState('');
+  const [hybridError, setHybridError] = useState('');
+
   const translate = (english: string, tamil?: string) => translateDashboardText(lang, english, tamil);
   const t = Object.fromEntries(Object.entries(COPY.en).map(([key, value]) => [
     key, translate(value, COPY.ta[key as keyof typeof COPY.ta])
@@ -361,6 +431,146 @@ export const CyberShieldDashboardPage: React.FC = () => {
     setCheckoutAccepted(false);setCheckoutBusy(false);setPurchaseError('');setDashMsg('');setDashErr('');
     if(customerToken)void loadDashboard(customerToken);
   },[customerToken]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get<HybridReleaseStatus & { releaseStatus?: HybridReleaseStatus }>('/cybershield/public/release-status')
+      .then((res) => {
+        const data = res?.data?.releaseStatus ?? res?.data;
+        if (active && data) setReleaseStatus(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const loadHybridPanels = async (token: string) => {
+    const headers = { Authorization: `Bearer ${token}` };
+    try {
+      const [configRes, repairRes, reportRes] = await Promise.allSettled([
+        api.get<HybridStateResponse & { config?: HybridStateResponse['preferences'] & { defenderConfirmation?: { customerConfirmedAt?: string } } }>('/cybershield/customer/hybrid/config', { headers }),
+        api.get<{ issues?: HybridRepairIssue[] }>('/cybershield/customer/hybrid/repair-centre', { headers }),
+        api.get<HybridDailyReport & { report?: HybridDailyReport }>('/cybershield/customer/hybrid/daily-report', { headers }),
+      ]);
+      if (configRes.status === 'fulfilled' && configRes.value?.data) {
+        const raw = configRes.value.data;
+        const prefs = raw.preferences ?? raw.config;
+        if (prefs?.timezone) setHybridTimezone(prefs.timezone);
+        if (prefs?.dailyScanTime) setHybridScanTime(prefs.dailyScanTime);
+        if (typeof prefs?.missedScanRecovery === 'boolean') {
+          setMissedScanRecovery(prefs.missedScanRecovery);
+        }
+        const notifs = prefs?.notifications ?? (prefs as { notificationPreferences?: { inApp?: boolean; email?: boolean } } | undefined)?.notificationPreferences;
+        if (typeof notifs?.inApp === 'boolean') setNotifyInApp(notifs.inApp);
+        if (typeof notifs?.email === 'boolean') setNotifyEmail(notifs.email);
+        const confirmedAt = raw.defenderStatus?.confirmedAt ?? raw.config?.defenderConfirmation?.customerConfirmedAt;
+        if (confirmedAt) setDefenderConfirmedAt(confirmedAt);
+      }
+      if (repairRes.status === 'fulfilled' && repairRes.value?.data && Array.isArray(repairRes.value.data.issues)) {
+        setRepairIssues(repairRes.value.data.issues);
+      }
+      if (reportRes.status === 'fulfilled' && reportRes.value?.data) {
+        const rpt = reportRes.value.data.report ?? reportRes.value.data;
+        setDailyReport(rpt);
+      }
+    } catch {
+      // Safe fallback if hybrid endpoints are unavailable
+    }
+  };
+
+  useEffect(() => {
+    if (customerToken) void loadHybridPanels(customerToken);
+  }, [customerToken]);
+
+  const handleSaveHybridPreferences = async () => {
+    if (!customerToken || hybridBusy) return;
+    setHybridBusy(true);
+    setHybridError('');
+    setHybridNotice('');
+    try {
+      await api.put(
+        '/cybershield/customer/hybrid/config',
+        {
+          timezone: hybridTimezone,
+          dailyScanTime: hybridScanTime,
+          missedScanRecovery,
+          notificationPreferences: { inApp: notifyInApp, email: notifyEmail },
+        },
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setHybridNotice(translate('Smart Daily Protection preferences saved.', 'தினசரி பாதுகாப்பு அமைப்புகள் சேமிக்கப்பட்டன.'));
+    } catch (err) {
+      setHybridError(getErrMsg(err, 'Unable to save Smart Daily Protection preferences.'));
+    } finally {
+      setHybridBusy(false);
+    }
+  };
+
+  const handleHybridSync = async () => {
+    if (!customerToken || hybridBusy) return;
+    setHybridBusy(true);
+    setHybridError('');
+    setHybridNotice('');
+    try {
+      await api.post(
+        '/cybershield/customer/hybrid/sync',
+        { timezone: hybridTimezone, dailyScanTime: hybridScanTime },
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setHybridNotice(translate('Hybrid security sync and assessment completed.', 'பாதுகாப்பு ஒத்திசைவு மற்றும் மதிப்பீடு முடிந்தது.'));
+      await loadHybridPanels(customerToken);
+    } catch (err) {
+      setHybridError(getErrMsg(err, 'Unable to run hybrid security sync.'));
+    } finally {
+      setHybridBusy(false);
+    }
+  };
+
+  const handleDefenderConfirm = async () => {
+    if (!customerToken || hybridBusy) return;
+    setHybridBusy(true);
+    setHybridError('');
+    setHybridNotice('');
+    try {
+      const confirmedAt = new Date().toISOString();
+      await api.post(
+        '/cybershield/customer/hybrid/defender-confirmation',
+        { confirmedAt, customerScanStatus: 'completed' },
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setDefenderConfirmedAt(confirmedAt);
+      setHybridNotice('Defender scan status recorded (Customer-Confirmed — Not Independently Verified).');
+      await loadHybridPanels(customerToken);
+    } catch (err) {
+      setHybridError(getErrMsg(err, 'Unable to record Defender confirmation.'));
+    } finally {
+      setHybridBusy(false);
+    }
+  };
+
+  const handleResolveRepairIssue = async (issueId: string) => {
+    if (!customerToken || hybridBusy) return;
+    setHybridBusy(true);
+    setHybridError('');
+    setHybridNotice('');
+    try {
+      await api.post(
+        `/cybershield/customer/hybrid/repair-centre/${encodeURIComponent(issueId)}/resolve`,
+        {},
+        { headers: { Authorization: `Bearer ${customerToken}` } },
+      );
+      setRepairIssues((prev) =>
+        prev.map((item) => (item.id === issueId ? { ...item, resolved: true } : item)),
+      );
+      setHybridNotice('Repair action recorded.');
+    } catch (err) {
+      setHybridError(getErrMsg(err, 'Unable to resolve repair item.'));
+    } finally {
+      setHybridBusy(false);
+    }
+  };
   const signOutCustomer=()=>{
     clearCyberCustomerSession(customerToken);setCustomerToken('');setLoginPassword('');setRegPassword('');
     setAuthError('');setAuthNotice('');setAuthTab('login');
@@ -571,6 +781,38 @@ export const CyberShieldDashboardPage: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+        {/* Update Centre Upgrade Banner */}
+        {(releaseStatus?.nativeWindowsApproved ||
+          releaseStatus?.nativeAndroidApproved ||
+          releaseStatus?.browserEdgeApproved ||
+          releaseStatus?.browserFirefoxApproved ||
+          releaseStatus?.browserChromeApproved) && (
+          <section
+            aria-label="Update Centre Upgrade Available"
+            className="rounded-3xl border border-emerald-300 bg-gradient-to-r from-emerald-900 to-teal-800 p-5 text-white shadow-sm flex flex-wrap items-center justify-between gap-4"
+          >
+            <div className="flex items-start gap-3">
+              <Sparkles className="h-5 w-5 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <h2 className="text-sm font-extrabold">
+                  Newly Approved Native / Browser Protection Available
+                </h2>
+                <p className="mt-0.5 text-xs text-emerald-100">
+                  {releaseStatus.releaseNotes ||
+                    'Super Admin has approved verified protection packages in the Update Centre.'}
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/downloads"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-50 transition"
+            >
+              <span>Open Update Downloads</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </section>
+        )}
+
         {/* 5 Protection Profile Cards */}
         <section aria-label={i18n.chooseProfile} className="space-y-4">
           <h2 className="text-lg font-extrabold text-slate-900">{i18n.chooseProfile}</h2>
@@ -718,6 +960,256 @@ export const CyberShieldDashboardPage: React.FC = () => {
         </section>
 
         <CyberCustomerProtectionTools token={customerToken} active={!!hasActiveSubscription} devices={dashboard?.devices||[]} lang={lang} onRefresh={()=>{if(customerToken)void loadDashboard(customerToken);}}/>
+
+        {/* Hybrid Protection Panels: Smart Daily Protection, Defender Guide, Repair Centre & Daily Report */}
+        <section aria-label="Hybrid Protection Suite" className="space-y-6">
+          {hybridError && (
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
+              {hybridError}
+            </p>
+          )}
+          {hybridNotice && (
+            <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+              {hybridNotice}
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Smart Daily Protection (8 PM Default) */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <Clock className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    Smart Daily Protection (8 PM Default)
+                  </h2>
+                </div>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                  Hybrid Schedule
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="block text-xs font-bold text-slate-700">
+                  Timezone
+                  <input
+                    type="text"
+                    value={hybridTimezone}
+                    onChange={(e) => setHybridTimezone(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block text-xs font-bold text-slate-700">
+                  Daily Scan Time
+                  <input
+                    type="time"
+                    value={hybridScanTime}
+                    onChange={(e) => setHybridScanTime(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </label>
+              </div>
+
+              <div className="space-y-2 text-xs text-slate-700">
+                <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={missedScanRecovery}
+                    onChange={(e) => setMissedScanRecovery(e.target.checked)}
+                  />
+                  <span>Enable missed-scan recovery when device was offline at 8:00 PM</span>
+                </label>
+                <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={notifyInApp}
+                    onChange={(e) => setNotifyInApp(e.target.checked)}
+                  />
+                  <span>In-app security alerts</span>
+                </label>
+                <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={notifyEmail}
+                    onChange={(e) => setNotifyEmail(e.target.checked)}
+                  />
+                  <span>Daily security email reminders</span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={!customerToken || hybridBusy}
+                  onClick={() => void handleHybridSync()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sync &amp; Run Assessment Now</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!customerToken || hybridBusy}
+                  onClick={() => void handleSaveHybridPreferences()}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                >
+                  Save Schedule Preferences
+                </button>
+              </div>
+              {!customerToken && (
+                <p className="text-xs text-slate-500">
+                  Sign in below to sync your Smart Daily Protection schedule.
+                </p>
+              )}
+            </div>
+
+            {/* Windows Defender-Assisted Setup Guide */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="h-5 w-5 text-indigo-700" aria-hidden="true" />
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    Windows Defender-Assisted Setup Guide
+                  </h2>
+                </div>
+                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setDefenderGuideLang('en')}
+                    className={`rounded-md px-2.5 py-1 font-bold cursor-pointer ${
+                      defenderGuideLang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                    }`}
+                  >
+                    English
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDefenderGuideLang('ta')}
+                    className={`rounded-md px-2.5 py-1 font-bold cursor-pointer ${
+                      defenderGuideLang === 'ta' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                    }`}
+                  >
+                    தமிழ்
+                  </button>
+                </div>
+              </div>
+
+              {defenderGuideLang === 'en' ? (
+                <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                  <li>Open <strong>Windows Security → Virus &amp; threat protection</strong> and ensure real-time protection is On.</li>
+                  <li>Open <strong>Task Scheduler</strong> → Create Basic Task named <code>Workezzy Defender 8PM</code>.</li>
+                  <li>Set Trigger to <strong>Daily at 8:00 PM (20:00)</strong>.</li>
+                  <li>Set Action to start <code>&quot;C:\Program Files\Windows Defender\MpCmdRun.exe&quot;</code> with argument <code>-Scan -ScanType 1</code>.</li>
+                </ol>
+              ) : (
+                <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                  <li><strong>Windows Security → Virus &amp; threat protection</strong> திறந்து நிகழ்நேரப் பாதுகாப்பு (Real-time protection) இயக்கத்தில் உள்ளதா என சரிபார்க்கவும்.</li>
+                  <li><strong>Task Scheduler</strong> திறந்து <code>Workezzy Defender 8PM</code> என்ற புதிய பணியை உருவாக்கவும்.</li>
+                  <li>தினமும் <strong>இரவு 8:00 மணி (20:00)</strong> என நேரத்தை அமைக்கவும்.</li>
+                  <li><code>MpCmdRun.exe</code> உடன் <code>-Scan -ScanType 1</code> இயக்கவும்.</li>
+                </ol>
+              )}
+
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold">Customer-Confirmed — Not Independently Verified</span>
+                {defenderConfirmedAt && (
+                  <span className="text-[11px] text-amber-800">
+                    Confirmed: {new Date(defenderConfirmedAt).toLocaleString()}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={!customerToken || hybridBusy}
+                onClick={() => void handleDefenderConfirm()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50 cursor-pointer"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Confirm Defender Scan Status</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Smart Security Repair Centre */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+              <div className="flex items-center gap-2.5">
+                <Wrench className="h-5 w-5 text-amber-700" aria-hidden="true" />
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Smart Security Repair Centre
+                </h2>
+              </div>
+
+              {repairIssues.length === 0 ? (
+                <p className="text-xs text-slate-600">
+                  No open repair items reported. Run &quot;Sync &amp; Run Assessment Now&quot; to check for pending items.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {repairIssues.map((issue) => (
+                    <li
+                      key={issue.id}
+                      className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-slate-900">{issue.threat}</span>
+                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+                          {issue.severity}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600">
+                        Source: <strong>{issue.source}</strong> · Remediation: <strong>{issue.remediationClassification}</strong>
+                      </p>
+                      {issue.resolved ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Resolved
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!customerToken || hybridBusy}
+                          onClick={() => void handleResolveRepairIssue(issue.id)}
+                          className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                        >
+                          Resolve Issue
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Daily Customer Security Report */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+              <div className="flex items-center gap-2.5">
+                <FileCheck2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Daily Customer Security Report
+                </h2>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-500">Verification Status</span>
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                    {dailyReport?.statusLabel || 'Unverified — Local/Customer-Confirmed Only'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {dailyReport?.summary ||
+                    'Daily assessment status is unverified until you sync your hybrid assessment and confirm Defender status. Never assumes "No threats found" without verified telemetry.'}
+                </p>
+                {dailyReport?.lastAssessmentAt && (
+                  <p className="text-[11px] text-slate-500">
+                    Last assessment: {new Date(dailyReport.lastAssessmentAt).toLocaleString()}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Customer Sign In / Register & Device Management */}
         <section id="cyber-customer-account" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">

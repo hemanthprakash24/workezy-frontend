@@ -9,7 +9,10 @@ describe('trusted Windows distribution', () => {
   it('does not offer unsigned executable downloads and exposes independent web workspaces', () => {
     const html = renderToStaticMarkup(<MemoryRouter><DownloadsPage /></MemoryRouter>);
     expect(html).not.toMatch(/href="[^"]+\.exe"/);
-    expect(html.match(/Signing pending/g)).toHaveLength(3);
+    expect(html).toContain('Awaiting Super Admin approval');
+    expect(html).toContain('Install Cyber THaD');
+    expect(html).toContain('Install AI Chiefs');
+    expect(html).toContain('Install HireSmart');
     expect(html).toContain('href="/cybershield/dashboard"');
     expect(html).toContain('href="/ai-chiefs/login?workspace=ai-ceo"');
     expect(html).toContain('href="/ai-chiefs/login?workspace=ai-cso"');

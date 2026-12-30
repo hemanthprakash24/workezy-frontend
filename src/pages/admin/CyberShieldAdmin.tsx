@@ -9,13 +9,48 @@ const btn='font-bold text-indigo-700';
 const monthlyLabels={personal_monthly:'Personal',family_monthly:'Family',shop_msme_monthly:'Shop / MSME',business_monthly:'Business & manufacturing'} as const;
 type MonthlyCode=keyof typeof monthlyLabels;
 type MonthlyPrices=Record<MonthlyCode,number|null>;
+type UpdateCentreState={
+  nativeWindowsApproved:boolean;
+  nativeWindowsUrl:string;
+  nativeAndroidApproved:boolean;
+  nativeAndroidUrl:string;
+  browserEdgeApproved:boolean;
+  browserEdgeUrl:string;
+  browserFirefoxApproved:boolean;
+  browserFirefoxUrl:string;
+  browserChromeApproved:boolean;
+  browserChromeUrl:string;
+  releaseNotes:string;
+};
+const DEFAULT_UPDATE_CENTRE:UpdateCentreState={
+  nativeWindowsApproved:false,
+  nativeWindowsUrl:'',
+  nativeAndroidApproved:false,
+  nativeAndroidUrl:'',
+  browserEdgeApproved:false,
+  browserEdgeUrl:'',
+  browserFirefoxApproved:false,
+  browserFirefoxUrl:'',
+  browserChromeApproved:false,
+  browserChromeUrl:'',
+  releaseNotes:'',
+};
 
 export default function CyberShieldAdmin(){
   const [d,set]=useState<AdminState>(),[busy,wait]=useState(false),[notice,tell]=useState('');
   const [customerMonthly,setCustomerMonthly]=useState<MonthlyPrices|null>(null);
+  const [updateCentre,setUpdateCentre]=useState<UpdateCentreState>(DEFAULT_UPDATE_CENTRE);
   useEffect(()=>{
     let active=true;
     api.get<{monthlyPrices:MonthlyPrices}>('/cybershield/admin/customer-pricing').then(r=>{if(active)setCustomerMonthly(r.data.monthlyPrices);}).catch(e=>{if(active)tell(message(e));});
+    return ()=>{active=false;};
+  },[]);
+  useEffect(()=>{
+    let active=true;
+    api.get<{releaseConfig?:Partial<UpdateCentreState>}&Partial<UpdateCentreState>>('/cybershield/admin/release-config').then(r=>{
+      const cfg=r.data?.releaseConfig??r.data;
+      if(active&&cfg)setUpdateCentre({...DEFAULT_UPDATE_CENTRE,...cfg});
+    }).catch(()=>{});
     return ()=>{active=false;};
   },[]);
   useEffect(()=>{
@@ -49,6 +84,44 @@ export default function CyberShieldAdmin(){
         <button type="submit" className="rounded-xl px-4 py-3 text-white bg-indigo-700 font-bold sm:col-span-2">Save monthly prices</button>
       </fieldset>:<p>Loading standalone customer pricing.</p>}
     </form>
+    <section className={section}><h2 className="font-bold text-lg">Hybrid Update Centre</h2>
+      <p className="text-slate-600">Control public release approval for native Windows/Android apps and Browser Guard extensions.</p>
+      <form className="space-y-3" onSubmit={e=>{
+        e.preventDefault();
+        run(async()=>{
+          const res=await api.put<{releaseConfig?:Partial<UpdateCentreState>}&Partial<UpdateCentreState>>('/cybershield/admin/release-config',updateCentre);
+          const cfg=res.data?.releaseConfig??res.data;
+          if(cfg)setUpdateCentre({...DEFAULT_UPDATE_CENTRE,...cfg});
+        },'Hybrid Update Centre settings saved.');
+      }}>
+        <fieldset disabled={busy} className="space-y-3">
+          {([
+            ['nativeWindowsApproved','nativeWindowsUrl','Approve Native Windows App','Windows Store / Verified Download URL'],
+            ['nativeAndroidApproved','nativeAndroidUrl','Approve Native Android App','Google Play / Verified APK URL'],
+            ['browserEdgeApproved','browserEdgeUrl','Approve Microsoft Edge Extension','Edge Add-ons Store URL'],
+            ['browserFirefoxApproved','browserFirefoxUrl','Approve Mozilla Firefox Extension','Firefox Add-ons URL'],
+            ['browserChromeApproved','browserChromeUrl','Approve Google Chrome Extension','Chrome Web Store URL'],
+          ] as const).map(([flagKey,urlKey,flagLabel,urlLabel])=><div key={flagKey} className="grid gap-2 sm:grid-cols-2 items-center border-t pt-3">
+            <label className="flex items-center gap-2 font-semibold">
+              <input type="checkbox" checked={updateCentre[flagKey]} onChange={e=>setUpdateCentre({...updateCentre,[flagKey]:e.target.checked})}/>
+              <span>{flagLabel}</span>
+            </label>
+            <label className="block text-xs text-slate-600">{urlLabel}
+              <input type="url" className={field} placeholder="https://..." value={updateCentre[urlKey]} onChange={e=>setUpdateCentre({...updateCentre,[urlKey]:e.target.value})}/>
+            </label>
+          </div>)}
+          <label className="block">Release notes
+            <textarea rows={3} className={field} value={updateCentre.releaseNotes} onChange={e=>setUpdateCentre({...updateCentre,releaseNotes:e.target.value})}/>
+          </label>
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className="rounded-xl px-4 py-3 text-white bg-indigo-700 font-bold">Save Update Centre</button>
+            <button type="button" className="rounded-xl px-4 py-3 text-indigo-900 bg-indigo-100 font-bold" onClick={()=>{
+              run(()=>api.post('/cybershield/admin/release-config/notify-upgrade',{}),'Eligible customers notified of native upgrade.');
+            }}>Notify Eligible Customers of Native Upgrade</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
     {d?<><form onSubmit={e=>{
       e.preventDefault();
       if(confirm('Publish the catalog and enabled checks to all organizations?'))run(()=>shield.save(d),'Configuration published.');

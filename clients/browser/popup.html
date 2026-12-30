@@ -1,12 +1,27 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Review address</title><link rel="stylesheet" href="popup.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Review address</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
 <body>
 <header>WORKEZZY · CYBERSHIELD</header>
-<h1>Review this address</h1>
-<label>Public site address
+<label for="lang">Language</label>
+<select id="lang" aria-label="Language">
+  <option value="en">English</option>
+  <option value="ta">தமிழ் (Tamil)</option>
+  <option value="hi">हिन्दी (Hindi)</option>
+</select>
+<h1 id="title">Review this address</h1>
+<label for="address">Public site address
 <input readonly type="text" id="address" placeholder="Unavailable"></label>
+<p id="warning" role="alert"></p>
 <p id="note" role="status"></p>
+<p id="cache-status"></p>
+<button type="button" id="refresh-rules">Refresh rules</button>
 <p>Select the address and copy it if you want a paid check. Avoid private hostnames. Your clipboard may sync.</p>
 <p>Open Workezzy → Add-ons → CyberShield → Devices. Select suspicious text or link and paste the address for analysis.</p>
 <script type="module" src="popup.js"></script>
-</body></html>
+</body>
+</html>

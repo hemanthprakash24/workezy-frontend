@@ -1,10 +1,28 @@
 {
-  "manifest_version":3,
-  "name":"Workezzy CyberShield · Review link",
-  "version":"0.1.0",
-  "description":"Review the current web address for manual handoff. No browsing history or background monitoring.",
-  "permissions":["activeTab","declarativeNetRequest"],
-  "declarative_net_request":{"rule_resources":[{"id":"cybershield_blocklist","enabled":true,"path":"rules.json"}]},
-  "action":{"default_popup":"popup.html"},
-  "content_security_policy":{"extension_pages":"default-src 'none'; script-src 'self'; style-src 'self'"}
+  "manifest_version": 3,
+  "name": "Workezzy CyberShield · Review link",
+  "version": "0.2.0",
+  "description": "Review the current web address for manual handoff and block known malicious domains. No browsing history or background monitoring.",
+  "permissions": ["declarativeNetRequest", "storage", "alarms"],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "cybershield_blocklist",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cybershield-guard@workezzy.com",
+      "strict_min_version": "113.0"
+    }
+  }
 }

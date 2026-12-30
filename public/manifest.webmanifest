@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "Workezzy",
   "short_name": "Workezzy",
   "description": "CyberShield, AI Chiefs, and HireSmart by Workezzy.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#10162F",
   "theme_color": "#6246EA",
@@ -10,7 +12,49 @@
     {
       "src": "/workezzy-logo.png?v=3e5424f2",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cyber THaD",
+      "short_name": "Cyber THaD",
+      "description": "Open CyberShield threat dashboard",
+      "url": "/cybershield/dashboard",
+      "icons": [
+        {
+          "src": "/workezzy-logo.png?v=3e5424f2",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "AI Chiefs",
+      "short_name": "AI Chiefs",
+      "description": "Open AI Chiefs workspace",
+      "url": "/ai-chiefs",
+      "icons": [
+        {
+          "src": "/workezzy-logo.png?v=3e5424f2",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "HireSmart",
+      "short_name": "HireSmart",
+      "description": "Open HireSmart recruitment suite",
+      "url": "/hiresmart",
+      "icons": [
+        {
+          "src": "/workezzy-logo.png?v=3e5424f2",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
