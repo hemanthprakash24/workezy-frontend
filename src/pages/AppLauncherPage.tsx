@@ -95,9 +95,12 @@ export const AppLauncherPage: React.FC = () => {
             className="h-9 w-auto object-contain"
           />
         </div>
-        <h1 className="mt-5 text-lg font-bold tracking-tight text-slate-100">
-          Choose a product
+        <h1 className="mt-5 text-xl font-extrabold tracking-tight text-white">
+          Welcome to Workezzy
         </h1>
+        <p className="mt-1 text-xs font-medium text-slate-300">
+          Choose a product to get started
+        </p>
       </header>
 
       {/* Main Three-Card App Launcher (Name + Icon + Arrow only) */}
