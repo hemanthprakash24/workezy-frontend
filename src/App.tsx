@@ -52,6 +52,8 @@ const PipelineSettingsPage = lazy(() => import('./pages/agency/PipelineSettingsP
 const ExchangePage = lazy(() => import('./pages/agency/ExchangePage').then((m) => ({ default: m.ExchangePage })));
 const AiCeoPage = lazy(() => import('./pages/agency/AiCeoPage').then((m) => ({ default: m.AiCeoPage })));
 const AiChiefSalesPage = lazy(() => import('./pages/agency/AiChiefSalesPage').then((m) => ({ default: m.AiChiefSalesPage })));
+const MyWorkPortalPage = lazy(() => import('./pages/agency/MyWorkPortalPage').then((m) => ({ default: m.MyWorkPortalPage })));
+const WorkInviteAcceptPage = lazy(() => import('./pages/WorkInviteAcceptPage').then((m) => ({ default: m.WorkInviteAcceptPage })));
 const AddOns = lazy(() => import('./pages/agency/AddOns'));
 const CyberShieldAdmin = lazy(() => import('./pages/admin/CyberShieldAdmin'));
 const TeamOpsPage = lazy(() => import('./pages/agency/TeamOpsPage').then((m) => ({ default: m.TeamOpsPage })));
@@ -158,6 +160,8 @@ export const App: React.FC = () => {
             <Route path="/hiresmart" element={<HireSmartLandingPage />} />
             <Route path="/hiresmart/login" element={<AgencyLogin initialTab="login" />} />
             <Route path="/ai-chiefs/login" element={<AiChiefsBusinessLogin />} />
+            <Route path="/work/invite" element={<WorkInviteAcceptPage />} />
+            <Route path="/ai-chiefs/invite" element={<WorkInviteAcceptPage />} />
             <Route path="/hiresmart/register" element={<AgencyLogin initialTab="register" />} />
             <Route path="/candidate/login" element={<CandidateLogin />} />
             <Route path="/agency/join" element={<AcceptInvitation />} />
@@ -271,6 +275,22 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
                   <AiChiefSalesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/agency/my-work"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <MyWorkPortalPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-work"
+              element={
+                <ProtectedRoute allowedRoles={['agency_admin', 'recruiter', 'super_admin']}>
+                  <MyWorkPortalPage />
                 </ProtectedRoute>
               }
             />

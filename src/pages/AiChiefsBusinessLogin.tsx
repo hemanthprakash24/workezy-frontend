@@ -9,7 +9,7 @@ import { getAiChiefsLoginDestination } from '../utils/aiChiefsNavigation';
 export function AiChiefsBusinessLogin(){
   const [params]=useSearchParams(); const period=params.get('period')==='annual'?'annual':'monthly';
   const workspace=params.get('workspace');
-  const isWorkspace=workspace==='ai-ceo'||workspace==='ai-cso';
+  const isWorkspace=workspace==='ai-ceo'||workspace==='ai-cso'||workspace==='my-work';
   const destination=getAiChiefsLoginDestination(workspace,period,params.get('purchase'),params.get('bundle'));
   const navigate=useNavigate();const setAuth=useAuthStore(s=>s.setAuth);
   const [register,setRegister]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
