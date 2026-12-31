@@ -16,18 +16,39 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.webkit.CookieManager
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.*
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 import java.util.Locale
 import kotlin.concurrent.thread
+import org.json.JSONObject
 
 class MainActivity : Activity(), TextToSpeech.OnInitListener {
-    private enum class Screen { LAUNCHER, CYBER_THAD, AI_BOARDROOM, HIRING }
+    private enum class Screen { LAUNCHER, CYBER_THAD, AI_BOARDROOM, HIRING, CANDIDATE_JOBS, JOB_DETAIL, HIRESMART, IN_APP_WEB }
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var isTamil = false
     private val vpnRequestCode = 9001
+    private val fileChooserRequestCode = 9002
     private var currentScreen: Screen = Screen.LAUNCHER
+    private var webReturnScreen: Screen = Screen.LAUNCHER
+    private var activeWebView: WebView? = null
+    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+    private var lastJobsList: List<JSONObject> = emptyList()
+    private var lastJobQuery: String = ""
+    private var lastJobCity: String = ""
+    private var selectedJob: JSONObject? = null
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,
@@ -66,26 +87,205 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun openExternalSecure(path: String) {
+    private fun destroyWebView() {
+        activeWebView?.let { wv ->
+            runCatching {
+                wv.stopLoading()
+                wv.loadUrl("about:blank")
+                wv.destroy()
+            }
+        }
+        activeWebView = null
+    }
+
+    private fun returnFromWeb() {
+        val target = webReturnScreen
+        destroyWebView()
+        when (target) {
+            Screen.CYBER_THAD -> renderCyberThad()
+            Screen.AI_BOARDROOM -> renderAiBoardroom()
+            Screen.HIRING -> renderHiring()
+            Screen.CANDIDATE_JOBS -> renderCandidateJobs(autoFetch = false)
+            Screen.JOB_DETAIL -> selectedJob?.let { renderJobDetail(it) } ?: renderCandidateJobs(autoFetch = false)
+            Screen.HIRESMART -> renderHireSmart()
+            Screen.LAUNCHER, Screen.IN_APP_WEB -> renderLauncher()
+        }
+    }
+
+    private fun openInApp(path: String, title: String, accentHex: String, returnTo: Screen) {
         val approved = setOf(
             "/cybershield",
+            "/cybershield/dashboard",
             "/ai-chiefs",
             "/ai-chiefs/login",
             "/ai-chiefs/login?workspace=ai-ceo",
             "/ai-chiefs/login?workspace=ai-cso",
             "/agency/ai-ceo",
             "/agency/ai-cso",
+            "/agency/my-work",
             "/hiring",
             "/jobs",
             "/agency/login",
-            "/candidate/login"
+            "/candidate/login",
+            "/candidate"
         )
-        if (path !in approved) return
-        runCatching {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.workezzy.co.in$path")))
-        }.onFailure {
-            Toast.makeText(this, "No browser found to open workezzy.co.in.", Toast.LENGTH_LONG).show()
+        val cleanPath = if (path in approved) path else return
+        destroyWebView()
+        webReturnScreen = returnTo
+        currentScreen = Screen.IN_APP_WEB
+        applyDarkSystemBars(accentHex)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor(accentHex))
         }
+
+        val homeBtn = TextView(this).apply {
+            text = "Home"
+            textSize = 12.5f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            isClickable = true
+            isFocusable = true
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#26FFFFFF"))
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener {
+                destroyWebView()
+                renderLauncher()
+            }
+        }
+
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.parseColor(accentHex))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+
+        val backBtn = TextView(this).apply {
+            text = "\u2190 Back"
+            textSize = 13.5f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            isClickable = true
+            isFocusable = true
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#26FFFFFF"))
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener {
+                val wv = activeWebView
+                if (wv != null && wv.canGoBack()) wv.goBack() else returnFromWeb()
+            }
+        }
+        bar.addView(backBtn)
+
+        bar.addView(TextView(this).apply {
+            text = title
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setPadding(dp(12), 0, dp(8), 0)
+            maxLines = 1
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        bar.addView(homeBtn)
+        root.addView(bar)
+
+        val progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = false
+            max = 100
+            progress = 10
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(3))
+        }
+        root.addView(progressBar)
+
+        val webView = WebView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+            setBackgroundColor(Color.parseColor("#F8FAFC"))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = true
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.setSupportMultipleWindows(false)
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                    progressBar.progress = newProgress
+                    progressBar.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                }
+
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    fileUploadCallback?.onReceiveValue(null)
+                    fileUploadCallback = filePathCallback
+                    return runCatching {
+                        val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                            type = "*/*"
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        startActivityForResult(intent, fileChooserRequestCode)
+                        true
+                    }.getOrElse {
+                        fileUploadCallback = null
+                        false
+                    }
+                }
+            }
+
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val uri = request?.url ?: return true
+                    val scheme = uri.scheme?.lowercase().orEmpty()
+                    val host = uri.host?.lowercase().orEmpty()
+                    if (scheme == "tel" || scheme == "mailto") {
+                        runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                        return true
+                    }
+                    if (scheme != "https") return true
+                    val allowedHost = host == "www.workezzy.co.in" ||
+                        host == "workezzy.co.in" ||
+                        host.endsWith(".razorpay.com")
+                    return !allowedHost
+                }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    // Hide corporate web header/footer inside the native app shell so navigation stays native
+                    view?.evaluateJavascript(
+                        """
+                        (function(){
+                          if (document.getElementById('wz-native-shell-css')) return;
+                          var s = document.createElement('style');
+                          s.id = 'wz-native-shell-css';
+                          s.textContent = 'header.sticky, body footer { display: none !important; }';
+                          document.head.appendChild(s);
+                        })();
+                        """.trimIndent(),
+                        null
+                    )
+                }
+            }
+        }
+        activeWebView = webView
+        root.addView(webView)
+        setContentView(root)
+        webView.loadUrl("https://www.workezzy.co.in$cleanPath")
     }
 
     private fun makeCard(
@@ -111,7 +311,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun makeAppBar(
         title: String,
         accentBg: String,
-        rightView: View? = null
+        rightView: View? = null,
+        onBack: (() -> Unit)? = null
     ): LinearLayout {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -132,7 +333,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 cornerRadius = dp(12).toFloat()
                 setStroke(dp(1), Color.parseColor("#33FFFFFF"))
             }
-            setOnClickListener { renderLauncher() }
+            setOnClickListener { (onBack ?: { renderLauncher() }).invoke() }
         }
         bar.addView(backBtn)
 
@@ -225,9 +426,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             setPadding(0, 0, 0, dp(24))
         })
 
-        // Name-only elevated gradient cards
+        // Name-only elevated gradient cards with crisp left icon badge
         fun productCard(
             title: String,
+            iconRes: Int,
+            iconBgColor: String,
             startColor: String,
             endColor: String,
             strokeColor: String,
@@ -236,24 +439,40 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(22), dp(22), dp(18), dp(22))
+                setPadding(dp(18), dp(20), dp(18), dp(20))
                 isClickable = true
                 isFocusable = true
                 contentDescription = title
-                elevation = dp(5).toFloat()
+                elevation = dp(6).toFloat()
                 background = GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     intArrayOf(Color.parseColor(startColor), Color.parseColor(endColor))
                 ).apply {
-                    cornerRadius = dp(22).toFloat()
+                    cornerRadius = dp(24).toFloat()
                     setStroke(dp(1), Color.parseColor(strokeColor))
                 }
                 setOnClickListener { action() }
             }
 
+            val iconBadge = FrameLayout(this).apply {
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor(iconBgColor))
+                    cornerRadius = dp(16).toFloat()
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply {
+                    rightMargin = dp(14)
+                }
+            }
+            iconBadge.addView(ImageView(this).apply {
+                setImageResource(iconRes)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                layoutParams = FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER)
+            })
+            row.addView(iconBadge)
+
             row.addView(TextView(this).apply {
                 text = title
-                textSize = 21f
+                textSize = 20f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -269,7 +488,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     shape = GradientDrawable.OVAL
                     setColor(Color.parseColor("#29FFFFFF"))
                 }
-                layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
             })
 
             val params = LinearLayout.LayoutParams(
@@ -280,9 +499,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             root.addView(row, params)
         }
 
-        productCard("Cyber THaD", "#06251D", "#065F46", "#8010B981") { renderCyberThad() }
-        productCard("AI Boardroom", "#1E103C", "#5B21B6", "#80F59E0B") { renderAiBoardroom() }
-        productCard("Hiring", "#0D1E45", "#1D4ED8", "#8038BDF8") { renderHiring() }
+        productCard("Cyber THaD", R.drawable.ic_cyber_shield, "#3310B981", "#06251D", "#065F46", "#8010B981") { renderCyberThad() }
+        productCard("AI Boardroom", R.drawable.ic_ai_boardroom, "#33F59E0B", "#1E103C", "#5B21B6", "#80F59E0B") { renderAiBoardroom() }
+        productCard("Hiring", R.drawable.ic_hiring, "#3338BDF8", "#0D1E45", "#1D4ED8", "#8038BDF8") { renderHiring() }
 
         root.addView(View(this).apply {
             layoutParams = LinearLayout.LayoutParams(1, dp(18))
@@ -664,7 +883,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 "#F59E0B",
                 null,
                 "#1A1033"
-            ) { openExternalSecure(workspacePath) }, lp)
+            ) { openInApp(workspacePath, name, "#2E1065", Screen.AI_BOARDROOM) }, lp)
 
             val cardLp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(16) }
             content.addView(card, cardLp)
@@ -677,12 +896,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             "View Plans & Bundles",
             "#2B1459",
             "#66DDD6FE"
-        ) { openExternalSecure("/ai-chiefs") },
+        ) { openInApp("/ai-chiefs", "AI Boardroom Plans", "#2E1065", Screen.AI_BOARDROOM) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) }
         )
 
         content.addView(TextView(this).apply {
-            text = "Sign-in and plan checkout open securely in your browser. Return anytime with your phone\u2019s back gesture."
+            text = "All sign-in and workspace tools open securely inside this app."
             textSize = 11.5f
             setTextColor(Color.parseColor("#A78BFA"))
             gravity = Gravity.CENTER
@@ -720,10 +939,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
         fun roleCard(
             title: String,
-            path: String,
             startColor: String,
             endColor: String,
-            strokeColor: String
+            strokeColor: String,
+            onTap: () -> Unit
         ) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -740,7 +959,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     cornerRadius = dp(22).toFloat()
                     setStroke(dp(1), Color.parseColor(strokeColor))
                 }
-                setOnClickListener { openExternalSecure(path) }
+                setOnClickListener { onTap() }
             }
             row.addView(TextView(this).apply {
                 text = title
@@ -765,16 +984,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             content.addView(row, lp)
         }
 
-        roleCard("Candidate", "/jobs", "#0B2347", "#0284C7", "#8038BDF8")
-        roleCard("HireSmart (Recruiter)", "/agency/login", "#17123B", "#4F46E5", "#80818CF8")
-
-        content.addView(TextView(this).apply {
-            text = "Job search and sign-in open securely in your browser."
-            textSize = 11.5f
-            setTextColor(Color.parseColor("#64748B"))
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(14), dp(8), 0)
-        })
+        roleCard("Candidate", "#0B2347", "#0284C7", "#8038BDF8") { renderCandidateJobs(autoFetch = true) }
+        roleCard("HireSmart (Recruiter)", "#17123B", "#4F46E5", "#80818CF8") { renderHireSmart() }
 
         setContentView(ScrollView(this).apply {
             isFillViewport = true
@@ -783,12 +994,301 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         })
     }
 
+    // -------------------------------------------------------------------------
+    // SCREEN 5: NATIVE CANDIDATE JOB PORTAL (Live API — No Browser Dump!)
+    // -------------------------------------------------------------------------
+    private fun renderCandidateJobs(autoFetch: Boolean = false) {
+        currentScreen = Screen.CANDIDATE_JOBS
+        applyDarkSystemBars("#07152E")
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#07152E"))
+            setPadding(dp(16), dp(16), dp(16), dp(28))
+        }
+
+        content.addView(makeAppBar("Find Jobs", "#0E2A54", null) { renderHiring() })
+
+        val searchCard = makeCard("#0C2347", "#091B38", "#4D38BDF8", 18, 14, 14)
+        val roleInput = EditText(this).apply {
+            hint = "Job title or skill"
+            setText(lastJobQuery)
+            setHintTextColor(Color.parseColor("#64748B"))
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#07152E"))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.parseColor("#4D38BDF8"))
+            }
+        }
+        val cityInput = EditText(this).apply {
+            hint = "City (optional)"
+            setText(lastJobCity)
+            setHintTextColor(Color.parseColor("#64748B"))
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#07152E"))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.parseColor("#4D38BDF8"))
+            }
+        }
+        searchCard.addView(roleInput)
+        searchCard.addView(cityInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+
+        val statusText = TextView(this).apply {
+            text = if (lastJobsList.isEmpty()) "Tap Search to load live openings." else "${lastJobsList.size} openings"
+            textSize = 12f
+            setTextColor(Color.parseColor("#93C5FD"))
+            setPadding(dp(4), dp(8), dp(4), dp(6))
+        }
+
+        val listContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        fun paintJobs(jobs: List<JSONObject>, errorMsg: String? = null) {
+            listContainer.removeAllViews()
+            if (errorMsg != null) {
+                statusText.text = errorMsg
+                val empty = makeCard("#0C2347", "#091B38", "#33F87171", 16, 16, 18)
+                empty.addView(TextView(this).apply {
+                    text = errorMsg
+                    textSize = 13f
+                    setTextColor(Color.parseColor("#FCA5A5"))
+                    gravity = Gravity.CENTER
+                })
+                listContainer.addView(empty)
+                return
+            }
+            if (jobs.isEmpty()) {
+                statusText.text = "0 active openings"
+                val empty = makeCard("#0C2347", "#091B38", "#3338BDF8", 16, 16, 20)
+                empty.addView(TextView(this).apply {
+                    text = "No active job openings match your search right now."
+                    textSize = 13.5f
+                    setTextColor(Color.parseColor("#CBD5E1"))
+                    gravity = Gravity.CENTER
+                })
+                listContainer.addView(empty)
+                return
+            }
+            statusText.text = "Showing ${jobs.size} live openings"
+            for (job in jobs) {
+                val title = job.optString("title", "Role")
+                val company = if (job.optBoolean("isConfidential", false)) "Confidential Employer" else job.optString("companyName", "Employer")
+                val loc = job.optString("location", "India")
+                val minExp = job.optInt("minExperienceYears", -1)
+                val maxExp = job.optInt("maxExperienceYears", -1)
+                val minSal = job.optDouble("minSalaryLPA", 0.0)
+                val maxSal = job.optDouble("maxSalaryLPA", 0.0)
+
+                val card = makeCard("#0E2A54", "#0A2143", "#4D38BDF8", 18, 16, 14)
+                card.isClickable = true
+                card.isFocusable = true
+                card.setOnClickListener {
+                    selectedJob = job
+                    renderJobDetail(job)
+                }
+                card.addView(TextView(this).apply {
+                    text = title
+                    textSize = 16.5f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                })
+                card.addView(TextView(this).apply {
+                    text = "$company  •  $loc"
+                    textSize = 12.5f
+                    setTextColor(Color.parseColor("#93C5FD"))
+                    setPadding(0, dp(3), 0, dp(4))
+                })
+                val meta = mutableListOf<String>()
+                if (minExp >= 0) meta.add(if (maxExp > minExp) "$minExp–$maxExp yrs" else "$minExp+ yrs")
+                if (minSal > 0 || maxSal > 0) meta.add("₹${minSal.toInt()}–${maxSal.toInt()} LPA")
+                if (meta.isNotEmpty()) {
+                    card.addView(TextView(this).apply {
+                        text = meta.joinToString("  •  ")
+                        textSize = 12f
+                        setTextColor(Color.parseColor("#A7F3D0"))
+                    })
+                }
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) }
+                listContainer.addView(card, lp)
+            }
+        }
+
+        fun fetchJobs() {
+            val q = roleInput.text.toString().trim()
+            val c = cityInput.text.toString().trim()
+            lastJobQuery = q
+            lastJobCity = c
+            statusText.text = "Loading live jobs..."
+            thread {
+                val res = runCatching {
+                    val params = mutableListOf("limit=20", "page=1")
+                    if (q.isNotEmpty()) params.add("search=" + URLEncoder.encode(q, "UTF-8"))
+                    if (c.isNotEmpty()) params.add("location=" + URLEncoder.encode(c, "UTF-8"))
+                    val url = URL("https://workezy-backend.onrender.com/api/jobs/public?" + params.joinToString("&"))
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 10000
+                        readTimeout = 15000
+                        setRequestProperty("Accept", "application/json")
+                    }
+                    val body = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                    val json = JSONObject(body)
+                    val arr = json.optJSONArray("jobs")
+                    val list = mutableListOf<JSONObject>()
+                    if (arr != null) {
+                        for (i in 0 until arr.length()) {
+                            arr.optJSONObject(i)?.let { list.add(it) }
+                        }
+                    }
+                    list
+                }
+                runOnUiThread {
+                    res.onSuccess {
+                        lastJobsList = it
+                        paintJobs(it)
+                    }.onFailure {
+                        paintJobs(emptyList(), "Could not load jobs. Check your internet connection.")
+                    }
+                }
+            }
+        }
+
+        searchCard.addView(
+            makePillButton("Search Jobs", "#0284C7", null, "#FFFFFF") { fetchJobs() },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
+        )
+        content.addView(searchCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
+        content.addView(statusText)
+        content.addView(listContainer)
+
+        if (lastJobsList.isNotEmpty() && !autoFetch) {
+            paintJobs(lastJobsList)
+        } else {
+            fetchJobs()
+        }
+
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.parseColor("#07152E"))
+            addView(content)
+        })
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 6: NATIVE JOB DETAIL (In-App View)
+    // -------------------------------------------------------------------------
+    private fun renderJobDetail(job: JSONObject) {
+        currentScreen = Screen.JOB_DETAIL
+        applyDarkSystemBars("#07152E")
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#07152E"))
+            setPadding(dp(16), dp(16), dp(16), dp(28))
+        }
+
+        content.addView(makeAppBar("Job Details", "#0E2A54", null) { renderCandidateJobs(autoFetch = false) })
+
+        val card = makeCard("#0E2A54", "#0A2143", "#4D38BDF8", 20, 18, 18)
+        card.addView(TextView(this).apply {
+            text = job.optString("title", "Role")
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        })
+        val company = if (job.optBoolean("isConfidential", false)) "Confidential Employer" else job.optString("companyName", "Employer")
+        card.addView(TextView(this).apply {
+            text = "$company  •  ${job.optString("location", "India")}"
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#93C5FD"))
+            setPadding(0, dp(4), 0, dp(12))
+        })
+        card.addView(TextView(this).apply {
+            text = job.optString("description", "No description provided.")
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#E2E8F0"))
+            setPadding(0, 0, 0, dp(14))
+        })
+        val jobId = job.optString("id", job.optString("_id", ""))
+        card.addView(makePillButton("Sign in to Apply", "#10B981", null, "#051914") {
+            val target = if (jobId.isNotEmpty()) "/candidate/login" else "/jobs"
+            openInApp(target, "Candidate Sign-In", "#07152E", Screen.JOB_DETAIL)
+        })
+        content.addView(card)
+
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.parseColor("#07152E"))
+            addView(content)
+        })
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 7: NATIVE HIRESMART (RECRUITER)
+    // -------------------------------------------------------------------------
+    private fun renderHireSmart() {
+        currentScreen = Screen.HIRESMART
+        applyDarkSystemBars("#120D2D")
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#120D2D"))
+            setPadding(dp(18), dp(16), dp(18), dp(28))
+        }
+
+        content.addView(makeAppBar("HireSmart", "#251B5E", null) { renderHiring() })
+
+        val atsCard = makeCard("#1E154F", "#312E81", "#66818CF8", 22, 20, 20)
+        atsCard.addView(TextView(this).apply {
+            text = "HireSmart (Recruiter)"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        })
+        atsCard.addView(TextView(this).apply {
+            text = "Access Recruitment ATS, CV screening, pipeline, and Employee Work Portal."
+            textSize = 13f
+            setTextColor(Color.parseColor("#C7D2FE"))
+            setPadding(0, dp(6), 0, dp(16))
+        })
+        atsCard.addView(makePillButton("Recruiter Sign-In", "#6366F1", null, "#FFFFFF") {
+            openInApp("/agency/login", "HireSmart Recruiter", "#1E154F", Screen.HIRESMART)
+        })
+        content.addView(atsCard)
+
+        content.addView(TextView(this).apply {
+            text = "All sign-in, ATS, and employee portal tools open securely inside this app."
+            textSize = 11.5f
+            setTextColor(Color.parseColor("#94A3B8"))
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(16), dp(8), 0)
+        })
+
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.parseColor("#120D2D"))
+            addView(content)
+        })
+    }
+
     @Deprecated("Retain back navigation on supported Android versions")
     override fun onBackPressed() {
-        if (currentScreen != Screen.LAUNCHER) {
-            renderLauncher()
-        } else {
-            super.onBackPressed()
+        when (currentScreen) {
+            Screen.IN_APP_WEB -> {
+                val wv = activeWebView
+                if (wv != null && wv.canGoBack()) wv.goBack() else returnFromWeb()
+            }
+            Screen.JOB_DETAIL -> renderCandidateJobs(autoFetch = false)
+            Screen.CANDIDATE_JOBS, Screen.HIRESMART -> renderHiring()
+            Screen.CYBER_THAD, Screen.AI_BOARDROOM, Screen.HIRING -> renderLauncher()
+            Screen.LAUNCHER -> super.onBackPressed()
         }
     }
 
@@ -796,10 +1296,15 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == vpnRequestCode && resultCode == RESULT_OK) {
             startForegroundService(Intent(this, CyberShieldVpnService::class.java))
+        } else if (requestCode == fileChooserRequestCode) {
+            val results = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            fileUploadCallback?.onReceiveValue(results)
+            fileUploadCallback = null
         }
     }
 
     override fun onDestroy() {
+        destroyWebView()
         tts?.shutdown()
         super.onDestroy()
     }

@@ -510,9 +510,9 @@ export const BrowseJobs: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-slate-300">Freshness:</span>
+              <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
+                <div className="flex items-center gap-1.5 min-w-0 max-w-full">
+                  <span className="text-slate-300 shrink-0">Freshness:</span>
                   <select
                     aria-label="Job freshness filter"
                     value={freshness}
@@ -520,7 +520,7 @@ export const BrowseJobs: React.FC = () => {
                       setFreshness(e.target.value as any);
                       setPage(1);
                     }}
-                    className="rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"
+                    className="min-w-0 max-w-[180px] rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"
                   >
                     <option value="all">Any Time</option>
                     <option value="24h">Last 24 Hours</option>
@@ -529,18 +529,19 @@ export const BrowseJobs: React.FC = () => {
                     <option value="30d">Last 30 Days</option>
                   </select>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-300">Sort:</span>
+                <div className="flex items-center gap-2 min-w-0 max-w-full">
+                  <span className="text-slate-300 shrink-0">Sort:</span>
                 <select
+                  aria-label="Sort jobs"
                   value={sortBy}
                   onChange={(e) => {
                     setSortBy(e.target.value as any);
                     setPage(1);
                   }}
-                  className="rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"
+                  className="min-w-0 max-w-[180px] truncate rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"
                 >
                   <option value="recent">Most Recent</option>
-                  <option value="relevant">Resume relevance estimate (latest 50)</option>
+                  <option value="relevant">Resume relevance (latest 50)</option>
                   <option value="salary">Highest Salary</option>
                   <option value="experience">Experience</option>
                   <option value="openings">Most Openings</option>
