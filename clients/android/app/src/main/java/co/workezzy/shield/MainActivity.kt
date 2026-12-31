@@ -6,11 +6,15 @@ import android.app.KeyguardManager
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.net.VpnService
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.text.InputType
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.WindowManager
 import android.widget.*
 import java.util.Locale
@@ -23,9 +27,22 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private val vpnRequestCode = 9001
     private var showingCompanion = false
 
+    private fun dp(value: Int): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        value.toFloat(),
+        resources.displayMetrics
+    ).toInt()
+
+    private fun applyDarkSystemBars() {
+        val bg = Color.parseColor("#0B1026")
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+    }
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        applyDarkSystemBars()
         tts = TextToSpeech(this, this)
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") renderUi()
         else renderLauncher()
@@ -56,56 +73,119 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun renderLauncher() {
         showingCompanion = false
-        val content = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 48, 28, 24)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(Color.parseColor("#0B1026"))
+            setPadding(dp(20), dp(36), dp(20), dp(24))
         }
-        content.addView(TextView(this).apply {
-            text = "Workezzy"
-            textSize = 28f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            gravity = android.view.Gravity.CENTER
-            setTextColor(android.graphics.Color.rgb(15, 23, 42))
+
+        // Crisp Workezzy logo badge
+        val logoBadge = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(18).toFloat()
+            }
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+            elevation = dp(6).toFloat()
+        }
+        logoBadge.addView(ImageView(this).apply {
+            setImageResource(R.drawable.workezzy_logo)
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Workezzy"
+            layoutParams = FrameLayout.LayoutParams(dp(168), dp(44))
         })
-        content.addView(TextView(this).apply {
-            text = "Choose your product"
-            textSize = 16f
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, 8, 0, 24)
+        root.addView(logoBadge, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
+        root.addView(TextView(this).apply {
+            text = "Choose a product"
+            textSize = 15f
+            setTextColor(Color.parseColor("#CBD5E1"))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, dp(20))
         })
-        fun card(title: String, detail: String, color: Int, action: () -> Unit) {
-            val panel = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(22, 18, 22, 18)
+
+        // Name-only elevated gradient cards
+        fun productCard(
+            title: String,
+            startColor: String,
+            endColor: String,
+            strokeColor: String,
+            action: () -> Unit
+        ) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(22), dp(22), dp(18), dp(22))
                 isClickable = true
                 isFocusable = true
-                contentDescription = "$title. $detail"
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(color)
-                    cornerRadius = 22f
+                contentDescription = title
+                elevation = dp(5).toFloat()
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.parseColor(startColor), Color.parseColor(endColor))
+                ).apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), Color.parseColor(strokeColor))
                 }
                 setOnClickListener { action() }
             }
-            panel.addView(TextView(this).apply {
+
+            row.addView(TextView(this).apply {
                 text = title
-                textSize = 23f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(android.graphics.Color.WHITE)
+                textSize = 21f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
-            panel.addView(TextView(this).apply {
-                text = detail
-                textSize = 15f
-                setTextColor(android.graphics.Color.WHITE)
-                setPadding(0, 6, 0, 0)
-            })
-            val params = LinearLayout.LayoutParams(-1, -2)
-            params.bottomMargin = 16
-            content.addView(panel, params)
+
+            val arrow = TextView(this).apply {
+                text = "\u203A"
+                textSize = 24f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#26FFFFFF"))
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            }
+            row.addView(arrow)
+
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.bottomMargin = dp(16)
+            root.addView(row, params)
         }
-        card("Cyber THaD", "Scam checks, digital safety and device connection", android.graphics.Color.rgb(6, 78, 59)) { renderUi() }
-        card("AI Boardroom", "AI CEO and AI Chief Sales Officer", android.graphics.Color.rgb(76, 29, 149)) { openProduct("/ai-chiefs") }
-        card("Hiring", "Candidate jobs and HireSmart recruiter workspace", android.graphics.Color.rgb(30, 58, 138)) { openProduct("/hiring") }
-        setContentView(ScrollView(this).apply { addView(content) })
+
+        productCard("Cyber THaD", "#071D18", "#064E3B", "#6610B981") { renderUi() }
+        productCard("AI Boardroom", "#1A1033", "#4C1D95", "#66F59E0B") { openProduct("/ai-chiefs") }
+        productCard("Hiring", "#0F1B3D", "#1E3A8A", "#6638BDF8") { openProduct("/hiring") }
+
+        val spacer = android.view.View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(1, dp(24))
+        }
+        root.addView(spacer)
+
+        root.addView(TextView(this).apply {
+            text = "Workezzy"
+            textSize = 12f
+            setTextColor(Color.parseColor("#64748B"))
+            gravity = Gravity.CENTER
+        })
+
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.parseColor("#0B1026"))
+            addView(root)
+        })
     }
 
     @Deprecated("Retain back navigation on supported Android versions")
@@ -115,56 +195,146 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun renderUi() {
         showingCompanion = true
-        val prefs = getSharedPreferences("cybershield_auth", Context.MODE_PRIVATE)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(44, 72, 44, 60)
+            setBackgroundColor(Color.parseColor("#0B1026"))
+            setPadding(dp(16), dp(18), dp(16), dp(28))
         }
 
-        fun label(value: String, size: Float = 15f) = TextView(this).apply {
-            text = value
-            textSize = size
-            setPadding(0, 12, 0, 12)
+        // Top app bar with back button
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(14))
+        }
+        topBar.addView(Button(this).apply {
+            text = if (isTamil) "\u2190 \u0BAA\u0BBF\u0BA9\u0BCD" else "\u2190 Back"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#1E293B"))
+                cornerRadius = dp(12).toFloat()
+            }
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setOnClickListener { renderLauncher() }
+        })
+        topBar.addView(TextView(this).apply {
+            text = if (isTamil) "\u0B9A\u0BC8\u0BAA\u0BB0\u0BCD\u0B9F\u0BBE\u0B9F\u0BCD" else "Cyber THaD"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        content.addView(topBar)
+
+        fun cardBox(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(18).toFloat()
+            }
+            val p = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            p.bottomMargin = dp(14)
+            layoutParams = p
             content.addView(this)
         }
 
-        label(if (isTamil) "வொர்கெஸ்ஸி சைபர்ஷீல்ட்" else "Workezzy Cyber THaD", 26f)
-        content.addView(Button(this).apply {
-            text = if (isTamil) "Switch to English" else "தமிழ் மொழிக்கு மாற்றவும்"
-            setOnClickListener { isTamil = !isTamil; renderUi() }
-        })
-
-        content.addView(Button(this).apply {
-            text = "Back to products"
-            setOnClickListener { renderLauncher() }
-        })
-        content.addView(Button(this).apply {
-            text = "Review plans / sign in"
-            setOnClickListener { openProduct("/cybershield") }
-        })
-
-        // Customer pairing: never request account passwords in the native client.
-        label(if (isTamil) "Cyber THaD சாதன இணைப்பு (கட்டண சந்தா)" else "Cyber THaD device connection (paid subscription)")
-        label(if (isTamil) "இணைப்பு உங்கள் சந்தாவுடன் செயலியை இணைக்கிறது. தொடர்ச்சியான பாதுகாப்பை இது உறுதிப்படுத்தாது." else "Pairing connects the app to your subscription. It does not confirm continuous protection.")
-        val codeInput = EditText(this).apply {
-            hint = if (isTamil) "டாஷ்போர்டிலிருந்து ஒருமுறை இணைப்புக் குறியீடு" else "One-time pairing code from customer dashboard"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        fun addLabel(parent: LinearLayout, value: String, size: Float = 14f, bold: Boolean = false, color: String = "#0F172A"): TextView {
+            val tv = TextView(this).apply {
+                text = value
+                textSize = size
+                if (bold) setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor(color))
+                setPadding(0, dp(4), 0, dp(6))
+            }
+            parent.addView(tv)
+            return tv
         }
-        content.addView(codeInput)
-        val statusLabel = label(if (isTamil) "இதுவரை சரிபார்க்கப்படவில்லை." else "Not checked.")
-        val pairButton = Button(this).apply { text = if (isTamil) "இந்த Android சாதனத்தை இணைக்கவும்" else "Pair this Android device" }
-        val statusButton = Button(this).apply { text = if (isTamil) "கட்டண சாதன இணைப்பை சரிபார்க்கவும்" else "Check paid device connection" }
-        content.addView(pairButton)
-        content.addView(statusButton)
+
+        fun styledButton(parent: LinearLayout, label: String, colorHex: String, onClick: () -> Unit): Button {
+            val btn = Button(this).apply {
+                text = label
+                isAllCaps = false
+                setTextColor(Color.WHITE)
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor(colorHex))
+                    cornerRadius = dp(12).toFloat()
+                }
+                val p = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                p.topMargin = dp(8)
+                layoutParams = p
+                setOnClickListener { onClick() }
+            }
+            parent.addView(btn)
+            return btn
+        }
+
+        // Card 1: Language & Pairing
+        val pairingCard = cardBox()
+        styledButton(
+            pairingCard,
+            if (isTamil) "Switch to English" else "\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD \u0BAE\u0BCA\u0BB4\u0BBF\u0B95\u0BCD\u0B95\u0BC1 \u0BAE\u0BBE\u0BB1\u0BCD\u0BB1\u0BB5\u0BC1\u0BAE\u0BCD",
+            "#334155"
+        ) { isTamil = !isTamil; renderUi() }
+
+        addLabel(
+            pairingCard,
+            if (isTamil) "Cyber THaD \u0B9A\u0BBE\u0BA4\u0BA9 \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 (\u0B95\u0B9F\u0BCD\u0B9F\u0BA3 \u0B9A\u0BA8\u0BCD\u0BA4\u0BBE)"
+            else "Cyber THaD device connection (paid subscription)",
+            15f,
+            true
+        )
+        addLabel(
+            pairingCard,
+            if (isTamil) "\u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0B9A\u0BA8\u0BCD\u0BA4\u0BBE\u0BB5\u0BC1\u0B9F\u0BA9\u0BCD \u0B9A\u0BC6\u0BAF\u0BB2\u0BBF\u0BAF\u0BC8 \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1. \u0BA4\u0BCA\u0B9F\u0BB0\u0BCD\u0B9A\u0BCD\u0B9A\u0BBF\u0BAF\u0BBE\u0BA9 \u0BAA\u0BBE\u0BA4\u0BC1\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BC8 \u0B87\u0BA4\u0BC1 \u0B89\u0BB1\u0BC1\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BBE\u0BA4\u0BC1."
+            else "Pairing connects the app to your subscription. It does not confirm continuous protection.",
+            12.5f,
+            false,
+            "#475569"
+        )
+        val codeInput = EditText(this).apply {
+            hint = if (isTamil) "\u0B9F\u0BBE\u0BB7\u0BCD\u0BAA\u0BCB\u0BB0\u0BCD\u0B9F\u0BBF\u0BB2\u0BBF\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BC1 \u0B92\u0BB0\u0BC1\u0BAE\u0BC1\u0BB1\u0BC8 \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BCD \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BC1" else "One-time pairing code from customer dashboard"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setTextColor(Color.parseColor("#0F172A"))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#F8FAFC"))
+                cornerRadius = dp(10).toFloat()
+                setStroke(dp(1), Color.parseColor("#CBD5E1"))
+            }
+        }
+        pairingCard.addView(codeInput)
+        val statusLabel = addLabel(pairingCard, if (isTamil) "\u0B87\u0BA4\u0BC1\u0BB5\u0BB0\u0BC8 \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8." else "Not checked.", 13f, false, "#334155")
+
+        val pairButton = styledButton(
+            pairingCard,
+            if (isTamil) "\u0B87\u0BA8\u0BCD\u0BA4 Android \u0B9A\u0BBE\u0BA4\u0BA9\u0BA4\u0BCD\u0BA4\u0BC8 \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" else "Pair this Android device",
+            "#065F46"
+        ) {}
+        val statusButton = styledButton(
+            pairingCard,
+            if (isTamil) "\u0B95\u0B9F\u0BCD\u0B9F\u0BA3 \u0B9A\u0BBE\u0BA4\u0BA9 \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC8 \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" else "Check paid device connection",
+            "#0F766E"
+        ) {}
+
         fun busy(value: Boolean) { pairButton.isEnabled = !value; statusButton.isEnabled = !value }
         pairButton.setOnClickListener {
             val code = codeInput.text.toString().trim()
             codeInput.text.clear()
             AlertDialog.Builder(this)
-                .setTitle(if (isTamil) "Cyber THaD இணைப்பு" else "Connect Cyber THaD")
-                .setMessage(if (isTamil) "இந்த தொலைபேசியை கட்டண கணக்குடன் இணைக்கவா? இணைப்பு நிலை மட்டும் அனுப்பப்படும்; தனிப்பட்ட கோப்புகள் பதிவேற்றப்படாது." else "Connect this phone to your paid account? Connection status will be sent; personal files will not be uploaded.")
-                .setNegativeButton(if (isTamil) "ரத்து" else "Cancel", null)
-                .setPositiveButton(if (isTamil) "இணைக்கவும்" else "Connect") { _, _ ->
+                .setTitle(if (isTamil) "Cyber THaD \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1" else "Connect Cyber THaD")
+                .setMessage(if (isTamil) "\u0B87\u0BA8\u0BCD\u0BA4 \u0BA4\u0BCA\u0BB2\u0BC8\u0BAA\u0BC7\u0B9A\u0BBF\u0BAF\u0BC8 \u0B95\u0B9F\u0BCD\u0B9F\u0BA3 \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC1\u0B9F\u0BA9\u0BCD \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BB5\u0BBE?" else "Connect this phone to your paid account? Connection status will be sent; personal files will not be uploaded.")
+                .setNegativeButton(if (isTamil) "\u0BB0\u0BA4\u0BCD\u0BA4\u0BC1" else "Cancel", null)
+                .setPositiveButton(if (isTamil) "\u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" else "Connect") { _, _ ->
                     busy(true)
                     thread {
                         val result = runCatching {
@@ -173,8 +343,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                             val id = result.getString("deviceId")
                             val credential = result.getString("deviceCredential")
                             CustomerDeviceCredential.save(this@MainActivity, id, credential)
-                            if (isTamil) "சாதனம் இணைக்கப்பட்டது. இணைப்பு பாதுகாப்புக்கான சான்றல்ல." else "Device connected. Pairing is not proof of protection."
-                        }.getOrElse { if (isTamil) "இணைப்பு தோல்வி. குறியீடு, சந்தா மற்றும் இணைய இணைப்பை சரிபார்க்கவும்." else "Pairing failed. Check the code, subscription or connection." }
+                            if (isTamil) "\u0B9A\u0BBE\u0BA4\u0BA9\u0BAE\u0BCD \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1." else "Device connected. Pairing is not proof of protection."
+                        }.getOrElse { if (isTamil) "\u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0BA4\u0BCB\u0BB2\u0BCD\u0BB5\u0BBF." else "Pairing failed. Check the code, subscription or connection." }
                         runOnUiThread { statusLabel.text = result; busy(false) }
                     }
                 }.show()
@@ -183,106 +353,138 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             busy(true)
             thread {
                 val result = runCatching {
-                    val data=CustomerDeviceCredential.load(this@MainActivity) ?: error("Not paired")
+                    val data = CustomerDeviceCredential.load(this@MainActivity) ?: error("Not paired")
                     val (status, _) = CyberShieldApi.checkCustomerDevice(data.first, data.second)
-                    if(status in 200..299) { if (isTamil) "சந்தாவும் இணைப்பும் சரிபார்க்கப்பட்டன." else "Subscription and connection verified." } else { if (isTamil) "சாதனம் இணைக்கப்படவில்லை அல்லது சந்தா செயலில் இல்லை." else "Not connected or subscription inactive." }
-                }.getOrElse { if (isTamil) "இணைப்பை சரிபார்க்க முடியவில்லை." else "Unable to verify connection." }
-                runOnUiThread { statusLabel.text=result; busy(false) }
+                    if (status in 200..299) {
+                        if (isTamil) "\u0B9A\u0BA8\u0BCD\u0BA4\u0BBE\u0BB5\u0BC1\u0BAE\u0BCD \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1\u0BAE\u0BCD \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA9." else "Subscription and connection verified."
+                    } else {
+                        if (isTamil) "\u0B9A\u0BBE\u0BA4\u0BA9\u0BAE\u0BCD \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8." else "Not connected or subscription inactive."
+                    }
+                }.getOrElse { if (isTamil) "\u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC8 \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95 \u0BAE\u0BC1\u0B9F\u0BBF\u0BAF\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8." else "Unable to verify connection." }
+                runOnUiThread { statusLabel.text = result; busy(false) }
             }
         }
-        // 2. Device Security Posture
-        content.addView(Button(this).apply {
-            text = if (isTamil) "சாதனப் பாதுகாப்பைச் சரிபார்க்கவும்" else "Check Device Lock & Encryption"
-            setOnClickListener {
-                val parts = mutableListOf<String>()
-                runCatching { getSystemService(KeyguardManager::class.java).isDeviceSecure }
-                    .getOrNull()?.let { parts.add(if (it) "locked=1" else "locked=0") }
-                when (runCatching { getSystemService(DevicePolicyManager::class.java).storageEncryptionStatus }.getOrNull()) {
-                    DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE,
-                    DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER,
-                    DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY -> parts.add("encrypted=1")
-                    DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> parts.add("encrypted=0")
-                }
-                statusLabel.text = parts.joinToString(",").ifBlank { "Settings unavailable" }
+
+        styledButton(
+            pairingCard,
+            if (isTamil) "\u0B9A\u0BBE\u0BA4\u0BA9\u0BAA\u0BCD \u0BAA\u0BBE\u0BA4\u0BC1\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BC8\u0B9A\u0BCD \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" else "Check Device Lock & Encryption",
+            "#1E3A8A"
+        ) {
+            val parts = mutableListOf<String>()
+            runCatching { getSystemService(KeyguardManager::class.java).isDeviceSecure }
+                .getOrNull()?.let { parts.add(if (it) "locked=1" else "locked=0") }
+            when (runCatching { getSystemService(DevicePolicyManager::class.java).storageEncryptionStatus }.getOrNull()) {
+                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE,
+                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER,
+                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY -> parts.add("encrypted=1")
+                DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> parts.add("encrypted=0")
             }
-        })
+            statusLabel.text = parts.joinToString(",").ifBlank { "Settings unavailable" }
+        }
 
-        label(if (isTamil) "இந்த முன்னோட்டத்தில் VPN மற்றும் அழைப்பு தடுப்பு செயல்படுத்தப்படவில்லை." else "VPN and call blocking are not enabled in this preview.")
+        addLabel(
+            pairingCard,
+            if (isTamil) "\u0B87\u0BA8\u0BCD\u0BA4 \u0BAE\u0BC1\u0BA9\u0BCD\u0BA9\u0BCB\u0B9F\u0BCD\u0B9F\u0BA4\u0BCD\u0BA4\u0BBF\u0BB2\u0BCD VPN \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0B85\u0BB4\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0BA4\u0B9F\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0B9A\u0BC6\u0BAF\u0BB2\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BAA\u0BCD\u0BAA\u0B9F\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8."
+            else "VPN and call blocking are not enabled in this preview.",
+            12f,
+            false,
+            "#64748B"
+        )
 
-        // 4. WhatsApp Share-to-CyberShield + Message / QR Analysis + Tamil Voice Warning
-        label(if (isTamil) "செய்தி / QR / வாட்ஸ்அப் ஆய்வு" else "Suspicious Message, WhatsApp Share & QR Analyzer", 17f)
+        // Card 2: Message / QR / UPI Analyzer
+        val analyzerCard = cardBox()
+        addLabel(
+            analyzerCard,
+            if (isTamil) "\u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BBF / QR / \u0BB5\u0BBE\u0B9F\u0BCD\u0BB8\u0BCD\u0B85\u0BAA\u0BCD \u0B86\u0BAF\u0BCD\u0BB5\u0BC1" else "Message, WhatsApp & QR Analyzer",
+            15f,
+            true
+        )
         val msgBox = EditText(this).apply {
-            hint = if (isTamil) "சந்தேக செய்தி அல்லது upi://pay QR உள்ளிடவும்" else "Paste SMS, WhatsApp text, or upi://pay QR"
+            hint = if (isTamil) "\u0B9A\u0BA8\u0BCD\u0BA4\u0BC7\u0B95 \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BBF \u0B85\u0BB2\u0BCD\u0BB2\u0BA4\u0BC1 upi://pay QR \u0B89\u0BB3\u0BCD\u0BB3\u0BBF\u0B9F\u0BB5\u0BC1\u0BAE\u0BCD" else "Paste SMS, WhatsApp text, or upi://pay QR"
+            setTextColor(Color.parseColor("#0F172A"))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#F8FAFC"))
+                cornerRadius = dp(10).toFloat()
+                setStroke(dp(1), Color.parseColor("#CBD5E1"))
+            }
             if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
                 val shared = runCatching { intent.getStringExtra(Intent.EXTRA_TEXT) }.getOrNull()
                 if (!shared.isNullOrBlank()) setText(shared.take(4096))
             }
         }
-        content.addView(msgBox)
-        val analysisResult = label("")
-        content.addView(Button(this).apply {
-            text = if (isTamil) "ஆய்வு செய்து தமிழ் எச்சரிக்கை ஒலிக்கவும்" else "Analyze Threat & Speak Tamil Warning"
-            setOnClickListener {
-                val text = msgBox.text.toString()
-                val res = RuleStore.analyzeMessageLocally(text)
-                val findings = res.optJSONArray("findings")
-                val score = res.optInt("riskScore", 0)
-                val msg = if (findings != null && findings.length() > 0) {
-                    val advice = res.optString("tamilAdvice")
-                    speakTamil(advice)
-                    "Local heuristic score $score/100 (not a guarantee): ${findings.join(", ")}\n$advice"
-                } else {
-                    if (isTamil) "அறியப்பட்ட மோசடி முறை பொருந்தவில்லை. இது பாதுகாப்பானது என்பதை உறுதிப்படுத்தாது. அனுப்புநரை தனியாக சரிபார்க்கவும்." else "No local scam pattern matched. This does not establish safety. Verify the sender independently."
-                }
-                analysisResult.text = msg
-            }
-        })
+        analyzerCard.addView(msgBox)
+        val analysisResult = addLabel(analyzerCard, "", 13f, false, "#334155")
 
-        // 5. UPI Shield Pre-Payment Check & Safe UPI Redirect
-        content.addView(Button(this).apply {
-            text = if (isTamil) "UPI Shield — பணம் அனுப்பும் முன் சரிபார்க்கவும்" else "UPI Shield — Check Payee & Open UPI App"
-            setOnClickListener {
-                val raw = msgBox.text.toString().trim()
-                if (!raw.startsWith("upi://pay", ignoreCase = true)) {
-                    analysisResult.text = if (isTamil) "upi://pay QR உரையை உள்ளிடவும்." else "Paste or share a upi://pay QR string to verify before opening your UPI app."
-                    return@setOnClickListener
-                }
-                val uri = runCatching { Uri.parse(raw) }.getOrNull()
-                val pa = uri?.getQueryParameter("pa").orEmpty()
-                val pn = uri?.getQueryParameter("pn").orEmpty()
-                val tn = uri?.getQueryParameter("tn").orEmpty()
-                val refundTrap = Regex("refund|cashback|receive|prize|kyc|unlock", RegexOption.IGNORE_CASE).containsMatchIn(tn)
-                val summary = buildString {
-                    append(if (isTamil) "பெறுநர் UPI: $pa" else "Payee UPI: $pa")
-                    if (pn.isNotBlank()) append("\nName: $pn")
-                    if (refundTrap) append("\nWARNING: Note contains refund/receive wording. Scanning a QR sends money, not receives.")
-                    append(if (isTamil) "\nகுறிப்பு: தெரியாத பெறுநர்கள் பாதுகாப்பானவர்கள் என உறுதி செய்யப்படவில்லை." else "\nNote: Unknown payees are NOT guaranteed safe. Verify before entering UPI PIN.")
-                }
-                if (refundTrap) speakTamil("எச்சரிக்கை! பணம் பெற QR ஸ்கேன் செய்யத் தேவையில்லை.")
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("UPI Shield Review")
-                    .setMessage(summary)
-                    .setNegativeButton(if (isTamil) "ரத்து" else "Cancel", null)
-                    .setPositiveButton(if (isTamil) "UPI செயலியில் தொடரவும்" else "Continue to UPI App") { _, _ ->
-                        runCatching {
-                            startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, uri), "Choose UPI App"))
-                        }.onFailure {
-                            analysisResult.text = "No supported UPI app found on this device."
-                        }
+        styledButton(
+            analyzerCard,
+            if (isTamil) "\u0B86\u0BAF\u0BCD\u0BB5\u0BC1 \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC1 \u0BA4\u0BAE\u0BBF\u0BB4\u0BCD \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8 \u0B92\u0BB2\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" else "Analyze Threat & Speak Tamil Warning",
+            "#4C1D95"
+        ) {
+            val text = msgBox.text.toString()
+            val res = RuleStore.analyzeMessageLocally(text)
+            val findings = res.optJSONArray("findings")
+            val score = res.optInt("riskScore", 0)
+            val msg = if (findings != null && findings.length() > 0) {
+                val advice = res.optString("tamilAdvice")
+                speakTamil(advice)
+                "Local heuristic score $score/100 (not a guarantee): ${findings.join(", ")}\n$advice"
+            } else {
+                if (isTamil) "\u0B85\u0BB1\u0BBF\u0BAF\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0BAE\u0BCB\u0B9A\u0B9F\u0BBF \u0BAE\u0BC1\u0BB1\u0BC8 \u0BAA\u0BCA\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8." else "No local scam pattern matched. This does not establish safety. Verify the sender independently."
+            }
+            analysisResult.text = msg
+        }
+
+        styledButton(
+            analyzerCard,
+            if (isTamil) "UPI Shield \u2014 \u0BAA\u0BA3\u0BAE\u0BCD \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0BAE\u0BCD \u0BAE\u0BC1\u0BA9\u0BCD \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" else "UPI Shield \u2014 Check Payee & Open UPI App",
+            "#0284C7"
+        ) {
+            val raw = msgBox.text.toString().trim()
+            if (!raw.startsWith("upi://pay", ignoreCase = true)) {
+                analysisResult.text = if (isTamil) "upi://pay QR \u0B89\u0BB0\u0BC8\u0BAF\u0BC8 \u0B89\u0BB3\u0BCD\u0BB3\u0BBF\u0B9F\u0BB5\u0BC1\u0BAE\u0BCD." else "Paste or share a upi://pay QR string to verify before opening your UPI app."
+                return@styledButton
+            }
+            val uri = runCatching { Uri.parse(raw) }.getOrNull()
+            val pa = uri?.getQueryParameter("pa").orEmpty()
+            val pn = uri?.getQueryParameter("pn").orEmpty()
+            val tn = uri?.getQueryParameter("tn").orEmpty()
+            val refundTrap = Regex("refund|cashback|receive|prize|kyc|unlock", RegexOption.IGNORE_CASE).containsMatchIn(tn)
+            val summary = buildString {
+                append(if (isTamil) "\u0BAA\u0BC6\u0BB1\u0BC1\u0BA8\u0BB0\u0BCD UPI: $pa" else "Payee UPI: $pa")
+                if (pn.isNotBlank()) append("\nName: $pn")
+                if (refundTrap) append("\nWARNING: Note contains refund/receive wording. Scanning a QR sends money, not receives.")
+                append(if (isTamil) "\n\u0B95\u0BC1\u0BB1\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1: \u0BA4\u0BC6\u0BB0\u0BBF\u0BAF\u0BBE\u0BA4 \u0BAA\u0BC6\u0BB1\u0BC1\u0BA8\u0BB0\u0BCD\u0B95\u0BB3\u0BCD \u0BAA\u0BBE\u0BA4\u0BC1\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BBE\u0BA9\u0BB5\u0BB0\u0BCD\u0B95\u0BB3\u0BCD \u0B8E\u0BA9 \u0B89\u0BB1\u0BC1\u0BA4\u0BBF \u0B9A\u0BC6\u0BAF\u0BCD\u0BAF\u0BAA\u0BCD\u0BAA\u0B9F\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8." else "\nNote: Unknown payees are NOT guaranteed safe. Verify before entering UPI PIN.")
+            }
+            if (refundTrap) speakTamil("\u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8! \u0BAA\u0BA3\u0BAE\u0BCD \u0BAA\u0BC6\u0BB1 QR \u0BB8\u0BCD\u0B95\u0BC7\u0BA9\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BAF\u0BA4\u0BCD \u0BA4\u0BC7\u0BB5\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8.")
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("UPI Shield Review")
+                .setMessage(summary)
+                .setNegativeButton(if (isTamil) "\u0BB0\u0BA4\u0BCD\u0BA4\u0BC1" else "Cancel", null)
+                .setPositiveButton(if (isTamil) "UPI \u0B9A\u0BC6\u0BAF\u0BB2\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD" else "Continue to UPI App") { _, _ ->
+                    runCatching {
+                        startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, uri), "Choose UPI App"))
+                    }.onFailure {
+                        analysisResult.text = "No supported UPI app found on this device."
                     }
-                    .show()
-            }
-        })
+                }
+                .show()
+        }
 
-        // 6. Emergency SOS 1930
-        content.addView(Button(this).apply {
-            text = if (isTamil) "அவசர உதவி SOS — 1930" else "Emergency Cyber SOS — Call 1930"
-            setOnClickListener {
-                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:1930")))
-            }
-        })
+        // Card 3: Emergency SOS
+        val sosCard = cardBox()
+        styledButton(
+            sosCard,
+            if (isTamil) "\u0B85\u0BB5\u0B9A\u0BB0 \u0B89\u0BA4\u0BB5\u0BBF SOS \u2014 1930" else "Emergency Cyber SOS \u2014 Call 1930",
+            "#B91C1C"
+        ) {
+            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:1930")))
+        }
 
-        setContentView(ScrollView(this).apply { addView(content) })
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#0B1026"))
+            addView(content)
+        })
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

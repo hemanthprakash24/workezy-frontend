@@ -48,14 +48,14 @@ async function run(){
     console.log('PASS independent Cyber THaD and AI Boardroom flows and sales highlights');
     await page.goBack();await cardNav.waitFor();await cards.filter({hasText:'Hiring'}).click();await page.waitForURL('**/hiring');
     await page.getByRole('heading',{name:'Candidate',exact:true}).waitFor();await page.getByRole('heading',{name:'HireSmart (Recruiter)',exact:true}).waitFor();
-    await page.getByRole('link',{name:'Browse Jobs'}).click();await page.waitForURL('**/jobs');await page.getByText(job.title,{exact:true}).first().waitFor();
+    await page.getByRole('link',{name:'Candidate',exact:true}).click();await page.waitForURL('**/jobs');await page.getByText(job.title,{exact:true}).first().waitFor();
     await page.getByPlaceholder('Job title, skill (e.g. Sales, QuickBooks, React)...').fill('Desktop Support');
     await page.getByRole('button',{name:'Find Jobs'}).click();
     await page.getByText(job.title,{exact:true}).first().waitFor();
     await page.getByRole('button',{name:/Apply for this Role|Apply Now/}).first().click();await page.waitForURL('**/candidate/login?redirect=**');
     assert.ok(queries.includes('Desktop Support'),'Search API should be called with the typed term');
     console.log('PASS candidate fixture job search, details, and sign-in redirect');
-    await page.goto(origin+'/hiring');await page.getByRole('link',{name:'Recruiter Login'}).click();await page.waitForURL('**/agency/login');
+    await page.goto(origin+'/hiring');await page.getByRole('link',{name:'HireSmart (Recruiter)',exact:true}).click();await page.waitForURL('**/agency/login');
     await page.goto(origin+'/agency/my-work');await page.waitForURL(/\/ai-chiefs\/login|\/hiresmart\/login|\/agency\/login/);
     console.log('PASS recruiter entry and protected employee work access');
     await page.setViewportSize({width:1280,height:900});await page.goto(origin+'/');

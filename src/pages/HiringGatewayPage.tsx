@@ -2,12 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Briefcase,
   Building2,
-  CheckCircle2,
-  ClipboardList,
   Search,
-  UserCheck,
 } from 'lucide-react';
 import { SeoHead, PREFERRED_ORIGIN } from '../components/SeoHead';
 import { useAuthStore } from '../store/authStore';
@@ -19,7 +15,7 @@ export const HiringGatewayPage: React.FC = () => {
     isAuthenticated && (user?.role === 'agency_admin' || user?.role === 'recruiter');
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-[calc(100vh-4.5rem)] bg-[#0B1026] text-white flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8 relative overflow-hidden">
       <SeoHead
         title="Hiring — Candidate Job Portal & HireSmart Recruiter ATS | Workezzy"
         description="Choose Candidate to browse verified job openings and apply for free, or HireSmart (Recruiter) to access recruitment ATS, CV screening, and the employee work portal."
@@ -36,125 +32,84 @@ export const HiringGatewayPage: React.FC = () => {
         ]}
       />
 
-      <section className="bg-gradient-to-br from-[#0F1B3D] via-[#1E3A8A] to-[#1D4ED8] text-white py-14 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/35 bg-sky-400/15 px-3.5 py-1 text-xs font-bold text-sky-100">
-            <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Workezzy Hiring Gateway</span>
-          </div>
-          <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight">
-            Find Your Next Role or Hire with HireSmart
+      {/* Subtle Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-sky-500/20 blur-3xl"
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-md sm:max-w-2xl">
+        <div className="mb-7 text-center">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Hiring
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-sky-100 leading-relaxed">
-            Select whether you are a Candidate exploring live job openings or a Recruiter signing in to HireSmart ATS and the Employee Work Portal.
+          <p className="mt-1.5 text-sm text-slate-300">
+            Choose how you want to continue
           </p>
         </div>
-      </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Candidate Card */}
-          <article className="flex flex-col justify-between rounded-3xl border border-sky-200 bg-white p-7 shadow-sm hover:shadow-md transition">
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 border border-sky-200">
-                  <Search className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-700">
-                  Free for Candidates
-                </span>
-              </div>
-
-              <h2 className="mt-5 text-2xl font-extrabold text-slate-900">Candidate</h2>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Browse live authorized job postings, filter by role, location, experience &amp; job type, manage your profile/resume, and track application status.
-              </p>
-
-              <ul className="mt-5 space-y-2.5 text-xs text-slate-700">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 mt-0.5" aria-hidden="true" />
-                  <span>Search live postings without forced recruiter login or application charges</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 mt-0.5" aria-hidden="true" />
-                  <span>Inspect full job details, company, location, experience &amp; salary when provided</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 mt-0.5" aria-hidden="true" />
-                  <span>Sign in to apply, update your resume, and view live application status</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to="/jobs"
-                className="flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3 text-sm font-bold text-white hover:bg-sky-800 transition"
-              >
-                Browse Jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to={isCandidate ? '/candidate' : '/candidate/login'}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
-              >
-                <UserCheck className="h-4 w-4" aria-hidden="true" />
-                {isCandidate ? 'Candidate Dashboard' : 'Candidate Login'}
-              </Link>
-            </div>
-          </article>
-
-          {/* HireSmart (Recruiter) Card */}
-          <article className="flex flex-col justify-between rounded-3xl border border-indigo-200 bg-white p-7 shadow-sm hover:shadow-md transition">
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  <Building2 className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span className="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-[11px] font-bold text-indigo-700">
-                  Recruiters &amp; Teams
-                </span>
-              </div>
-
-              <h2 className="mt-5 text-2xl font-extrabold text-slate-900">HireSmart (Recruiter)</h2>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Sign in to access your HireSmart recruitment ATS and your organization&apos;s Employee Work Portal with role-based permissions.
-              </p>
-
-              <ul className="mt-5 space-y-2.5 text-xs text-slate-700">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600 mt-0.5" aria-hidden="true" />
-                  <span>Recruitment ATS: job postings, AI JD intelligence, CV screening &amp; hiring pipeline</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600 mt-0.5" aria-hidden="true" />
-                  <span>Employee Work Portal: attendance, daily plans, leave requests/approvals &amp; reports</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600 mt-0.5" aria-hidden="true" />
-                  <span>Independent product access — no AI Boardroom subscription required for core HireSmart</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to={isRecruiter ? '/agency' : '/agency/login'}
-                className="flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-800 transition"
-              >
-                {isRecruiter ? 'Open HireSmart Workspace' : 'Recruiter Login'}
+        {/* Clean name-only cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link
+            to="/jobs"
+            aria-label="Candidate"
+            className="group flex min-h-[104px] sm:min-h-[140px] sm:flex-col sm:justify-between items-center justify-between gap-4 rounded-3xl border border-sky-300/40 bg-gradient-to-br from-[#0B2347] via-[#0E3A6E] to-[#0284C7] p-6 shadow-xl shadow-sky-950/50 transition-all duration-200 active:scale-[0.98] hover:border-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <div className="flex items-center gap-4 sm:w-full sm:justify-between">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-400/20 text-sky-100 border border-sky-300/35">
+                <Search className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition-transform group-hover:translate-x-1">
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/hiresmart"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
-              >
-                <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                HireSmart Overview
-              </Link>
+              </span>
             </div>
-          </article>
+            <h2 className="flex-1 sm:flex-none sm:w-full text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Candidate
+            </h2>
+            <span className="inline-flex sm:hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-transform group-hover:translate-x-1">
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link
+            to={isRecruiter ? '/agency' : '/agency/login'}
+            aria-label="HireSmart (Recruiter)"
+            className="group flex min-h-[104px] sm:min-h-[140px] sm:flex-col sm:justify-between items-center justify-between gap-4 rounded-3xl border border-indigo-300/40 bg-gradient-to-br from-[#17123B] via-[#2B1F70] to-[#4F46E5] p-6 shadow-xl shadow-indigo-950/50 transition-all duration-200 active:scale-[0.98] hover:border-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <div className="flex items-center gap-4 sm:w-full sm:justify-between">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-400/20 text-indigo-100 border border-indigo-300/35">
+                <Building2 className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition-transform group-hover:translate-x-1">
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </div>
+            <h2 className="flex-1 sm:flex-none sm:w-full text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              HireSmart (Recruiter)
+            </h2>
+            <span className="inline-flex sm:hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-transform group-hover:translate-x-1">
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </Link>
         </div>
-      </section>
+
+        {/* Subtle secondary links below the clean cards */}
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-300">
+          <Link
+            to={isCandidate ? '/candidate' : '/candidate/login'}
+            className="hover:text-white underline-offset-4 hover:underline transition"
+          >
+            {isCandidate ? 'Candidate Dashboard' : 'Candidate Login'}
+          </Link>
+          <span className="text-slate-600" aria-hidden="true">•</span>
+          <Link
+            to="/hiresmart"
+            className="hover:text-white underline-offset-4 hover:underline transition"
+          >
+            HireSmart Overview
+          </Link>
+        </div>
+      </div>
     </div>
   );
 };

@@ -364,17 +364,25 @@ export const Navbar: React.FC = () => {
         <nav aria-label="Mobile navigation" className="xl:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Products</p>
-            <div className="mt-2 grid gap-1.5">
-              {PRODUCT_DROPDOWN.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.to}
-                  className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  <span>{item.name}</span>
-                  <span className="text-xs font-normal text-slate-500">{item.sub}</span>
-                </Link>
-              ))}
+            <div className="mt-2 grid gap-2">
+              {PRODUCT_DROPDOWN.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.to}
+                    className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 hover:bg-slate-100 transition"
+                  >
+                    <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.accent}`}>
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-slate-900 leading-tight">{item.name}</p>
+                      <p className="mt-0.5 text-xs text-slate-500 leading-snug">{item.sub}</p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
           <div>

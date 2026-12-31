@@ -14,32 +14,29 @@ const APP_CARDS = [
   {
     id: 'cybershield',
     name: 'Cyber THaD',
-    subtitle: 'Digital safety, scam checks & family/device guidance',
     to: '/cybershield',
     icon: ShieldCheck,
     cardClass:
-      'border-emerald-400/35 bg-gradient-to-br from-[#071D18] to-[#064E3B] text-white hover:border-emerald-300',
-    iconClass: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30',
+      'border-emerald-400/40 bg-gradient-to-br from-[#071D18] via-[#063A2E] to-[#064E3B] hover:border-emerald-300 shadow-emerald-950/50',
+    iconClass: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35',
   },
   {
     id: 'ai-boardroom',
     name: 'AI Boardroom',
-    subtitle: 'AI CEO & AI Chief Sales Officer plans and workspaces',
     to: '/ai-chiefs',
     icon: Bot,
     cardClass:
-      'border-amber-300/35 bg-gradient-to-br from-[#1A1033] to-[#4C1D95] text-white hover:border-amber-300',
-    iconClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/30',
+      'border-amber-300/40 bg-gradient-to-br from-[#1A1033] via-[#34166B] to-[#4C1D95] hover:border-amber-300 shadow-purple-950/50',
+    iconClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
   },
   {
     id: 'hiring',
     name: 'Hiring',
-    subtitle: 'Candidate job portal & HireSmart (Recruiter) ATS',
     to: '/hiring',
     icon: Briefcase,
     cardClass:
-      'border-sky-300/35 bg-gradient-to-br from-[#0F1B3D] to-[#1E3A8A] text-white hover:border-sky-300',
-    iconClass: 'bg-sky-400/20 text-sky-200 border border-sky-300/30',
+      'border-sky-300/40 bg-gradient-to-br from-[#0F1B3D] via-[#162C68] to-[#1E3A8A] hover:border-sky-300 shadow-blue-950/50',
+    iconClass: 'bg-sky-400/20 text-sky-200 border border-sky-300/35',
   },
 ] as const;
 
@@ -56,7 +53,7 @@ export const AppLauncherPage: React.FC = () => {
     };
     const onOffline = () => {
       setIsOnline(false);
-      setStatusError('You appear to be offline. Reconnect to load live workspaces or checkout.');
+      setStatusError('You appear to be offline. Reconnect to open live workspaces.');
     };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
@@ -68,12 +65,12 @@ export const AppLauncherPage: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#0B1026] text-white flex flex-col justify-between"
+      className="min-h-screen bg-[#0B1026] text-white flex flex-col justify-between relative overflow-hidden"
       style={{
-        paddingTop: 'max(1rem, env(safe-area-inset-top))',
-        paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))',
-        paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-        paddingRight: 'max(1rem, env(safe-area-inset-right))',
+        paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(1.25rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1.25rem, env(safe-area-inset-right))',
       }}
     >
       <SeoHead
@@ -83,13 +80,28 @@ export const AppLauncherPage: React.FC = () => {
         robots="noindex, nofollow"
       />
 
-      {/* Minimal App Shell Header */}
-      <header className="mx-auto w-full max-w-2xl flex items-center justify-center py-2">
-        <img src="/workezzy-logo.png?v=3e5424f2" alt="Workezzy" className="h-10 w-auto rounded-lg bg-white px-3 py-1 object-contain" />
+      {/* Subtle Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl"
+      />
+
+      {/* Centered Brand Logo Header */}
+      <header className="relative z-10 mx-auto w-full max-w-md flex flex-col items-center pt-4">
+        <div className="rounded-2xl bg-white px-5 py-2.5 shadow-xl shadow-black/30">
+          <img
+            src="/workezzy-logo.png?v=3e5424f2"
+            alt="Workezzy"
+            className="h-9 w-auto object-contain"
+          />
+        </div>
+        <h1 className="mt-5 text-lg font-bold tracking-tight text-slate-100">
+          Choose a product
+        </h1>
       </header>
 
-      {/* Main Three-Card App Launcher */}
-      <main className="mx-auto w-full max-w-2xl flex-1 flex flex-col justify-center py-6">
+      {/* Main Three-Card App Launcher (Name + Icon + Arrow only) */}
+      <main className="relative z-10 mx-auto w-full max-w-md flex-1 flex flex-col justify-center py-8">
         {(!isOnline || statusError) && (
           <div
             role="alert"
@@ -116,24 +128,14 @@ export const AppLauncherPage: React.FC = () => {
           </div>
         )}
 
-        <div className="mb-5 text-center">
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-            Choose a Workezzy Product
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-300">
-            Tap a product to open its workspace or review plans.
-          </p>
-        </div>
-
         <nav aria-label="Workezzy app products" className="grid grid-cols-1 gap-4">
           {APP_CARDS.map((card) => {
             const Icon = card.icon;
-            const target = card.to;
             return (
               <Link
                 key={card.id}
-                to={target}
-                className={`group flex min-h-[96px] items-center justify-between gap-4 rounded-3xl border p-5 shadow-lg transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${card.cardClass}`}
+                to={card.to}
+                className={`group flex min-h-[88px] items-center justify-between gap-4 rounded-3xl border px-5 py-4 shadow-xl transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${card.cardClass}`}
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <span
@@ -141,27 +143,21 @@ export const AppLauncherPage: React.FC = () => {
                   >
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0">
-                    <span className="block text-lg font-extrabold tracking-tight text-white">
-                      {card.name}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-slate-200 leading-snug">
-                      {card.subtitle}
-                    </span>
-                  </div>
+                  <span className="truncate text-xl font-extrabold tracking-tight text-white">
+                    {card.name}
+                  </span>
                 </div>
-                <ArrowRight
-                  className="h-5 w-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-transform duration-200 group-hover:translate-x-1">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
               </Link>
             );
           })}
         </nav>
       </main>
 
-      <div className="mx-auto w-full max-w-2xl text-center text-[11px] text-slate-400">
-        Workezzy App · Independent product access
+      <div className="relative z-10 mx-auto w-full max-w-md text-center text-[11px] font-medium text-slate-400">
+        Workezzy
       </div>
     </div>
   );
