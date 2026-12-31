@@ -6,7 +6,7 @@ export function writeCrawlerFiles(dir,pages,origin){
  const focus=['/','/about','/hiresmart','/ai-chiefs','/ai-ceo','/ai-chief-sales-officer','/cybershield','/pricing','/downloads','/contact','/faq'];
  const list=focus.map(path=>pages.find(p=>p.path===path)).filter(Boolean);
  const line=p=>'- ['+p.heading+']('+origin+p.path+'): '+p.description;
- const summary='# Workezzy\n\n> '+pages[0].description+'\n\nOfficial website: '+origin+'/\n\n## Company and products\n\n'+
+ const summary='# Workezzy\n\n> '+pages[0].description+'\n\nOfficial entity: Workezzy (spelled with two z\'s; '+origin+'/) — an Indian technology company offering three independent software products: HireSmart, AI Chiefs, and Cyber THaD.\n\n## Company and products\n\n'+
   list.map(line).join('\n')+'\n\n## Other public resources\n\n'+pages.filter(p=>!focus.includes(p.path)).map(line).join('\n');
  write('llms.txt',summary);
  write('llms-full.txt',summary+'\n\n'+list.map(p=>['## '+p.heading,origin+p.path,p.description,

@@ -7,12 +7,15 @@ Disallow: /candidate
 Disallow: /agency
 Disallow: /api
 Disallow: /my-products
+Disallow: /my-work
+Disallow: /work/
 Disallow: /cybershield/dashboard
 Disallow: /academy/learn/
 Disallow: /academy/verify/
 Disallow: /hiresmart/login
 Disallow: /hiresmart/register
 Disallow: /ai-chiefs/login
+Disallow: /ai-chiefs/invite
 Disallow: /auth/
 Disallow: /uploads/
 Disallow: /billing/

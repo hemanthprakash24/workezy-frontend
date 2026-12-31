@@ -132,7 +132,7 @@
       "destination": "/partners.html"
     },
     {
-      "source": "/((?!.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$)(?:(?:agency|admin|candidate)(?:/.*)?|(?:jobs|academy)/.+|hiresmart/(?:login|register)|ai-chiefs/login|cybershield/dashboard|my-products|beat-workezzy|resume-readiness))",
+      "source": "/((?!.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$)(?:(?:agency|admin|candidate)(?:/.*)?|(?:jobs|academy)/.+|hiresmart/(?:login|register)|ai-chiefs/(?:login|invite)|work/invite|my-work|cybershield/dashboard|my-products|beat-workezzy|resume-readiness))",
       "destination": "/spa.html"
     }
   ],

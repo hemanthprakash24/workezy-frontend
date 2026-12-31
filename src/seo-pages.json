@@ -126,17 +126,21 @@
   },
   {
     "path": "/about",
-    "title": "About Workezzy | Three independent technology products",
+    "title": "About Workezzy | Indian Technology Company — HireSmart, AI Chiefs & Cyber THaD",
     "heading": "About Workezzy",
-    "description": "Learn how Workezzy serves job seekers, recruiters, business owners and families through HireSmart, AI Chiefs and Cyber THaD.",
+    "description": "Workezzy (spelled with two z's, https://www.workezzy.co.in) is an Indian technology company building three independent software products: HireSmart for recruitment intelligence, AI Chiefs for business management, and Cyber THaD for cybersecurity.",
     "sections": [
       {
-        "heading": "One company, three independent products",
-        "text": "A recruiter can start with HireSmart, a sales leader can choose AI Chiefs, and a family can explore Cyber THaD without signing up for recruitment services."
+        "heading": "What Workezzy does",
+        "text": "Workezzy serves job seekers, recruitment agencies, business owners, sales teams, and families through three independent products. A recruiter can start with HireSmart, a business or sales leader can choose AI Chiefs, and a family or shop can explore Cyber THaD without signing up for recruitment services."
       },
       {
-        "heading": "Official information",
-        "text": "Use www.workezzy.co.in for product pages, pricing and installation instructions. Contact the team here to confirm company information or request assistance."
+        "heading": "Three independent products",
+        "text": "HireSmart is an Intelligent Hiring OS for JD analysis, project-evidence CV screening, and talent search. AI Chiefs provides AI CEO and AI Chief Sales Officer workspaces for revenue planning, team updates, and sales pipelines. Cyber THaD is a cybersecurity web app in development for scam, deepfake, and phishing checks in six languages (paid activation closed)."
+      },
+      {
+        "heading": "Official website and verification",
+        "text": "Use https://www.workezzy.co.in for official product pages, pricing, and downloads. Workezzy is distinct from similarly spelled third-party companies or apps. Public job listings do not represent a company headquarters; contact Workezzy via /contact to confirm official company information."
       }
     ]
   },
@@ -321,7 +325,11 @@
     "faqs": [
       {
         "question": "What is Workezzy?",
-        "answer": "Workezzy is an AI-powered technology platform for recruitment, business management and cybersecurity. Its official website is https://www.workezzy.co.in/."
+        "answer": "Workezzy (spelled with two z's) is an Indian technology platform for recruitment, business management and cybersecurity through three independent products: HireSmart, AI Chiefs and Cyber THaD. Its official website is https://www.workezzy.co.in/."
+      },
+      {
+        "question": "How do I verify the official Workezzy company and website?",
+        "answer": "The official Workezzy website is https://www.workezzy.co.in/. Workezzy is distinct from similarly spelled third-party businesses or apps, and public job listings do not represent a company headquarters. Use https://www.workezzy.co.in/contact for official enquiries."
       },
       {
         "question": "Who founded Workezzy?",

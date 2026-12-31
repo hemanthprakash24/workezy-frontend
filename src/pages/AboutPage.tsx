@@ -77,50 +77,76 @@ export const AboutPage: React.FC = () => {
 
         {/* Three Divisions + Academy */}
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[#A7F3D0] bg-white p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-[#064E3B]">
-              <ShieldCheck className="h-5 w-5 text-[#10B981]" /> Cyber THaD
+          <Link to="/cybershield" className="group rounded-2xl border border-[#A7F3D0] bg-white p-6 transition hover:border-[#10B981] hover:shadow-sm">
+            <div className="flex items-center justify-between text-base font-bold text-[#064E3B]">
+              <span className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-[#10B981]" /> Cyber THaD</span>
+              <ArrowRight className="h-4 w-4 text-[#10B981] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-sm text-slate-600">
               Digital safety for individuals, families, shops, and businesses — scam checks, suspicious link assessment,
               and guidance in six languages. Commercial checkout is closed.
             </p>
-          </div>
+          </Link>
 
-          <div className="rounded-2xl border border-[#DDD6FE] bg-white p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-[#4C1D95]">
-              <Bot className="h-5 w-5 text-[#8B5CF6]" /> AI Chiefs
+          <Link to="/ai-chiefs" className="group rounded-2xl border border-[#DDD6FE] bg-white p-6 transition hover:border-[#8B5CF6] hover:shadow-sm">
+            <div className="flex items-center justify-between text-base font-bold text-[#4C1D95]">
+              <span className="flex items-center gap-2"><Bot className="h-5 w-5 text-[#8B5CF6]" /> AI Chiefs</span>
+              <ArrowRight className="h-4 w-4 text-[#8B5CF6] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-sm text-slate-600">
               AI CEO and AI Chief Sales Officer to decompose revenue goals, track daily team updates, monitor sales
               follow-ups, and escalate risks with owner approval gates.
             </p>
-          </div>
+          </Link>
 
-          <div className="rounded-2xl border border-[#BFDBFE] bg-white p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-[#1E3A8A]">
-              <Briefcase className="h-5 w-5 text-[#2563EB]" /> HireSmart
+          <Link to="/hiresmart" className="group rounded-2xl border border-[#BFDBFE] bg-white p-6 transition hover:border-[#2563EB] hover:shadow-sm">
+            <div className="flex items-center justify-between text-base font-bold text-[#1E3A8A]">
+              <span className="flex items-center gap-2"><Briefcase className="h-5 w-5 text-[#2563EB]" /> HireSmart</span>
+              <ArrowRight className="h-4 w-4 text-[#2563EB] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-sm text-slate-600">
               Result-as-a-Service recruitment intelligence, source-grounded JD analysis, project-evidence CV matching,
               and direct candidate opportunities.
             </p>
-          </div>
+          </Link>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <GraduationCap className="h-5 w-5 text-[#6246EA]" /> Workezzy Academy
+          <Link to="/academy" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-[#6246EA] hover:shadow-sm">
+            <div className="flex items-center justify-between text-base font-bold text-slate-900">
+              <span className="flex items-center gap-2"><GraduationCap className="h-5 w-5 text-[#6246EA]" /> Workezzy Academy</span>
+              <ArrowRight className="h-4 w-4 text-[#6246EA] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-sm text-slate-600">
               Self-paced career development courses, practical assessments, and publicly verifiable digital completion
               certificates.
             </p>
-          </div>
+          </Link>
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-lg font-bold text-slate-900">Official website &amp; company verification</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            Workezzy (spelled with two z&apos;s) operates at{' '}
+            <a href="https://www.workezzy.co.in" className="font-semibold text-[#6246EA] underline underline-offset-2">
+              https://www.workezzy.co.in
+            </a>{' '}
+            and is distinct from similarly spelled third-party companies or apps. Public job listings do not represent a
+            company headquarters. Use the{' '}
+            <Link to="/contact" className="font-semibold text-[#6246EA] underline underline-offset-2">
+              official contact page
+            </Link>{' '}
+            to confirm company information or request support.
+          </p>
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
           <BrandButton theme="corporate" to="/packages">
             Explore Packages <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </BrandButton>
+          <BrandButton theme="corporate" variant="outline" to="/downloads">
+            Downloads &amp; Web Apps
+          </BrandButton>
+          <BrandButton theme="corporate" variant="outline" to="/faq">
+            Read FAQ
           </BrandButton>
           <BrandButton theme="corporate" variant="outline" to="/partners">
             Partner Program

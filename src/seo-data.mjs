@@ -30,10 +30,13 @@ export function metadata(page) {
 export function buildSchema(page,pages) {
   const url=origin+page.path;
   const orgInfo={'@type':'Organization','@id':org,name:'Workezzy',url:origin+'/',
-    logo:origin+'/workezzy-logo.png',description:pages.find(p=>p.path==='/').description};
+    logo:origin+'/workezzy-logo.png',description:pages.find(p=>p.path==='/').description,
+    areaServed:{'@type':'Country',name:'India'},
+    knowsAbout:['Intelligent Recruitment Software','AI Business Management','Cybersecurity and Scam Prevention'],
+    contactPoint:{'@type':'ContactPoint',contactType:'customer support',url:origin+'/contact',availableLanguage:['en','hi','ta','ml','te','kn']}};
   const founder=pages.find(p=>p.path==='/about')?.founder;
   if(typeof founder==='string' && founder.trim()) orgInfo.founder={'@type':'Person',name:founder};
-  const graph=[orgInfo,{'@type':'WebSite','@id':site,name:'Workezzy',url:origin+'/',publisher:ref(org)}];
+  const graph=[orgInfo,{'@type':'WebSite','@id':site,name:'Workezzy',url:origin+'/',inLanguage:'en-IN',publisher:ref(org),about:ref(org)}];
   const questions=page.faqs??page.faq??[];
   const pageType={'/about':'AboutPage','/contact':'ContactPage'}[page.path] || 'WebPage';
   const item={'@type':questions.length?'FAQPage':pageType,'@id':url+'#webpage',
@@ -57,7 +60,7 @@ export function buildSchema(page,pages) {
     const [name,applicationCategory]=products[path];
     const id=origin+path+'#software';
     graph.push({'@type':'SoftwareApplication','@id':id,name,url:origin+path,applicationCategory,
-      description:p.description,publisher:ref(org),provider:ref(org),
+      operatingSystem:'Web Browser',description:p.description,publisher:ref(org),provider:ref(org),
       ...(mainProducts.includes(path)?{}:{isPartOf:ref(origin+'/ai-chiefs#software')})});
     links.push(ref(id));
   }
@@ -73,5 +76,6 @@ export function buildSchema(page,pages) {
   }));
   else if(offers.length) item.mainEntity=offers.map(o=>ref(o['@id']));
   else if(links.length===1) item.mainEntity=links[0];
+  else if(page.path==='/about') item.mainEntity=ref(org);
   return {'@context':'https://schema.org','@graph':graph};
 }
