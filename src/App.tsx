@@ -67,7 +67,9 @@ const BeatWorkezzyPage = lazy(() => import('./pages/campaigns/BeatWorkezzyPage')
 const ResumeReadinessPage = lazy(() => import('./pages/campaigns/ResumeReadinessPage').then((m) => ({ default: m.ResumeReadinessPage })));
 const PartnerPortalPage = lazy(() => import('./pages/partners/PartnerPortalPage').then((m) => ({ default: m.PartnerPortalPage })));
 const GrowthCommandCentrePage = lazy(() => import('./pages/admin/GrowthCommandCentrePage').then((m) => ({ default: m.GrowthCommandCentrePage })));
+const PartnerCommissionAdminPage = lazy(() => import('./pages/admin/PartnerCommissionAdminPage').then((m) => ({ default: m.PartnerCommissionAdminPage })));
 const PackageBuilderPage = lazy(() => import('./pages/admin/PackageBuilderPage').then((m) => ({ default: m.PackageBuilderPage })));
+import { captureReferralFromUrl } from './utils/referralAttribution';
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-slate-50">
@@ -79,10 +81,13 @@ const PageLoader: React.FC = () => (
 );
 
 const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [pathname]);
+  useEffect(() => {
+    captureReferralFromUrl(search, pathname);
+  }, [search, pathname]);
   return null;
 };
 
@@ -384,6 +389,14 @@ export const App: React.FC = () => {
             />
 
             {/* Super Admin Console: Strictly super_admin only */}
+            <Route
+              path="/admin/partners"
+              element={
+                <ProtectedRoute allowedRoles={['super_admin']}>
+                  <PartnerCommissionAdminPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin"
               element={

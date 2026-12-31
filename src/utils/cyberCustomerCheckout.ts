@@ -1,6 +1,7 @@
 import api from '../api/cyberCustomerApi';
 import { loadRazorpaySdk } from './razorpayCheckout';
 import { POLICY_VERSION } from '../config/merchantConfig';
+import { getStoredReferralCode } from './referralAttribution';
 export interface CyberQuote {
   plan: { code: string; name: string; months:number; devices:number };
   bill: { basePriceRupees:number; gstAmountRupees:number; gstRatePercent:number; totalAmountRupees:number };
@@ -8,15 +9,17 @@ export interface CyberQuote {
 }
 const header=(token:string)=>({headers:{Authorization:'Bearer '+token}});
 const root='/cybershield/customer/checkout';
-export async function getCyberQuote(token:string,planCode:string) {
-  const r=await api.post<CyberQuote>(root+'/quote',{planCode},header(token)); return r.data;
+export async function getCyberQuote(token:string,planCode:string,referralCode?:string) {
+  const code = referralCode || getStoredReferralCode() || undefined;
+  const r=await api.post<CyberQuote>(root+'/quote',{planCode,...(code?{referralCode:code}:{})},header(token)); return r.data;
 }
 export async function getCyberPaymentStatus(token:string,orderId:string) {
   const r=await api.get(root+'/orders/'+encodeURIComponent(orderId),header(token));return r.data.order;
 }
-export async function openCyberCheckout(options:{token:string;planCode:string;requestId:string;accepted:boolean;email:string;fullName:string;onOrder:(id:string)=>void;onDone:()=>void;onPending:(message:string)=>void;onDismiss:()=>void}) {
+export async function openCyberCheckout(options:{token:string;planCode:string;requestId:string;accepted:boolean;email:string;fullName:string;referralCode?:string;onOrder:(id:string)=>void;onDone:()=>void;onPending:(message:string)=>void;onDismiss:()=>void}) {
   if(!options.accepted)throw new Error('Accept the purchase policies first.');
-  const r=await api.post(root+'/create-order',{planCode:options.planCode,requestId:options.requestId,policyAccepted:true,policyVersion:POLICY_VERSION},header(options.token));
+  const code = options.referralCode || getStoredReferralCode() || undefined;
+  const r=await api.post(root+'/create-order',{planCode:options.planCode,requestId:options.requestId,policyAccepted:true,policyVersion:POLICY_VERSION,...(code?{referralCode:code}:{})},header(options.token));
   const order=r.data?.order;
   if(!order?.id||!order.keyId||!Number.isSafeInteger(order.amount)||order.amount<100||!['razorpay_live_mode','razorpay_test_mode'].includes(order.gatewayMode))throw new Error('Invalid payment order.');
   options.onOrder(order.id);

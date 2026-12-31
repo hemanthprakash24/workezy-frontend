@@ -4,6 +4,7 @@ import { CreditCard, Wallet, Receipt, ShieldCheck, ArrowRight, Users, Clock, Key
 import { agencyApi } from '../../api/agencyApi';
 import api from '../../api/client';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
+import { ReferralCodeBox } from '../../components/ReferralCodeBox';
 
 export const CreditsAndBilling: React.FC = () => {
   const [data, setData] = useState<any>(null);
@@ -85,6 +86,7 @@ export const CreditsAndBilling: React.FC = () => {
               )}
 
               {/* Primary Credit & Wallet Entitlements */}
+              <ReferralCodeBox product="hiresmart" className="mb-4" />
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between">

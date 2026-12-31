@@ -20,12 +20,14 @@ function meta(attr: 'name'|'property', key: string, value?: string) {
 }
 // The allowlist is the same one used for static HTML, sitemap and LLM guidance.
 export const SeoRouteHead: React.FC = () => {
- const { pathname }=useLocation();
+ const { pathname, search }=useLocation();
  useEffect(()=>{
   const page=pages.find(p=>p.path===(pathname.replace(/\/$/,'')||'/'));
+  const hasReferralParam = new URLSearchParams(search).has('ref') || new URLSearchParams(search).has('referralCode');
   const {title,url,names,properties}=metadata(page);
   document.title=title;
-  Object.entries(names).forEach(([key,value])=>meta('name',key,value));
+  const effectiveNames = hasReferralParam ? { ...names, robots: 'noindex, nofollow' } : names;
+  Object.entries(effectiveNames).forEach(([key,value])=>meta('name',key,value));
   Object.entries(properties).forEach(([key,value])=>meta('property',key,value));
   let canonical=document.head.querySelector<HTMLLinkElement>('link[rel=canonical]');
   if(url){if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical);}canonical.href=url;}
@@ -37,7 +39,7 @@ export const SeoRouteHead: React.FC = () => {
    script.text=JSON.stringify(buildSchema(page,pages)).replace(/</g,'\\u003c');
    document.head.appendChild(script);
   }
- },[pathname]);
+ },[pathname, search]);
  return null;
 };
 // Legacy callers retain their interface; a single route-level controller avoids

@@ -28,6 +28,7 @@ import { packagesApi, type OwnerBundleQuote, type ServerBundle } from '../api/pa
 import { useAuthStore } from '../store/authStore';
 import { POLICY_VERSION } from '../config/merchantConfig';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../utils/razorpayCheckout';
+import { ReferralCodeBox } from '../components/ReferralCodeBox';
 import type { VerifyPaymentParams } from '../api/paymentApi';
 
 interface PackagesPublicProps {
@@ -181,6 +182,7 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
             <div className="flex justify-between font-bold text-base"><dt>Total payable</dt><dd>INR {(ownerQuote.totalPaise/100).toFixed(2)}</dd></div>
           </dl>
           <label className="flex gap-2 text-sm items-start"><input type="checkbox" checked={accepted} disabled={busy||!!retry} onChange={e=>setAccepted(e.target.checked)} /> <span>I accept the current <Link to="/terms-and-conditions" target="_blank" className="underline">Terms</Link>, <Link to="/privacy-policy" target="_blank" className="underline">Privacy Policy</Link> and <Link to="/refund-policy" target="_blank" className="underline">Refund Policy</Link>.</span></label>
+          <ReferralCodeBox product="ai_chiefs" skuOrPlan={ownerQuote.packageId} />
           <button type="button" disabled={!accepted||busy||quoteLoading||!!retry} onClick={()=>void startBundleCheckout()} className="rounded-xl bg-violet-700 px-5 py-3 font-bold text-white disabled:opacity-50">{busy?'Processing...':'Pay INR '+(ownerQuote.totalPaise/100).toFixed(2)}</button>
         </section>}
         {retry&&<button type="button" onClick={()=>void retryBundleCheckout()} disabled={busy} className="mb-4 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-bold text-white">Retry payment verification (do not pay again)</button>}

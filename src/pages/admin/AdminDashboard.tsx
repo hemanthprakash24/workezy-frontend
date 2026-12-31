@@ -380,6 +380,9 @@ export const AdminDashboard: React.FC = () => {
         <a href="/admin/growth" className="pb-3 text-sm font-bold whitespace-nowrap text-purple-700 hover:underline">
           Growth Command Centre
         </a>
+        <a href="/admin/partners" className="pb-3 text-sm font-bold whitespace-nowrap text-purple-700 hover:underline">
+          Partners &amp; Commissions
+        </a>
         <button
           onClick={() => setActiveTab('candidates')}
           className={`pb-3 text-sm font-bold border-b-2 transition whitespace-nowrap ${

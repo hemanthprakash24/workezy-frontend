@@ -1,4 +1,5 @@
 import api from './client';
+import { getStoredReferralCode } from '../utils/referralAttribution';
 
 export interface CreateOrderParams {
   scopeSource?: 'private_cv'|'external_app';
@@ -17,6 +18,7 @@ export interface CreateOrderParams {
   acceptedPolicyVersion?: string;
   policyAccepted?: boolean;
   policyVersion?: string;
+  referralCode?: string;
 }
 
 export interface VerifyPaymentParams {
@@ -34,8 +36,10 @@ export interface VerifyPaymentParams {
 }
 
 export const paymentApi = {
-  createOrder: (data: CreateOrderParams) =>
-    api.post('/payments/create-order', data),
+  createOrder: (data: CreateOrderParams) => {
+    const referralCode = data.referralCode || getStoredReferralCode() || undefined;
+    return api.post('/payments/create-order', { ...data, ...(referralCode ? { referralCode } : {}) });
+  },
   verifyPayment: (data: VerifyPaymentParams) =>
     api.post('/payments/verify', data),
   getHistory: () =>
