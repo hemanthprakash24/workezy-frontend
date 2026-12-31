@@ -237,7 +237,7 @@ export function resolvePwaDivision(pathname: string): PwaDivision {
 
 /**
  * Updates <link rel="manifest"> and <meta name="theme-color"> so each division
- * (Cyber THaD, HireSmart, AI Chiefs) can be installed as an independent PWA.
+ * (Cyber THaD, HireSmart, AI Boardroom) can be installed as an independent PWA.
  */
 export function syncDivisionManifest(pathnameOrDivision: string): PwaDivision {
   const division: PwaDivision =

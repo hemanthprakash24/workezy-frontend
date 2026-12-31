@@ -29,11 +29,11 @@ export function AiChiefsBusinessLogin(){
   };
   const input='w-full rounded-xl border border-slate-300 p-3 text-sm';
   return <main className="min-h-screen bg-[#F8FAFC] px-4 py-12">
-    <SeoHead title="AI Chiefs Business Account | Workezzy" description="Sign in to your independent AI Chiefs business workspace." canonicalPath="/ai-chiefs/login" robots="noindex, nofollow"/>
+    <SeoHead title="AI Boardroom Business Account | Workezzy" description="Sign in to your independent AI Boardroom business workspace." canonicalPath="/ai-chiefs/login" robots="noindex, nofollow"/>
     <section className="mx-auto max-w-lg rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
-      <Link to="/ai-chiefs" className="text-sm text-violet-700">Back to AI Chiefs</Link>
-      <h1 className="text-2xl font-extrabold">{register?'Create your business account':'Sign in to AI Chiefs'}</h1>
-      <p className="text-sm text-slate-600">{isWorkspace?'Sign in to access your AI Chiefs workspace.':'A Workezzy business account is required before payment.'} No HireSmart subscription required.</p>
+      <Link to="/ai-chiefs" className="text-sm text-violet-700">Back to AI Boardroom</Link>
+      <h1 className="text-2xl font-extrabold">{register?'Create your business account':'Sign in to AI Boardroom'}</h1>
+      <p className="text-sm text-slate-600">{isWorkspace?'Sign in to access your AI Boardroom workspace.':'A Workezzy business account is required before payment.'} No HireSmart subscription required.</p>
       <button type="button" className="text-violet-700 font-semibold" onClick={()=>changeMode(!register)}>{register?'Already registered? Sign in':'New business? Create account'}</button>
       {!register&&<div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1" aria-label="Sign-in method">
         <button type="button" aria-pressed={method==='password'} onClick={()=>{setMethod('password');setError('');setNotice('');setOtpSent(false);}} className={`rounded-lg py-2 text-sm font-semibold ${method==='password'?'bg-white shadow text-violet-800':'text-slate-600'}`}>Password Login</button>

@@ -41,12 +41,12 @@ export const WORK_DIVISIONS: Record<DivisionId, DivisionMeta> = {
   },
   ai_chiefs: {
     id: 'ai_chiefs',
-    name: 'AI Chiefs',
-    shortName: 'AI Chiefs',
+    name: 'AI Boardroom',
+    shortName: 'AI Boardroom',
     tagline: 'Your intelligent business leadership team.',
     description:
       'Dedicated AI executive agents — AI CEO and AI Chief Sales Officer available now, with AI Finance Officer and AI Operations Officer planned.',
-    ctaLabel: 'Explore AI Chiefs',
+    ctaLabel: 'Explore AI Boardroom',
     publicPath: '/ai-chiefs',
     workspacePath: '/agency/ai-ceo',
     accentClass: 'amber',
@@ -65,6 +65,20 @@ export const WORK_DIVISIONS: Record<DivisionId, DivisionMeta> = {
   },
 };
 
+export type FeatureHighlightIcon =
+  | 'target'
+  | 'activity'
+  | 'alert'
+  | 'trending'
+  | 'report'
+  | 'sliders';
+
+export interface AiChiefFeatureHighlight {
+  title: string;
+  detail: string;
+  icon: FeatureHighlightIcon;
+}
+
 export interface AiChiefAgent {
   id: string;
   name: string;
@@ -72,6 +86,7 @@ export interface AiChiefAgent {
   status: 'Available' | 'Planned';
   tagline: string;
   capabilities: string[];
+  featureHighlights?: AiChiefFeatureHighlight[];
   monthlyPriceInr: number;
   annualPriceInr: number;
   workspacePath: string;
@@ -84,12 +99,34 @@ export const AI_CHIEFS_CATALOG: AiChiefAgent[] = [
     name: 'AI CEO',
     role: 'Chief Executive Intelligence',
     status: 'Available',
-    tagline: 'Revenue targets, daily team standups, goal pacing, and executive decision briefs.',
+    tagline: 'Decompose revenue targets, run daily team check-ins, and review decision briefs.',
     capabilities: [
       'Annual & monthly revenue target decomposition',
       'Daily team check-ins & blocker escalation',
       'Outreach & pipeline approval workflows',
       'Executive KPI & promotion-readiness insights',
+    ],
+    featureHighlights: [
+      {
+        title: 'Revenue Target Decomposition',
+        detail: 'Break annual and monthly revenue targets into clear team-level goals.',
+        icon: 'target',
+      },
+      {
+        title: 'Daily Team Standups',
+        detail: 'Run daily check-ins to track progress and escalate blockers early.',
+        icon: 'activity',
+      },
+      {
+        title: 'Approval-Gated Decisions',
+        detail: 'Review outreach, pipeline, and operational proposals with human approval.',
+        icon: 'sliders',
+      },
+      {
+        title: 'Executive KPI & Readiness',
+        detail: 'Monitor goal pacing, KPIs, and promotion-readiness insights.',
+        icon: 'report',
+      },
     ],
     monthlyPriceInr: 4999,
     annualPriceInr: 47990,
@@ -101,12 +138,46 @@ export const AI_CHIEFS_CATALOG: AiChiefAgent[] = [
     name: 'AI Chief Sales Officer',
     role: 'Revenue & Client Growth Intelligence',
     status: 'Available',
-    tagline: 'Client DNA intelligence, account expansion signals, and outbound sales cadence.',
+    tagline: 'Turn revenue targets into daily sales goals, track team plans, and drive follow-ups.',
     capabilities: [
-      'Client hiring DNA & deal velocity tracking',
-      'AI-drafted client outreach & follow-up queues',
-      'Pipeline conversion & fee-per-deal forecasting',
-      'Cross-sell & retention playbooks',
+      'Break revenue targets into actionable daily sales goals',
+      'Monitor each salesperson’s daily plans and progress',
+      'Ask about missed targets and blockers to surface bottlenecks',
+      'Drive follow-ups, conversions, and structured recovery plans',
+      'Deliver a daily sales report to the owner and AI CEO',
+      'Recommend staffing, budget, and sales improvements for human decisions',
+    ],
+    featureHighlights: [
+      {
+        title: 'Actionable Daily Sales Goals',
+        detail: 'Break revenue targets into clear daily call, outreach, and pipeline goals.',
+        icon: 'target',
+      },
+      {
+        title: 'Salesperson Plan & Progress Tracking',
+        detail: 'Monitor each salesperson’s daily plans, activities, and target pacing.',
+        icon: 'activity',
+      },
+      {
+        title: 'Missed-Target & Blocker Check-ins',
+        detail: 'Ask about missed targets and blockers so issues surface early.',
+        icon: 'alert',
+      },
+      {
+        title: 'Follow-ups, Conversions & Recovery',
+        detail: 'Drive timely follow-ups, deal conversions, and structured recovery plans.',
+        icon: 'trending',
+      },
+      {
+        title: 'Daily Owner & AI CEO Report',
+        detail: 'Deliver a concise daily sales summary to the business owner and AI CEO.',
+        icon: 'report',
+      },
+      {
+        title: 'Human-Approved Recommendations',
+        detail: 'Recommend staffing, budget, and sales improvements for human decisions.',
+        icon: 'sliders',
+      },
     ],
     monthlyPriceInr: 3999,
     annualPriceInr: 38390,

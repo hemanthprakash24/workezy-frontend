@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="Workezzy Cyber THaD"
+        android:label="Workezzy"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
 

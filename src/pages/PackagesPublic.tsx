@@ -95,13 +95,13 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
     const pkg=allPackages.find(p=>p.id===id);
     if(pkg){autoQuote.current=id;void handlePayPackage(pkg);}
   },[searchParams.get('bundle'),allPackages,isAuthenticated,user?.id]);
-  const onVerified=()=>{setBusy(false);setRetry(null);setPaid(true);setOwnerQuote(null);setPayFeedback('Payment verified. Selected AI Chiefs subscriptions are active. Open My Products to use them.');};
+  const onVerified=()=>{setBusy(false);setRetry(null);setPaid(true);setOwnerQuote(null);setPayFeedback('Payment verified. Selected AI Boardroom subscriptions are active. Open My Products to use them.');};
   const startBundleCheckout=async()=>{
     if(!ownerQuote||!accepted||busy||retry||quoteLoading||!isAuthenticated||user?.role!=='agency_admin')return;
     const q=ownerQuote;setBusy(true);setPayFeedback(null);
     await startRazorpayCheckout({
       orderParams:{itemType:'workezzy_bundle',bundleId:q.packageId,bundleVersion:q.packageVersion,quotedTotalPaise:q.totalPaise,bundleReviewToken:q.reviewToken,policyAccepted:true,policyVersion:POLICY_VERSION},
-      description:'Workezzy AI Chiefs bundle ('+q.period+')',prefill:{name:user?.fullName,email:user?.email},themeColor:'#4C1D95',
+      description:'Workezzy AI Boardroom bundle ('+q.period+')',prefill:{name:user?.fullName,email:user?.email},themeColor:'#4C1D95',
       onSuccess:onVerified,onCancel:()=>setBusy(false),
       onError:(message,payload)=>{setBusy(false);setPayFeedback(message);if(payload)setRetry(payload);}
     });
@@ -135,7 +135,7 @@ export const PackagesPublic: React.FC<PackagesPublicProps> = ({ initialPackages 
             Packages Built for Life &amp; Business
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-300">
-            Explore configured bundles and transparent billing. Online checkout currently supports verified AI Chiefs-only combinations; cross-business offers remain review-only.
+            Explore configured bundles and transparent billing. Online checkout currently supports verified AI Boardroom combinations; cross-business offers remain review-only.
           </p>
         </div>
       </section>

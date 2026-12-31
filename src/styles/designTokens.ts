@@ -1,6 +1,6 @@
 /**
  * Workezzy Centralized Design Token System
- * Corporate, Cyber THaD, AI Chiefs, and HireSmart visual identities.
+ * Corporate, Cyber THaD, AI Boardroom, and HireSmart visual identities.
  */
 export const WORKEZZY_TOKENS = {
   corporate: {

@@ -31,16 +31,16 @@ const PRODUCT_DROPDOWN = [
     accent: 'text-[#064E3B] bg-[#D1FAE5]',
   },
   {
-    name: 'AI Chiefs',
+    name: 'AI Boardroom',
     sub: 'AI CEO & AI Chief Sales Officer',
     to: '/ai-chiefs',
     icon: Bot,
     accent: 'text-[#4C1D95] bg-[#F3E8FF]',
   },
   {
-    name: 'HireSmart',
-    sub: 'Intelligent recruitment & matching',
-    to: '/hiresmart',
+    name: 'Hiring',
+    sub: 'Candidate jobs & HireSmart recruiter ATS',
+    to: '/hiring',
     icon: Briefcase,
     accent: 'text-[#1E3A8A] bg-[#DBEAFE]',
   },
@@ -148,7 +148,7 @@ export const Navbar: React.FC = () => {
                   to={isAiChiefsRoute||user.productAccountType==='ai_chiefs_only'?'/my-products':'/agency'}
                   className="flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-indigo-800 hover:bg-indigo-100 transition"
                 >
-                  <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> {isAiChiefsRoute||user.productAccountType==='ai_chiefs_only'?'AI Chiefs Workspace':'HireSmart Workspace'}
+                  <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> {isAiChiefsRoute||user.productAccountType==='ai_chiefs_only'?'AI Boardroom Workspace':'HireSmart Workspace'}
                 </Link>
               )}
 
@@ -181,7 +181,7 @@ export const Navbar: React.FC = () => {
               <User className="h-3.5 w-3.5 text-emerald-600" /> Candidate Portal
             </div>
           ) : isAiChiefsRoute ? (
-            <div className="hidden items-center gap-1.5 rounded-lg bg-violet-50 border border-violet-200 px-3 py-1 font-semibold text-xs text-violet-800 md:flex">AI Chiefs Workspace</div>
+            <div className="hidden items-center gap-1.5 rounded-lg bg-violet-50 border border-violet-200 px-3 py-1 font-semibold text-xs text-violet-800 md:flex">AI Boardroom Workspace</div>
           ) : isAgencyRoute ? (
             <div className="hidden items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200/60 px-3 py-1 font-semibold text-xs text-indigo-800 md:flex">
               <Briefcase className="h-3.5 w-3.5 text-indigo-600" /> HireSmart Workspace

@@ -343,6 +343,7 @@ export const AgencyDashboard: React.FC<{ initialTab?: DashboardTab }> = ({ initi
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
+                  <Link to="/agency/my-work" className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">Attendance, leave &amp; daily work</Link>
                   <Link
                     to="/agency/job-postings/new"
                     className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition"

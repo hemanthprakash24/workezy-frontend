@@ -138,6 +138,10 @@ export const HireSmartSidebar: React.FC<HireSmartSidebarProps> = ({
                 </Link>
               )}
 
+              <Link to="/agency/my-work" className={itemClass(path === '/agency/my-work')}>
+                <Briefcase className="h-4 w-4 shrink-0" />
+                <span>My Work Portal</span>
+              </Link>
               <Link to="/agency/addons" className={itemClass(path.startsWith('/agency/addons'))}>
                 <Blocks className="h-4 w-4 shrink-0" />
                 <span>Add-ons</span>

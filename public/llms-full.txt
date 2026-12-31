@@ -1,22 +1,23 @@
 # Workezzy
 
-> Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
+> Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Boardroom and Cyber THaD.
 
-Official entity: Workezzy (spelled with two z's; https://www.workezzy.co.in/) — an Indian technology company offering three independent software products: HireSmart, AI Chiefs, and Cyber THaD.
+Official entity: Workezzy (spelled with two z's; https://www.workezzy.co.in/) — an Indian technology company offering three independent software products: HireSmart, AI Boardroom, and Cyber THaD.
 
 ## Company and products
 
-- [Workezzy](https://www.workezzy.co.in/): Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
-- [About Workezzy](https://www.workezzy.co.in/about): Workezzy (spelled with two z's, https://www.workezzy.co.in) is an Indian technology company building three independent software products: HireSmart for recruitment intelligence, AI Chiefs for business management, and Cyber THaD for cybersecurity.
+- [Workezzy](https://www.workezzy.co.in/): Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Boardroom and Cyber THaD.
+- [About Workezzy](https://www.workezzy.co.in/about): Workezzy (spelled with two z's, https://www.workezzy.co.in) is an Indian technology company building three independent software products: HireSmart for recruitment intelligence, AI Boardroom for business management, and Cyber THaD for cybersecurity.
+- [Workezzy Hiring](https://www.workezzy.co.in/hiring): Choose Candidate to browse verified job openings and apply for free, or HireSmart (Recruiter) to access recruitment ATS, CV screening, and the employee work portal.
 - [HireSmart — Intelligent Hiring OS](https://www.workezzy.co.in/hiresmart): HireSmart is Workezzy’s recruitment platform for agencies, hiring teams and job seekers. It brings job description analysis, talent search, CV screening and application tracking into one workflow.
-- [AI Chiefs — Intelligent Business Management](https://www.workezzy.co.in/ai-chiefs): Compare Workezzy AI CEO and AI Chief Sales Officer for revenue planning, team performance monitoring, sales pipelines and follow-ups.
+- [AI Boardroom — Intelligent Business Management](https://www.workezzy.co.in/ai-chiefs): Compare Workezzy AI CEO and AI Chief Sales Officer for revenue planning, team performance monitoring, sales pipelines and follow-ups.
 - [Workezzy AI CEO](https://www.workezzy.co.in/ai-ceo): AI CEO breaks annual revenue targets into monthly goals, tracks daily employee updates and highlights missed targets or blockers. Managers can review the evidence and decide where to help.
 - [Workezzy AI Chief Sales Officer](https://www.workezzy.co.in/ai-chief-sales-officer): AI Chief Sales Officer organizes sales opportunities and follow-up tasks so teams can review their pipeline, identify overdue conversations and prepare outreach.
 - [Cyber THaD — Intelligent Cybersecurity](https://www.workezzy.co.in/cybershield): Explore Cyber THaD by Workezzy for AI Scam Shield, digital arrest warnings, voice-cloning and deepfake risk analysis, phishing assessment, Smart Daily Protection (8 PM), and AI Chief Security Officer.
-- [Workezzy product pricing](https://www.workezzy.co.in/pricing): Compare HireSmart profile reveal and Job Assist prices in INR, review AI Chiefs billing options and check Cyber THaD availability.
-- [Workezzy downloads](https://www.workezzy.co.in/downloads): Check web app installation options for HireSmart, AI Chiefs and Cyber THaD and see which downloads are available for your device.
-- [Contact Workezzy](https://www.workezzy.co.in/contact): Contact Workezzy about HireSmart, AI Chiefs or Cyber THaD. Request product support, ask about billing or submit a grievance.
-- [Frequently asked questions](https://www.workezzy.co.in/faq): Find answers about Workezzy, HireSmart, AI Chiefs and Cyber THaD, including features, customer access, pricing and installation.
+- [Workezzy product pricing](https://www.workezzy.co.in/pricing): Compare HireSmart profile reveal and Job Assist prices in INR, review AI Boardroom billing options and check Cyber THaD availability.
+- [Workezzy downloads](https://www.workezzy.co.in/downloads): Check web app installation options for HireSmart, AI Boardroom and Cyber THaD and see which downloads are available for your device.
+- [Contact Workezzy](https://www.workezzy.co.in/contact): Contact Workezzy about HireSmart, AI Boardroom or Cyber THaD. Request product support, ask about billing or submit a grievance.
+- [Frequently asked questions](https://www.workezzy.co.in/faq): Find answers about Workezzy, HireSmart, AI Boardroom and Cyber THaD, including features, customer access, pricing and installation.
 
 ## Other public resources
 
@@ -42,13 +43,13 @@ Official entity: Workezzy (spelled with two z's; https://www.workezzy.co.in/) �
 
 https://www.workezzy.co.in/
 
-Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
+Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Boardroom and Cyber THaD.
 
 ### HireSmart — Intelligent Hiring OS
 
 Hiring teams can analyze job descriptions, find talent and compare CVs with role requirements. Candidates can browse jobs and explore Job Assist.
 
-### AI Chiefs — Intelligent Business Management
+### AI Boardroom — Intelligent Business Management
 
 Business owners can use AI CEO to plan revenue and track team progress. Sales teams can organize their pipeline and next actions with AI Chief Sales Officer.
 
@@ -60,19 +61,33 @@ Individuals, families and businesses can explore scam prevention and suspicious-
 
 https://www.workezzy.co.in/about
 
-Workezzy (spelled with two z's, https://www.workezzy.co.in) is an Indian technology company building three independent software products: HireSmart for recruitment intelligence, AI Chiefs for business management, and Cyber THaD for cybersecurity.
+Workezzy (spelled with two z's, https://www.workezzy.co.in) is an Indian technology company building three independent software products: HireSmart for recruitment intelligence, AI Boardroom for business management, and Cyber THaD for cybersecurity.
 
 ### What Workezzy does
 
-Workezzy serves job seekers, recruitment agencies, business owners, sales teams, and families through three independent products. A recruiter can start with HireSmart, a business or sales leader can choose AI Chiefs, and a family or shop can explore Cyber THaD without signing up for recruitment services.
+Workezzy serves job seekers, recruitment agencies, business owners, sales teams, and families through three independent products. A recruiter can start with HireSmart, a business or sales leader can choose AI Boardroom, and a family or shop can explore Cyber THaD without signing up for recruitment services.
 
 ### Three independent products
 
-HireSmart is an Intelligent Hiring OS for JD analysis, project-evidence CV screening, and talent search. AI Chiefs provides AI CEO and AI Chief Sales Officer workspaces for revenue planning, team updates, and sales pipelines. Cyber THaD is a cybersecurity web app in development for scam, deepfake, and phishing checks in six languages (paid activation closed).
+HireSmart is an Intelligent Hiring OS for JD analysis, project-evidence CV screening, and talent search. AI Boardroom provides AI CEO and AI Chief Sales Officer workspaces for revenue planning, team updates, and sales pipelines. Cyber THaD is a cybersecurity web app in development for scam, deepfake, and phishing checks in six languages (paid activation closed).
 
 ### Official website and verification
 
 Use https://www.workezzy.co.in for official product pages, pricing, and downloads. Workezzy is distinct from similarly spelled third-party companies or apps. Public job listings do not represent a company headquarters; contact Workezzy via /contact to confirm official company information.
+
+## Workezzy Hiring
+
+https://www.workezzy.co.in/hiring
+
+Choose Candidate to browse verified job openings and apply for free, or HireSmart (Recruiter) to access recruitment ATS, CV screening, and the employee work portal.
+
+### For Candidates
+
+Browse live authorized job postings across India, filter by role, location, experience, and job type, review full job details, and sign in to apply and track application status.
+
+### For Recruiters & Hiring Teams (HireSmart)
+
+Sign in to HireSmart for AI-powered job description analysis, CV screening, candidate pipeline management, and your organization's employee work portal.
 
 ## HireSmart — Intelligent Hiring OS
 
@@ -92,7 +107,7 @@ Search for relevant talent, share an application link or screen your own CVs in 
 
 Candidates can browse jobs and explore optional Job Assist. Profile reveals and screening packages are priced separately for hiring teams.
 
-## AI Chiefs — Intelligent Business Management
+## AI Boardroom — Intelligent Business Management
 
 https://www.workezzy.co.in/ai-chiefs
 
@@ -108,7 +123,7 @@ AI Chief Sales Officer organizes sales opportunities and follow-up tasks so team
 
 ### Choose your workspace
 
-Both workspaces are independent of HireSmart. AI CEO lists ₹4,999 per month or ₹47,990 per year for up to 50 employees. AI Chief Sales Officer lists ₹3,999 per month or ₹38,390 per year. AI CEO checkout is currently closed. Confirm current availability, prices and taxes in AI Chiefs before purchase.
+Both workspaces are independent of HireSmart. AI CEO lists ₹4,999 per month or ₹47,990 per year for up to 50 employees. AI Chief Sales Officer lists ₹3,999 per month or ₹38,390 per year. AI CEO checkout is currently closed. Confirm current availability, prices and taxes in AI Boardroom before purchase.
 
 ## Workezzy AI CEO
 
@@ -130,7 +145,7 @@ Use the executive briefing to review collections, payroll assumptions and overdu
 
 ### Access and pricing
 
-AI CEO lists ₹4,999 monthly or ₹47,990 annually for up to 50 employees. Checkout is currently closed. Check AI Chiefs for current plans and access.
+AI CEO lists ₹4,999 monthly or ₹47,990 annually for up to 50 employees. Checkout is currently closed. Check AI Boardroom for current plans and access.
 
 ## Workezzy AI Chief Sales Officer
 
@@ -152,7 +167,7 @@ Use AI Chief Sales Officer for sales activity and pipeline reviews. Use AI CEO f
 
 ### Access and pricing
 
-AI Chief Sales Officer lists ₹3,999 monthly or ₹38,390 annually. Open AI Chiefs to confirm the current quote and checkout availability.
+AI Chief Sales Officer lists ₹3,999 monthly or ₹38,390 annually. Open AI Boardroom to confirm the current quote and checkout availability.
 
 ## Cyber THaD — Intelligent Cybersecurity
 
@@ -176,21 +191,21 @@ Cyber THaD installs as a standalone web app with one-click Smart Protection acti
 
 https://www.workezzy.co.in/pricing
 
-Compare HireSmart profile reveal and Job Assist prices in INR, review AI Chiefs billing options and check Cyber THaD availability.
+Compare HireSmart profile reveal and Job Assist prices in INR, review AI Boardroom billing options and check Cyber THaD availability.
 
 ### HireSmart pricing in India
 
 Profile reveals cost ₹999 for 30 profiles or ₹1,249 for 50 profiles before tax. With 18% GST the totals are ₹1,178.82 and ₹1,473.82. Optional Job Assist costs ₹200 for six months, or ₹236 including GST.
 
-### AI Chiefs and Cyber THaD
+### AI Boardroom and Cyber THaD
 
-AI CEO lists ₹4,999 per month or ₹47,990 per year for up to 50 employees. AI Chief Sales Officer lists ₹3,999 per month or ₹38,390 per year. AI CEO checkout is currently closed. Confirm current availability, prices and taxes in AI Chiefs before purchase. Cyber THaD is in development and checkout is closed.
+AI CEO lists ₹4,999 per month or ₹47,990 per year for up to 50 employees. AI Chief Sales Officer lists ₹3,999 per month or ₹38,390 per year. AI CEO checkout is currently closed. Confirm current availability, prices and taxes in AI Boardroom before purchase. Cyber THaD is in development and checkout is closed.
 
 ## Workezzy downloads
 
 https://www.workezzy.co.in/downloads
 
-Check web app installation options for HireSmart, AI Chiefs and Cyber THaD and see which downloads are available for your device.
+Check web app installation options for HireSmart, AI Boardroom and Cyber THaD and see which downloads are available for your device.
 
 ### Install a web app
 
@@ -204,7 +219,7 @@ Use only the downloads listed on this site. Cyber THaD native protection remains
 
 https://www.workezzy.co.in/contact
 
-Contact Workezzy about HireSmart, AI Chiefs or Cyber THaD. Request product support, ask about billing or submit a grievance.
+Contact Workezzy about HireSmart, AI Boardroom or Cyber THaD. Request product support, ask about billing or submit a grievance.
 
 ### Get support
 
@@ -218,11 +233,11 @@ Monday to Friday, 10:00 AM to 6:00 PM IST, excluding public holidays.
 
 https://www.workezzy.co.in/faq
 
-Find answers about Workezzy, HireSmart, AI Chiefs and Cyber THaD, including features, customer access, pricing and installation.
+Find answers about Workezzy, HireSmart, AI Boardroom and Cyber THaD, including features, customer access, pricing and installation.
 
 ### What is Workezzy?
 
-Workezzy (spelled with two z's) is an Indian technology platform for recruitment, business management and cybersecurity through three independent products: HireSmart, AI Chiefs and Cyber THaD. Its official website is https://www.workezzy.co.in/.
+Workezzy (spelled with two z's) is an Indian technology platform for recruitment, business management and cybersecurity through three independent products: HireSmart, AI Boardroom and Cyber THaD. Its official website is https://www.workezzy.co.in/.
 
 ### How do I verify the official Workezzy company and website?
 
@@ -234,7 +249,7 @@ Workezzy has not published a verified founder name on this site. For a company p
 
 ### What products does Workezzy offer?
 
-HireSmart is the Intelligent Hiring OS. AI Chiefs supports business management. Cyber THaD focuses on cybersecurity. Each is independent, so you can choose the product that fits your needs.
+HireSmart is the Intelligent Hiring OS. AI Boardroom supports business management. Cyber THaD focuses on cybersecurity. Each is independent, so you can choose the product that fits your needs.
 
 ### What is HireSmart Intelligent Hiring OS?
 
@@ -244,9 +259,9 @@ HireSmart is Workezzy’s recruitment platform for agencies, hiring teams and jo
 
 Recruiters enter a job description, check the required skills and compare candidate experience against the role. They can review matches, screen applications and decide whom to shortlist.
 
-### What are AI Chiefs?
+### What is AI Boardroom?
 
-AI Chiefs is Workezzy’s business management suite. AI CEO helps owners review targets and team activity. AI Chief Sales Officer helps sales teams manage leads and follow-ups. HireSmart is optional.
+AI Boardroom is Workezzy’s business management suite. AI CEO helps owners review targets and team activity. AI Chief Sales Officer helps sales teams manage leads and follow-ups. HireSmart is optional.
 
 ### What does Workezzy AI CEO do?
 
@@ -274,4 +289,4 @@ Open Downloads on the official Workezzy site, choose your product and check the 
 
 ### How much do Workezzy products cost?
 
-HireSmart lists a 30-profile reveal package at ₹999 before tax and optional six-month Job Assist at ₹200 before tax. AI Chiefs has separate monthly and annual plans. Check the current quote before purchase. Cyber THaD checkout is closed.
+HireSmart lists a 30-profile reveal package at ₹999 before tax and optional six-month Job Assist at ₹200 before tax. AI Boardroom has separate monthly and annual plans. Check the current quote before purchase. Cyber THaD checkout is closed.

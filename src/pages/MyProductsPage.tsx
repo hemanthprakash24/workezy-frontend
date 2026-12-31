@@ -65,7 +65,7 @@ export const MyProductsPage: React.FC<MyProductsPageProps> = ({ purchasedDivisio
     setAgencyLoading(true);
     api.get('/packages/my-products',{headers:{Authorization:'Bearer '+agencyToken}})
       .then(({data})=>{if(!cancelled){setAgencyProducts({token:agencyToken,rows:filterScopedProducts(data,'agency')});setAgencyLoading(false);}})
-      .catch(()=>{if(!cancelled){setAgencyProducts({token:null,rows:[]});setAgencyError('Could not verify business account access. Sign in to HireSmart or AI Chiefs.');setAgencyLoading(false);}});
+      .catch(()=>{if(!cancelled){setAgencyProducts({token:null,rows:[]});setAgencyError('Could not verify business account access. Sign in to HireSmart or AI Boardroom.');setAgencyLoading(false);}});
     return ()=>{cancelled=true;};
   },[agencyToken,user?.id]);
   useEffect(()=>{
@@ -87,7 +87,7 @@ export const MyProductsPage: React.FC<MyProductsPageProps> = ({ purchasedDivisio
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
         title="My Products — Workezzy Product Switcher"
-        description="Neutral product switcher for your purchased Workezzy divisions: Cyber THaD, AI Chiefs, and HireSmart."
+        description="Neutral product switcher for your purchased Workezzy divisions: Cyber THaD, AI Boardroom, and HireSmart."
         canonicalPath="/my-products"
       />
 
@@ -169,7 +169,7 @@ export const MyProductsPage: React.FC<MyProductsPageProps> = ({ purchasedDivisio
                 to="/ai-chiefs"
                 className="rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-amber-700 transition"
               >
-                Explore AI Chiefs
+                Explore AI Boardroom
               </Link>
               <Link
                 to="/hiresmart"

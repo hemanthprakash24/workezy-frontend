@@ -22,7 +22,7 @@ switch ($Product) {
     $description='Windows settings checks and optional device connection. Not continuous endpoint protection.'
   }
   'AIChiefs' {
-    $appTitle='Workezzy AI Chiefs'
+    $appTitle='Workezzy AI Boardroom'
     $description='Opens the independent AI CEO or AI Chief Sales Officer web workspace.'
     $entry='AiChiefsEntry.cs'
   }

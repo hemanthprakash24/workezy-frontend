@@ -190,7 +190,7 @@ export const PartnerPortalPage: React.FC = () => {
               Grow with Workezzy.
             </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Authorized Freelancers, Shops, and CCTV Agencies earn transparent, integer-paise audited commissions on verified paid conversions across Cyber THaD, HireSmart, and AI Chiefs.
+              Authorized Freelancers, Shops, and CCTV Agencies earn transparent, integer-paise audited commissions on verified paid conversions across Cyber THaD, HireSmart, and AI Boardroom.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {PARTNER_SEGMENTS.map((seg) => (
@@ -414,7 +414,7 @@ export const PartnerPortalPage: React.FC = () => {
                       [
                         ['cyber_thad', 'Cyber THaD'],
                         ['hiresmart', 'HireSmart'],
-                        ['ai_chiefs', 'AI Chiefs'],
+                        ['ai_chiefs', 'AI Boardroom'],
                         ['general', 'Workezzy Home'],
                       ] as const
                     ).map(([key, label]) => (
@@ -448,7 +448,7 @@ export const PartnerPortalPage: React.FC = () => {
                     >
                       <option value="cyber_thad">Cyber THaD</option>
                       <option value="hiresmart">HireSmart</option>
-                      <option value="ai_chiefs">AI Chiefs</option>
+                      <option value="ai_chiefs">AI Boardroom</option>
                       <option value="general">General</option>
                     </select>
                   </div>
@@ -566,7 +566,7 @@ export const PartnerPortalPage: React.FC = () => {
                     <option value="">All Products</option>
                     <option value="cyber_thad">Cyber THaD</option>
                     <option value="hiresmart">HireSmart</option>
-                    <option value="ai_chiefs">AI Chiefs</option>
+                    <option value="ai_chiefs">AI Boardroom</option>
                   </select>
                   <select
                     value={filterStatus}

@@ -10,7 +10,7 @@ export const AboutPage: React.FC = () => {
     <div className="min-h-[80vh] bg-[#F8FAFC] text-[#0F172A]">
       <SeoHead
         title="About Workezzy — Cybersecurity, AI Leadership & Hiring Intelligence"
-        description="Workezzy is an Indian technology company developing intelligent solutions across Cyber THaD digital safety, AI Chiefs business leadership, and HireSmart recruitment."
+        description="Workezzy is an Indian technology company developing intelligent solutions across Cyber THaD digital safety, AI Boardroom business leadership, and HireSmart recruitment."
         canonicalPath="/about"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -36,7 +36,7 @@ export const AboutPage: React.FC = () => {
               {MERCHANT_IDENTITY.tradingName}
               {MERCHANT_IDENTITY.legalBusinessName ? ` (${MERCHANT_IDENTITY.legalBusinessName})` : ''} is an Indian
               technology company building practical, trustworthy software across three independent divisions:
-              Cyber THaD, AI Chiefs, and HireSmart.
+              Cyber THaD, AI Boardroom, and HireSmart.
             </p>
           </div>
           <div className="lg:col-span-6">
@@ -90,7 +90,7 @@ export const AboutPage: React.FC = () => {
 
           <Link to="/ai-chiefs" className="group rounded-2xl border border-[#DDD6FE] bg-white p-6 transition hover:border-[#8B5CF6] hover:shadow-sm">
             <div className="flex items-center justify-between text-base font-bold text-[#4C1D95]">
-              <span className="flex items-center gap-2"><Bot className="h-5 w-5 text-[#8B5CF6]" /> AI Chiefs</span>
+              <span className="flex items-center gap-2"><Bot className="h-5 w-5 text-[#8B5CF6]" /> AI Boardroom</span>
               <ArrowRight className="h-4 w-4 text-[#8B5CF6] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-sm text-slate-600">

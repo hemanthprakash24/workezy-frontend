@@ -21,12 +21,14 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private var ttsReady = false
     private var isTamil = false
     private val vpnRequestCode = 9001
+    private var showingCompanion = false
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         tts = TextToSpeech(this, this)
-        renderUi()
+        if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") renderUi()
+        else renderLauncher()
     }
 
     override fun onInit(status: Int) {
@@ -42,7 +44,77 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun openProduct(path: String) {
+        val approved = setOf("/cybershield", "/ai-chiefs", "/hiring")
+        if (path !in approved) return
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.workezzy.co.in" + path)))
+        }.onFailure {
+            Toast.makeText(this, "Open workezzy.co.in in your browser.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun renderLauncher() {
+        showingCompanion = false
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 48, 28, 24)
+        }
+        content.addView(TextView(this).apply {
+            text = "Workezzy"
+            textSize = 28f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER
+            setTextColor(android.graphics.Color.rgb(15, 23, 42))
+        })
+        content.addView(TextView(this).apply {
+            text = "Choose your product"
+            textSize = 16f
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, 8, 0, 24)
+        })
+        fun card(title: String, detail: String, color: Int, action: () -> Unit) {
+            val panel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(22, 18, 22, 18)
+                isClickable = true
+                isFocusable = true
+                contentDescription = "$title. $detail"
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(color)
+                    cornerRadius = 22f
+                }
+                setOnClickListener { action() }
+            }
+            panel.addView(TextView(this).apply {
+                text = title
+                textSize = 23f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(android.graphics.Color.WHITE)
+            })
+            panel.addView(TextView(this).apply {
+                text = detail
+                textSize = 15f
+                setTextColor(android.graphics.Color.WHITE)
+                setPadding(0, 6, 0, 0)
+            })
+            val params = LinearLayout.LayoutParams(-1, -2)
+            params.bottomMargin = 16
+            content.addView(panel, params)
+        }
+        card("Cyber THaD", "Scam checks, digital safety and device connection", android.graphics.Color.rgb(6, 78, 59)) { renderUi() }
+        card("AI Boardroom", "AI CEO and AI Chief Sales Officer", android.graphics.Color.rgb(76, 29, 149)) { openProduct("/ai-chiefs") }
+        card("Hiring", "Candidate jobs and HireSmart recruiter workspace", android.graphics.Color.rgb(30, 58, 138)) { openProduct("/hiring") }
+        setContentView(ScrollView(this).apply { addView(content) })
+    }
+
+    @Deprecated("Retain back navigation on supported Android versions")
+    override fun onBackPressed() {
+        if (showingCompanion) renderLauncher() else super.onBackPressed()
+    }
+
     private fun renderUi() {
+        showingCompanion = true
         val prefs = getSharedPreferences("cybershield_auth", Context.MODE_PRIVATE)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -60,6 +132,15 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         content.addView(Button(this).apply {
             text = if (isTamil) "Switch to English" else "தமிழ் மொழிக்கு மாற்றவும்"
             setOnClickListener { isTamil = !isTamil; renderUi() }
+        })
+
+        content.addView(Button(this).apply {
+            text = "Back to products"
+            setOnClickListener { renderLauncher() }
+        })
+        content.addView(Button(this).apply {
+            text = "Review plans / sign in"
+            setOnClickListener { openProduct("/cybershield") }
         })
 
         // Customer pairing: never request account passwords in the native client.

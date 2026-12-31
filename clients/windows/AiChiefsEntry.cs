@@ -11,7 +11,7 @@ namespace WorkezzyLauncher
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new AppForm(
-                "Workezzy AI Chiefs",
+                "Workezzy AI Boardroom",
                 "Launch AI CEO or AI Chief Sales Officer in a dedicated desktop window.",
                 "https://www.workezzy.co.in/ai-chiefs/login?workspace=ai-ceo",
                 "Open AI CEO",

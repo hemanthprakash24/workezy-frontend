@@ -148,7 +148,7 @@ export const PackageBuilderPage: React.FC = () => {
             <Link to="/admin/packages" className="rounded-lg bg-purple-600 px-3 py-1.5 text-white">
               Package Builder
             </Link>
-            <Link to="/admin/ai-chiefs-pricing" className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50">AI Chiefs Pricing</Link>
+            <Link to="/admin/ai-chiefs-pricing" className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50">AI Boardroom Pricing</Link>
             <Link to="/admin/cybershield" className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
               Cyber THaD Management
             </Link>
@@ -270,7 +270,7 @@ export const PackageBuilderPage: React.FC = () => {
           {step === 2 && (
             <section aria-label="Step 2: Select Products" className="space-y-4">
               <h2 className="text-base font-extrabold text-slate-900">
-                Select Products Across Cyber THaD, AI Chiefs &amp; HireSmart
+                Select Products Across Cyber THaD, AI Boardroom &amp; HireSmart
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {(['cybershield', 'ai_chiefs', 'hiresmart'] as DivisionId[]).map((divId) => (
@@ -442,7 +442,7 @@ export const PackageBuilderPage: React.FC = () => {
               <p className="text-xs text-slate-600">
                 Publishing your approved package makes it visible on the public <Link to="/packages" className="text-indigo-600 font-bold underline">/packages</Link> catalog.
               </p>
-              <label className="flex gap-2 items-start text-xs"><input type="checkbox" checked={commercialApproved} onChange={e=>setCommercialApproved(e.target.checked)} /> I commercially approve this catalogue offer. Only supported AI Chiefs-only combinations can use online payment, subject to current checkout mode and server quote; all other combinations are review-only.</label>
+              <label className="flex gap-2 items-start text-xs"><input type="checkbox" checked={commercialApproved} onChange={e=>setCommercialApproved(e.target.checked)} /> I commercially approve this catalogue offer. Only supported AI Boardroom combinations can use online payment, subject to current checkout mode and server quote; all other combinations are review-only.</label>
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"

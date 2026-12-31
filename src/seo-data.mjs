@@ -3,7 +3,7 @@ export const origin = 'https://www.workezzy.co.in';
 export const share = origin + '/workezzy-social.png';
 const products = {
   '/hiresmart': ['HireSmart', 'BusinessApplication'],
-  '/ai-chiefs': ['AI Chiefs', 'BusinessApplication'],
+  '/ai-chiefs': ['AI Boardroom', 'BusinessApplication'],
   '/ai-ceo': ['AI CEO', 'BusinessApplication'],
   '/ai-chief-sales-officer': ['AI Chief Sales Officer', 'BusinessApplication'],
   '/cybershield': ['Cyber THaD', 'SecurityApplication']
@@ -15,7 +15,7 @@ export function metadata(page) {
   const description=page?.description || 'Workezzy account and workspace.';
   const url=page ? origin+page.path : undefined;
   const robots=page?'index, follow, max-snippet:-1, max-image-preview:large':'noindex, nofollow';
-  const alt='Workezzy products — HireSmart, AI Chiefs and Cyber THaD';
+  const alt='Workezzy products — HireSmart, AI Boardroom and Cyber THaD';
   return {title,url,names:{
     description,robots,
     'twitter:card':page?'summary_large_image':undefined,

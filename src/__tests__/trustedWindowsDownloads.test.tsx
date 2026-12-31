@@ -11,7 +11,7 @@ describe('trusted Windows distribution', () => {
     expect(html).not.toMatch(/href="[^"]+\.exe"/);
     expect(html).toContain('Upcoming Protection Upgrades');
     expect(html).toContain('Install Cyber THaD');
-    expect(html).toContain('Install AI Chiefs');
+    expect(html).toContain('Install AI Boardroom');
     expect(html).toContain('Install HireSmart');
     expect(html).toContain('href="/cybershield/dashboard"');
     expect(html).toContain('href="/ai-chiefs/login"');

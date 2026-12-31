@@ -35,10 +35,10 @@ describe('Hybrid Downloads, Dashboard & Super Admin Update Centre', () => {
     );
 
     expect(html).toContain('Cyber THaD Security');
-    expect(html).toContain('AI Chiefs');
+    expect(html).toContain('AI Boardroom');
     expect(html).toContain('HireSmart');
     expect(html).toContain('Install Cyber THaD');
-    expect(html).toContain('Install AI Chiefs');
+    expect(html).toContain('Install AI Boardroom');
     expect(html).toContain('Install HireSmart');
     expect(html).toContain('Set daily check preferences');
     expect(html).not.toContain('Activate Smart Protection');

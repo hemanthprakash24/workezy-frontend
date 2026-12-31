@@ -213,9 +213,9 @@ export const DownloadsPage: React.FC = () => {
     {
       id: 'ai-chiefs' as const,
       division: 'aichiefs' as const,
-      badge: 'WORKEZZY AI CHIEFS',
+      badge: 'WORKEZZY AI BOARDROOM',
       theme: 'aiChiefs' as const,
-      title: tr('AI Chiefs', 'AI தலைவர்கள்'),
+      title: tr('AI Boardroom', 'AI போர்டுரூம்'),
       subtitle: tr(
         'Run AI CEO and AI Chief Sales Officer in a dedicated desktop or mobile app for daily targets, follow-ups, and team updates.',
         'தினசரி இலக்குகள், விற்பனை பின்தொடர்தல் மற்றும் குழு கண்காணிப்புக்கு AI CEO மற்றும் AI Chief Sales Officer.',
@@ -223,7 +223,7 @@ export const DownloadsPage: React.FC = () => {
       borderClass: 'border-[#DDD6FE]',
       headerBg: 'from-[#1E0B3B] to-[#4C1D95] text-white',
       icon: Bot,
-      installLabel: tr('Install AI Chiefs', 'AI Chiefs நிறுவு'),
+      installLabel: tr('Install AI Boardroom', 'AI Boardroom நிறுவு'),
       dashboardRoute: '/ai-chiefs/login',
       btnClass: 'bg-[#4C1D95] hover:bg-[#3E167A] text-white',
       features: [
@@ -232,7 +232,7 @@ export const DownloadsPage: React.FC = () => {
         tr('Works cleanly on desktop and mobile screens', 'கணினி மற்றும் மொபைலில் எளிதாக செயல்படும்'),
       ],
       exploreTo: '/ai-chiefs',
-      exploreLabel: tr('Explore AI Chiefs', 'AI Chiefs பார்க்க'),
+      exploreLabel: tr('Explore AI Boardroom', 'AI Boardroom பார்க்க'),
     },
     {
       id: 'hiresmart' as const,
@@ -298,7 +298,7 @@ export const DownloadsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
-        title="Install Workezzy Apps — Cyber THaD Security, AI Chiefs & HireSmart"
+        title="Install Workezzy Apps — Cyber THaD Security, AI Boardroom & HireSmart"
         description="Check available web apps, installation instructions and device support for Workezzy products."
         canonicalPath="/downloads"
       />
@@ -338,8 +338,8 @@ export const DownloadsPage: React.FC = () => {
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
             {tr(
-              'Install Cyber THaD Security, AI Chiefs, and HireSmart directly on your phone or computer — no complex setup required.',
-              'Cyber THaD பாதுகாப்பு, AI Chiefs மற்றும் HireSmart ஆகியவற்றை உங்கள் கணினி அல்லது மொபைலில் நேரடியாக நிறுவலாம் — சிக்கலான அமைப்பு தேவையில்லை.',
+              'Install Cyber THaD Security, AI Boardroom, and HireSmart directly on your phone or computer — no complex setup required.',
+              'Cyber THaD பாதுகாப்பு, AI Boardroom மற்றும் HireSmart ஆகியவற்றை உங்கள் கணினி அல்லது மொபைலில் நேரடியாக நிறுவலாம் — சிக்கலான அமைப்பு தேவையில்லை.',
             )}
           </p>
 

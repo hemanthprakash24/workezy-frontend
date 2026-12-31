@@ -7,22 +7,42 @@ import { POLICY_VERSION } from '../config/merchantConfig';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../utils/razorpayCheckout';
 import { ReferralCodeBox } from '../components/ReferralCodeBox';
 import type { VerifyPaymentParams } from '../api/paymentApi';
-import { ArrowRight, Bot, CheckCircle2, Clock, CreditCard, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Bot,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  CreditCard,
+  FileBarChart2,
+  MessageSquareWarning,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
-import { AI_CHIEFS_CATALOG, formatInr } from '../data/workezzyCatalog';
+import { AI_CHIEFS_CATALOG, formatInr, type FeatureHighlightIcon } from '../data/workezzyCatalog';
 import { FaqAccordion, ProductBadge, type FaqItem } from '../components/ui/DesignSystem';
 
-
+const FEATURE_ICONS: Record<FeatureHighlightIcon, React.ComponentType<{ className?: string }>> = {
+  target: Target,
+  activity: ClipboardCheck,
+  alert: MessageSquareWarning,
+  trending: TrendingUp,
+  report: FileBarChart2,
+  sliders: SlidersHorizontal,
+};
 
 const money = (amount:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
 const AI_CHIEFS_FAQS: FaqItem[] = [
   {
-    q: 'Do AI Chiefs require HireSmart to run?',
-    a: 'No. AI CEO and AI Chief Sales Officer are standalone products under Workezzy AI Chiefs with independent pricing and workspaces.',
+    q: 'Does AI Boardroom require HireSmart to run?',
+    a: 'No. AI CEO and AI Chief Sales Officer are standalone products under Workezzy AI Boardroom with independent pricing and workspaces.',
   },
   {
     q: 'Does the AI take major business or employment actions on its own?',
-    a: 'No. Automated pulse checks and follow-up reminders run continuously, while consequential decisions (terminations, large discounts, contract changes) require human approval.',
+    a: 'No. Scheduled pulse checks and follow-up reminders run automatically, while consequential decisions (terminations, staffing, budget changes, large discounts, contract changes) require human approval.',
   },
   {
     q: 'Can AI CEO and AI Chief Sales Officer work together?',
@@ -89,8 +109,8 @@ export const AiChiefsPublic: React.FC = () => {
   return (
     <div className="bg-[#F8FAFC] text-[#0F172A] min-h-screen">
       <SeoHead
-        title="AI Chiefs — Your Intelligent Business Leadership Team | Workezzy"
-        description="Compare AI CEO and AI Chief Sales Officer for revenue targets, team performance and sales follow-ups. Review current plan availability."
+        title="AI Boardroom — Your Intelligent Business Leadership Team | Workezzy"
+        description="Compare AI CEO and AI Chief Sales Officer in Workezzy AI Boardroom for revenue targets, team performance and sales follow-ups. Review current plan availability."
         canonicalPath="/ai-chiefs"
       />
 
@@ -100,7 +120,7 @@ export const AiChiefsPublic: React.FC = () => {
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 py-1 text-xs font-bold text-[#FDE68A]">
               <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>AI Chiefs — Intelligent Business Management</span>
+              <span>AI Boardroom — Intelligent Business Management</span>
             </div>
             <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight">
               Your Intelligent Business Leadership Team
@@ -145,7 +165,7 @@ export const AiChiefsPublic: React.FC = () => {
             <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl">
               <img
                 src="/images/workezzy/ai-chiefs-showcase.jpg"
-                alt="AI Chiefs executive leadership dashboard, revenue target arc, and sales pipeline"
+                alt="AI Boardroom executive leadership dashboard, revenue target arc, and sales pipeline"
                 loading="eager"
                 decoding="async"
                 className="aspect-[16/10] w-full object-cover"
@@ -160,10 +180,10 @@ export const AiChiefsPublic: React.FC = () => {
         <div className="flex items-center justify-between gap-3 mb-6">
           <div>
             <ProductBadge theme="aiChiefs">Available products</ProductBadge>
-            <h2 className="mt-2 text-2xl font-extrabold text-slate-900">Active AI Chiefs</h2>
+            <h2 className="mt-2 text-2xl font-extrabold text-slate-900">Active AI Boardroom Agents</h2>
           </div>
           <span className="rounded-full bg-[#F3E8FF] border border-[#DDD6FE] px-3 py-1 text-xs font-bold text-[#4C1D95]">
-            {availableChiefs.length} AI Chief products
+            {availableChiefs.length} AI Boardroom plans
           </span>
         </div>
 
@@ -219,14 +239,36 @@ export const AiChiefsPublic: React.FC = () => {
                     </p>
                   </div>
 
-                  <ul className="mt-5 space-y-2 text-xs text-slate-700">
-                    {chief.capabilities.map((cap) => (
-                      <li key={cap} className="flex items-start gap-2">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#8B5CF6] mt-0.5" aria-hidden="true" />
-                        <span>{cap}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {chief.featureHighlights && chief.featureHighlights.length > 0 ? (
+                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {chief.featureHighlights.map((item) => {
+                        const Icon = FEATURE_ICONS[item.icon] || CheckCircle2;
+                        return (
+                          <div
+                            key={item.title}
+                            className="flex items-start gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-3"
+                          >
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F3E8FF] text-[#4C1D95]">
+                              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-slate-900 leading-snug">{item.title}</p>
+                              <p className="mt-0.5 text-[11px] text-slate-600 leading-relaxed">{item.detail}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <ul className="mt-5 space-y-2 text-xs text-slate-700">
+                      {chief.capabilities.map((cap) => (
+                        <li key={cap} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#8B5CF6] mt-0.5" aria-hidden="true" />
+                          <span>{cap}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 <div className="mt-6 flex flex-wrap gap-2.5">
@@ -263,7 +305,7 @@ export const AiChiefsPublic: React.FC = () => {
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
         <div className="mb-5">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Roadmap</p>
-          <h2 className="mt-1 text-xl font-extrabold text-slate-900">Planned Future AI Chiefs</h2>
+          <h2 className="mt-1 text-xl font-extrabold text-slate-900">Planned Future AI Boardroom Roles</h2>
         </div>
 
         {payMsg && (
@@ -295,10 +337,10 @@ export const AiChiefsPublic: React.FC = () => {
 
       {/* FAQ & Support */}
       <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8 space-y-6">
-        <h2 className="text-2xl font-extrabold text-slate-900 text-center">AI Chiefs FAQ</h2>
+        <h2 className="text-2xl font-extrabold text-slate-900 text-center">AI Boardroom FAQ</h2>
         <FaqAccordion items={AI_CHIEFS_FAQS} />
         <div className="text-center text-xs text-slate-500">
-          Need help configuring AI Chiefs for your team?{' '}
+          Need help configuring AI Boardroom for your team?{' '}
           <Link to="/contact" className="font-bold text-[#4C1D95] hover:underline">
             Contact Support
           </Link>

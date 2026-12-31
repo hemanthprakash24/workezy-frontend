@@ -47,16 +47,17 @@ describe('Workezzy Three-Division Platform Architecture', () => {
     expect(html).toContain('Protect what matters.');
     expect(html).toContain('href="/cybershield"');
 
-    expect(html).toContain('AI Chiefs');
+    expect(html).toContain('AI Boardroom');
     expect(html).toContain('Your intelligent business leadership team.');
     expect(html).toContain('href="/ai-chiefs"');
 
     expect(html).toContain('HireSmart');
     expect(html).toContain('The intelligence behind every hire.');
+    expect(html).toContain('href="/hiring"');
     expect(html).toContain('href="/hiresmart"');
 
     // Featured cards show product benefits before the company introduction.
-    for (const label of ['Digital safety', 'AI business leadership', 'Hiring intelligence', 'Explore Cyber THaD', 'Explore AI Chiefs', 'Explore HireSmart']) {
+    for (const label of ['Digital safety', 'AI business leadership', 'Jobs &amp; HireSmart ATS', 'Explore Cyber THaD', 'Explore AI Boardroom', 'Explore Hiring']) {
       expect(html).toContain(label);
       expect(html.indexOf(label)).toBeLessThan(html.indexOf('Technology that makes life and business simpler.'));
     }
@@ -74,7 +75,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
     expect(html).toContain('href="/candidate/login"');
   });
 
-  it('renders /ai-chiefs with available and planned AI Chiefs, independent pricing, and workspace links', () => {
+  it('renders /ai-chiefs with available and planned AI Boardroom, independent pricing, and workspace links', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/ai-chiefs']}>
         <AiChiefsPublic />
@@ -84,7 +85,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
     expect(html).toContain('AI CEO');
     expect(html).toContain('AI Chief Sales Officer');
     expect(html).toContain('Available');
-    expect(html).toContain('Planned Future AI Chiefs');
+    expect(html).toContain('Planned Future AI Boardroom Roles');
     expect(html).toContain('AI Finance Officer');
     expect(html).toContain('AI Operations Officer');
     expect(html).toContain('Independent Pricing');
@@ -120,7 +121,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
 
     expect(cyberOnlyHtml).toContain('Cyber THaD');
     expect(cyberOnlyHtml).toContain('href="/cybershield/dashboard"');
-    expect(cyberOnlyHtml).not.toContain('Open AI Chiefs');
+    expect(cyberOnlyHtml).not.toContain('Open AI Boardroom');
     expect(cyberOnlyHtml).not.toContain('Open HireSmart');
     expect(cyberOnlyHtml).not.toContain('HireSmartSidebar');
     expect(cyberOnlyHtml).not.toContain('Talent Search');
@@ -131,7 +132,7 @@ describe('Workezzy Three-Division Platform Architecture', () => {
       </MemoryRouter>,
     );
 
-    expect(aiChiefsOnlyHtml).toContain('AI Chiefs');
+    expect(aiChiefsOnlyHtml).toContain('AI Boardroom');
     expect(aiChiefsOnlyHtml).not.toContain('Open Cyber THaD');
     expect(aiChiefsOnlyHtml).not.toContain('Open HireSmart');
   });

@@ -3,7 +3,7 @@
   "trailingSlash": false,
   "redirects": [
     {"source": "/index.html", "destination": "/", "permanent": true},
-    {"source": "/:page(about|contact|hiresmart|ai-chiefs|ai-ceo|ai-chief-sales-officer|cybershield|pricing|downloads|faq|talent-search|application-screening|private-cv-screening|requirement-feasibility|skill-passport|job-assist|jobs|academy|demo|privacy-policy|terms-and-conditions|refund-policy|cancellation-policy|shipping-and-delivery-policy|grievance-redressal|packages|partners).html", "destination": "/:page", "permanent": true},
+    {"source": "/:page(about|contact|hiring|hiresmart|ai-chiefs|ai-ceo|ai-chief-sales-officer|cybershield|pricing|downloads|faq|talent-search|application-screening|private-cv-screening|requirement-feasibility|skill-passport|job-assist|jobs|academy|demo|privacy-policy|terms-and-conditions|refund-policy|cancellation-policy|shipping-and-delivery-policy|grievance-redressal|packages|partners).html", "destination": "/:page", "permanent": true},
     {"source": "/downloads/Workezzy-AI-Chiefs-Desktop.exe", "destination": "/downloads", "permanent": false},
     {"source": "/downloads/Workezzy-HireSmart-Desktop.exe", "destination": "/downloads", "permanent": false},
     {"source": "/downloads/Workezzy-CyberShield-Windows.exe", "destination": "/downloads", "permanent": false},
@@ -22,6 +22,10 @@
     {
       "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/hiring",
+      "destination": "/hiring.html"
     },
     {
       "source": "/hiresmart",
@@ -132,7 +136,7 @@
       "destination": "/partners.html"
     },
     {
-      "source": "/((?!.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$)(?:(?:agency|admin|candidate)(?:/.*)?|(?:jobs|academy)/.+|hiresmart/(?:login|register)|ai-chiefs/(?:login|invite)|work/invite|my-work|cybershield/dashboard|my-products|beat-workezzy|resume-readiness))",
+      "source": "/((?!.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|map|xml|txt|webmanifest|html|apk|exe|zip)$)(?:(?:agency|admin|candidate)(?:/.*)?|(?:jobs|academy)/.+|hiresmart/(?:login|register)|ai-chiefs/(?:login|invite)|work/invite|my-work|app|cybershield/dashboard|my-products|beat-workezzy|resume-readiness))",
       "destination": "/spa.html"
     }
   ],

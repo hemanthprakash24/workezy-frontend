@@ -273,7 +273,7 @@ export const PartnerCommissionAdminPage: React.FC = () => {
                 <select value={product} onChange={(e) => setProduct(e.target.value as any)} className="rounded-lg border border-slate-300 px-3 py-2">
                   <option value="cyber_thad">Cyber THaD</option>
                   <option value="hiresmart">HireSmart</option>
-                  <option value="ai_chiefs">AI Chiefs</option>
+                  <option value="ai_chiefs">AI Boardroom</option>
                   <option value="*">All Products (*)</option>
                 </select>
                 <input value={skuOrPlan} onChange={(e) => setSkuOrPlan(e.target.value)} placeholder="SKU or *" className="rounded-lg border border-slate-300 px-3 py-2" />

@@ -17,7 +17,7 @@ try {
  </style><header><img src="data:image/png;base64,${brand}">www.workezzy.co.in</header>
  <h1>AI for hiring, management<br>and cybersecurity</h1>
  <section><article style="--color:#57e6ca"><strong>HireSmart</strong>Intelligent Hiring OS</article>
- <article style="--color:#afa1ff"><strong>AI Chiefs</strong>Business management</article>
+ <article style="--color:#afa1ff"><strong>AI Boardroom</strong>Business management</article>
  <article style="--color:#ffc765"><strong>Cyber THaD</strong>Digital safety</article></section>`);
  await page.screenshot({path:fileURLToPath(asset('workezzy-social.png'))});
 } finally {await browser.close()}

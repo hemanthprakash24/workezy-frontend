@@ -56,11 +56,11 @@ const FEATURED_PRODUCT_CARDS = [
   },
   {
     id: 'ai-chiefs',
-    name: 'AI Chiefs',
+    name: 'AI Boardroom',
     category: 'AI business leadership',
     description: 'Plan revenue, manage team goals and follow up on your sales pipeline.',
     image: '/images/workezzy/ai-chiefs-showcase.jpg',
-    cta: 'Explore AI Chiefs',
+    cta: 'Explore AI Boardroom',
     to: '/ai-chiefs',
     icon: Bot,
     cardClass:
@@ -70,13 +70,13 @@ const FEATURED_PRODUCT_CARDS = [
     arrowClass: 'text-[#FDE68A]',
   },
   {
-    id: 'hiresmart',
-    name: 'HireSmart',
-    category: 'Hiring intelligence',
-    description: 'Analyze job descriptions, screen CVs and identify relevant talent.',
+    id: 'hiring',
+    name: 'Hiring',
+    category: 'Jobs & HireSmart ATS',
+    description: 'Browse verified jobs as a Candidate or sign in to HireSmart as a Recruiter.',
     image: '/images/workezzy/hiresmart-showcase.jpg',
-    cta: 'Explore HireSmart',
-    to: '/hiresmart',
+    cta: 'Explore Hiring',
+    to: '/hiring',
     icon: Briefcase,
     cardClass:
       'border-[#38BDF8]/30 bg-gradient-to-br from-[#0F1B3D] to-[#1E3A8A] text-white hover:border-[#38BDF8] hover:shadow-blue-950/30',
@@ -107,7 +107,7 @@ const WHY_WORKEZZY = [
   },
   {
     title: 'Independent product access',
-    desc: 'Use Cyber THaD, AI Chiefs, or HireSmart separately without buying unrelated tools.',
+    desc: 'Use Cyber THaD, AI Boardroom, or HireSmart separately without buying unrelated tools.',
     icon: Layers,
   },
   {
@@ -143,21 +143,21 @@ const PARTNER_TYPES = [
 ] as const;
 
 const HOME_FAQS: FaqItem[] = [
-    { q: 'What is Workezzy?', a: 'Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.' },
+    { q: 'What is Workezzy?', a: 'Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Boardroom and Cyber THaD.' },
   {
-    q: 'Can I buy Cyber THaD, AI Chiefs, or HireSmart separately?',
+    q: 'Can I buy Cyber THaD, AI Boardroom, or HireSmart separately?',
     a: 'Each product is independent. Check availability before subscribing. Cyber THaD checkout is currently closed.',
   },
   {
     q: 'Do you offer combination packages if I need more than one product?',
-    a: 'Yes. Visit Workezzy Packages to compare active bundles across Cyber THaD, AI Chiefs, and HireSmart.',
+    a: 'Yes. Visit Workezzy Packages to compare active bundles across Cyber THaD, AI Boardroom, and HireSmart.',
   },
   {
     q: 'Is Cyber THaD available in regional Indian languages?',
     a: 'Yes. Cyber THaD supports English, Hindi, Tamil, Malayalam, Telugu, and Kannada with simple visual guidance.',
   },
   {
-    q: 'How do AI Chiefs work alongside my team?',
+    q: 'How does AI Boardroom work alongside my team?',
     a: 'AI CEO and AI Chief Sales Officer track targets, pipeline follow-ups, and daily updates automatically while keeping human approval required for major decisions.',
   },
 ];
@@ -182,8 +182,8 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="bg-[#FAF7F2] text-[#0F172A]">
       <SeoHead
-        title="Workezzy | HireSmart, AI Chiefs & Cyber THaD"
-        description="Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD."
+        title="Workezzy | HireSmart, AI Boardroom & Cyber THaD"
+        description="Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Boardroom and Cyber THaD."
         canonicalPath="/"
         jsonLd={homepageJsonLd}
       />
@@ -207,7 +207,7 @@ export const LandingPage: React.FC = () => {
               <span className="sr-only">Workezzy. </span>Run. Grow. Protect.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Chiefs and Cyber THaD.
+              Workezzy is an AI-powered technology platform offering intelligent recruitment, AI business management and cybersecurity through HireSmart, AI Boardroom and Cyber THaD.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
@@ -230,7 +230,7 @@ export const LandingPage: React.FC = () => {
               <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-[#121836] shadow-2xl shadow-black/50 animate-wz-float">
                 <img
                   src="/images/workezzy/hero-ecosystem.jpg"
-                  alt="Workezzy connected technology ecosystem across Cyber THaD security, AI Chiefs intelligence, and HireSmart talent"
+                  alt="Workezzy connected technology ecosystem across Cyber THaD security, AI Boardroom intelligence, and HireSmart talent"
                   loading="lazy"
                   decoding="async"
                   className="aspect-[16/10] w-full object-cover"
@@ -378,20 +378,20 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. AI Chiefs Product Showcase (Deep Royal Violet & Gold Band) */}
+      {/* 8. AI Boardroom Product Showcase (Deep Royal Violet & Gold Band) */}
       <section className="bg-gradient-to-br from-[#1E0B3B] via-[#3B1373] to-[#4C1D95] text-white py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="order-2 lg:order-1 lg:col-span-6">
             <ImageContainer
               src="/images/workezzy/ai-chiefs-showcase.jpg"
-              alt="AI Chiefs executive leadership dashboard, revenue target arc, and sales pipeline"
+              alt="AI Boardroom executive leadership dashboard, revenue target arc, and sales pipeline"
               className="aspect-[16/10] border-[#F59E0B]/35 shadow-2xl"
             />
           </div>
 
           <div className="order-1 lg:order-2 lg:col-span-6">
             <span className="inline-flex items-center rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FDE68A]">
-              WORKEZZY AI CHIEFS
+              WORKEZZY AI BOARDROOM
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Your intelligent business leadership team.
@@ -424,7 +424,7 @@ export const LandingPage: React.FC = () => {
                 to="/ai-chiefs"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] px-6 py-2.5 text-sm font-extrabold text-[#1E0B3B] hover:brightness-105 transition shadow-lg"
               >
-                Discover AI Chiefs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Discover AI Boardroom <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -540,12 +540,12 @@ export const LandingPage: React.FC = () => {
                 More products. Better savings.
               </h2>
               <p className="mt-3 text-sm sm:text-base text-slate-300">
-                Select individual products or combine Cyber THaD, AI Chiefs, and HireSmart in flexible packages configured for your needs.
+                Select individual products or combine Cyber THaD, AI Boardroom, and HireSmart in flexible packages configured for your needs.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-bold">
                 <span className="rounded-full bg-[#10B981]/20 px-3 py-1 text-[#A7F3D0]">Cyber THaD</span>
                 <span className="text-slate-400">+</span>
-                <span className="rounded-full bg-[#8B5CF6]/25 px-3 py-1 text-[#E9E5FF]">AI Chiefs</span>
+                <span className="rounded-full bg-[#8B5CF6]/25 px-3 py-1 text-[#E9E5FF]">AI Boardroom</span>
                 <span className="text-slate-400">+</span>
                 <span className="rounded-full bg-[#38BDF8]/20 px-3 py-1 text-[#BAE6FD]">HireSmart</span>
               </div>
@@ -611,7 +611,7 @@ export const LandingPage: React.FC = () => {
               Explore Cyber THaD device tools
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
-              Use AI Chiefs &amp; HireSmart in any browser. Windows installers are pending trusted publisher signing.
+              Use AI Boardroom &amp; HireSmart in any browser. Windows installers are pending trusted publisher signing.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

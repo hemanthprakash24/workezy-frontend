@@ -8,6 +8,8 @@ import { PublicGuide, ProductNotes } from './pages/PublicGuide';
 import { SeoRouteHead } from './components/SeoHead';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
+const AppLauncherPage = lazy(() => import('./pages/AppLauncherPage').then(m => ({default: m.AppLauncherPage})));
+const HiringGatewayPage = lazy(() => import('./pages/HiringGatewayPage').then(m => ({default: m.HiringGatewayPage})));
 const PublicSolutionPage = lazy(() => import('./pages/PublicSolutionPage').then(m => ({default: m.PublicSolutionPage})));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({default: m.NotFoundPage})));
 import {
@@ -91,6 +93,11 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+const AppOnlyHidden: React.FC<React.PropsWithChildren> = ({children}) => {
+  const {pathname} = useLocation();
+  return pathname.replace(/\/$/, '') === '/app' ? null : <>{children}</>;
+};
+
 export const App: React.FC = () => {
   useEffect(() => {
     warmupBackend();
@@ -101,11 +108,13 @@ export const App: React.FC = () => {
       <ScrollToTop />
       <SeoRouteHead />
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-        <Navbar />
+        <AppOnlyHidden><Navbar /></AppOnlyHidden>
         <main className="flex-1">
           <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/app" element={<AppLauncherPage />} />
+            <Route path="/hiring" element={<HiringGatewayPage />} />
             <Route path="/talent-search" element={<PublicSolutionPage slug="talent-search" />} />
             <Route path="/application-screening" element={<PublicSolutionPage slug="application-screening" />} />
             <Route path="/private-cv-screening" element={<PublicSolutionPage slug="private-cv-screening" />} />
@@ -408,10 +417,10 @@ export const App: React.FC = () => {
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-          <ProductNotes />
+          <AppOnlyHidden><ProductNotes /></AppOnlyHidden>
           </Suspense>
         </main>
-        <Footer />
+        <AppOnlyHidden><Footer /></AppOnlyHidden>
       </div>
     </Router>
   );

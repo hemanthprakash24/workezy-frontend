@@ -2,7 +2,7 @@ import {Link, useLocation} from 'react-router-dom';
 import pages from '../seo-pages.json';
 
 const destinations = [
-  ['/hiresmart','HireSmart'], ['/ai-chiefs','AI Chiefs'], ['/ai-ceo','AI CEO'],
+  ['/hiresmart','HireSmart'], ['/ai-chiefs','AI Boardroom'], ['/ai-ceo','AI CEO'],
   ['/ai-chief-sales-officer','AI Chief Sales Officer'], ['/cybershield','Cyber THaD'],
   ['/pricing','Pricing'], ['/downloads','Downloads'], ['/about','About'], ['/contact','Contact'], ['/faq','FAQ']
 ];
@@ -15,10 +15,10 @@ export function PublicGuide(){
   return <article className="bg-slate-50">
     <header className="bg-slate-950 text-white">
       <div className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
-        <Link to={questions ? '/' : '/ai-chiefs'} className="font-semibold text-indigo-200 hover:underline">{questions?'Workezzy':'AI Chiefs'}</Link>
+        <Link to={questions ? '/' : '/ai-chiefs'} className="font-semibold text-indigo-200 hover:underline">{questions?'Workezzy':'AI Boardroom'}</Link>
         <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">{page.heading}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-200">{page.description}</p>
-        {!questions && <Link to="/ai-chiefs" className="mt-6 inline-block rounded-xl bg-white px-5 py-3 font-semibold text-indigo-800">Compare AI Chiefs plans</Link>}
+        {!questions && <Link to="/ai-chiefs" className="mt-6 inline-block rounded-xl bg-white px-5 py-3 font-semibold text-indigo-800">Compare AI Boardroom plans</Link>}
       </div>
     </header>
     {questions && <div className="mx-auto max-w-5xl divide-y divide-slate-200 px-5 py-6">

@@ -66,7 +66,7 @@ await check('Cyber THaD public price catalog',async()=>{
   const d=await r.json();requireThat(d.paidOnly===true&&d.freeTrialsAvailable===false&&Array.isArray(d.plans),'Invalid public catalog');
   return {checkoutMode:d.checkoutMode,checkoutEnabled:d.checkoutEnabled,plans:d.plans.length,renewalType:d.renewalType};
 });
-await check('AI Chiefs public payment status',async()=>{
+await check('AI Boardroom public payment status',async()=>{
   const r=await get(api+'/api/payments/ai-chiefs/public-readiness');requireThat(r.ok,'HTTP '+r.status);
   const d=await r.json();requireThat(d.success===true&&d.products,'Invalid readiness status');
   return {checkoutMode:d.checkoutMode,products:d.products};

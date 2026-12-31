@@ -17,7 +17,7 @@ test('public route rewrites match generated output and exclude static assets',()
  const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));for(const p of pages){const rule=config.rewrites.find(r=>r.source===p.path);assert.equal(rule?.destination,p.path==='/'?'/index.html':p.path+'.html');}
  assert.equal(config.rewrites.at(-1).destination,'/spa.html');assert.match(config.rewrites.at(-1).source,/xml\|txt/);
  const fallback=new RegExp('^'+config.rewrites.at(-1).source+'$');
- for(const path of ['/agency/services','/agency/my-work','/my-work','/work/invite','/ai-chiefs/invite','/admin','/candidate','/cybershield/dashboard','/ai-chiefs/login'])assert.ok(fallback.test(path));
+ for(const path of ['/app','/agency/services','/agency/my-work','/my-work','/work/invite','/ai-chiefs/invite','/admin','/candidate','/cybershield/dashboard','/ai-chiefs/login'])assert.ok(fallback.test(path));
  assert.ok(!fallback.test('/nonexistent-public-page'));
 });
 test('the static entity graph and crawler files agree with the public catalog',()=>{
@@ -31,7 +31,7 @@ test('the static entity graph and crawler files agree with the public catalog',(
    if(node['@type']==='Product'){assert.equal(node.offers.priceCurrency,'INR');assert.ok(html.includes(node.offers.price.toFixed(2)))}
   }
   if(page.path==='/'){
-   assert.deepEqual(graph.filter(n=>n['@type']==='SoftwareApplication').map(n=>n.name).sort(),['AI Chiefs','Cyber THaD','HireSmart']);
+   assert.deepEqual(graph.filter(n=>n['@type']==='SoftwareApplication').map(n=>n.name).sort(),['AI Boardroom','Cyber THaD','HireSmart']);
    assert.ok(graph.every(n=>n['@type']!=='SoftwareApplication'||n.operatingSystem==='Web Browser'));
    const org=graph.find(n=>n['@type']==='Organization');
    assert.equal(org?.name,'Workezzy');

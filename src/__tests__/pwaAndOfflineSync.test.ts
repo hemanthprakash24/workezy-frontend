@@ -39,6 +39,7 @@ describe('manifest.webmanifest', () => {
     expect(manifest.short_name).toBe('Workezzy');
     expect(manifest.id).toBe('/');
     expect(manifest.scope).toBe('/');
+    expect(manifest.start_url).toBe('/app');
     expect(manifest.display).toBe('standalone');
 
     const maskableIcon = manifest.icons.find(
@@ -48,11 +49,11 @@ describe('manifest.webmanifest', () => {
 
     const shortcutUrls = manifest.shortcuts.map((s: { url: string }) => s.url);
     expect(shortcutUrls).toEqual(
-      expect.arrayContaining(['/cybershield/dashboard', '/ai-chiefs', '/hiresmart'])
+      expect.arrayContaining(['/cybershield/dashboard', '/ai-chiefs', '/hiring', '/hiresmart'])
     );
   });
 
-  it('provides independent installable manifests & icons for Cyber THaD, HireSmart, and AI Chiefs', () => {
+  it('provides independent installable manifests & icons for Cyber THaD, HireSmart, and AI Boardroom', () => {
     const specs = [
       { file: 'manifest-cybershield.webmanifest', id: '/cybershield', startUrl: '/cybershield/dashboard', icon: '/pwa-cybershield.svg' },
       { file: 'manifest-hiresmart.webmanifest', id: '/hiresmart', startUrl: '/hiresmart', icon: '/pwa-hiresmart.svg' },

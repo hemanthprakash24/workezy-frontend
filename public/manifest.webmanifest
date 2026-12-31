@@ -2,8 +2,8 @@
   "id": "/",
   "name": "Workezzy",
   "short_name": "Workezzy",
-  "description": "Workezzy offers HireSmart for recruitment, AI Chiefs for business management and Cyber THaD for cybersecurity.",
-  "start_url": "/",
+  "description": "Workezzy offers Cyber THaD for cybersecurity, AI Boardroom for business management, and Hiring (Candidate jobs & HireSmart ATS).",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#10162F",
@@ -31,9 +31,9 @@
       ]
     },
     {
-      "name": "AI Chiefs",
-      "short_name": "AI Chiefs",
-      "description": "Open AI Chiefs workspace",
+      "name": "AI Boardroom",
+      "short_name": "AI Boardroom",
+      "description": "Open AI Boardroom workspace",
       "url": "/ai-chiefs",
       "icons": [
         {
@@ -44,7 +44,20 @@
       ]
     },
     {
-      "name": "HireSmart",
+      "name": "Hiring",
+      "short_name": "Hiring",
+      "description": "Browse jobs or open HireSmart recruiter ATS",
+      "url": "/hiring",
+      "icons": [
+        {
+          "src": "/workezzy-logo.png?v=3e5424f2",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "HireSmart (Recruiter)",
       "short_name": "HireSmart",
       "description": "Open HireSmart recruitment suite",
       "url": "/hiresmart",
@@ -52,7 +65,8 @@
         {
           "src": "/workezzy-logo.png?v=3e5424f2",
           "sizes": "512x512",
-          "type": "image/png"
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     }
