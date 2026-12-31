@@ -48,6 +48,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private var lastJobsList: List<JSONObject> = emptyList()
     private var lastJobQuery: String = ""
     private var lastJobCity: String = ""
+    private var lastJobExp: String = "all"
     private var selectedJob: JSONObject? = null
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(
@@ -138,15 +139,16 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(accentHex))
+            fitsSystemWindows = true
         }
 
         val homeBtn = TextView(this).apply {
             text = "Home"
-            textSize = 12.5f
+            textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(7), dp(12), dp(7))
+            setPadding(dp(11), dp(6), dp(11), dp(6))
             isClickable = true
             isFocusable = true
             background = GradientDrawable().apply {
@@ -168,11 +170,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
         val backBtn = TextView(this).apply {
             text = "\u2190 Back"
-            textSize = 13.5f
+            textSize = 12.5f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(7), dp(12), dp(7))
+            setPadding(dp(11), dp(6), dp(11), dp(6))
             isClickable = true
             isFocusable = true
             background = GradientDrawable().apply {
@@ -186,15 +188,28 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
         bar.addView(backBtn)
 
-        bar.addView(TextView(this).apply {
-            text = title
-            textSize = 16f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setPadding(dp(12), 0, dp(8), 0)
-            maxLines = 1
+        // Centered Workezzy logo badge in every in-app page header
+        val centerBox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val logoPill = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(10).toFloat()
+            }
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        logoPill.addView(ImageView(this).apply {
+            setImageResource(R.drawable.workezzy_logo)
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = title
+            layoutParams = FrameLayout.LayoutParams(dp(92), dp(22))
         })
+        centerBox.addView(logoPill)
+        bar.addView(centerBox)
         bar.addView(homeBtn)
         root.addView(bar)
 
@@ -266,14 +281,19 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    // Hide corporate web header/footer inside the native app shell so navigation stays native
+                    // Hide duplicate web header/footer and remove excess top white padding inside the native app shell
                     view?.evaluateJavascript(
                         """
                         (function(){
                           if (document.getElementById('wz-native-shell-css')) return;
                           var s = document.createElement('style');
                           s.id = 'wz-native-shell-css';
-                          s.textContent = 'header.sticky, body footer { display: none !important; }';
+                          s.textContent = [
+                            'header.sticky, body footer { display: none !important; }',
+                            'main { padding-top: 12px !important; padding-bottom: 24px !important; min-height: auto !important; }',
+                            'main > section { margin-top: 0 !important; padding-top: 18px !important; padding-bottom: 18px !important; }',
+                            'main a[href="/ai-chiefs"] { display: none !important; }'
+                          ].join('\n');
                           document.head.appendChild(s);
                         })();
                         """.trimIndent(),
@@ -1039,6 +1059,42 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         searchCard.addView(roleInput)
         searchCard.addView(cityInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
+        // Years of Experience filter dropdown
+        val expLabels = arrayOf("Any Experience", "0 – 2 Years", "3 – 5 Years", "6 – 10 Years", "10+ Years")
+        val expValues = arrayOf("all", "0-2", "3-5", "6-10", "10+")
+        val expSpinner = Spinner(this).apply {
+            adapter = object : ArrayAdapter<String>(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, expLabels) {
+                override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                    val v = super.getView(position, convertView, parent) as TextView
+                    v.setTextColor(Color.WHITE)
+                    v.textSize = 14f
+                    v.setPadding(dp(12), dp(10), dp(12), dp(10))
+                    return v
+                }
+            }
+            val initialIdx = expValues.indexOf(lastJobExp).coerceAtLeast(0)
+            setSelection(initialIdx)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#07152E"))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.parseColor("#4D38BDF8"))
+            }
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    lastJobExp = expValues[position]
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+        searchCard.addView(TextView(this).apply {
+            text = "Years of Experience"
+            textSize = 11.5f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#93C5FD"))
+            setPadding(dp(2), dp(10), 0, dp(4))
+        })
+        searchCard.addView(expSpinner, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
         val statusText = TextView(this).apply {
             text = if (lastJobsList.isEmpty()) "Tap Search to load live openings." else "${lastJobsList.size} openings"
             textSize = 12f
@@ -1131,6 +1187,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     val params = mutableListOf("limit=20", "page=1")
                     if (q.isNotEmpty()) params.add("search=" + URLEncoder.encode(q, "UTF-8"))
                     if (c.isNotEmpty()) params.add("location=" + URLEncoder.encode(c, "UTF-8"))
+                    when (lastJobExp) {
+                        "0-2" -> { params.add("minExp=0"); params.add("maxExp=2") }
+                        "3-5" -> { params.add("minExp=3"); params.add("maxExp=5") }
+                        "6-10" -> { params.add("minExp=6"); params.add("maxExp=10") }
+                        "10+" -> { params.add("minExp=10") }
+                    }
                     val url = URL("https://workezy-backend.onrender.com/api/jobs/public?" + params.joinToString("&"))
                     val conn = (url.openConnection() as HttpURLConnection).apply {
                         requestMethod = "GET"
@@ -1176,6 +1238,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
         setContentView(ScrollView(this).apply {
             isFillViewport = true
+            fitsSystemWindows = true
             setBackgroundColor(Color.parseColor("#07152E"))
             addView(content)
         })
@@ -1225,6 +1288,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
         setContentView(ScrollView(this).apply {
             isFillViewport = true
+            fitsSystemWindows = true
             setBackgroundColor(Color.parseColor("#07152E"))
             addView(content)
         })
