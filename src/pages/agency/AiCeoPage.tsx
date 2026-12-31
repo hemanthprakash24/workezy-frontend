@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AiChiefsSidebar } from '../../components/AiChiefsSidebar';
+import { ReferralCodeBox } from '../../components/ReferralCodeBox';
 import { useAuthStore } from '../../store/authStore';
 import { ExecutiveInsights } from '../../components/ExecutiveInsights';
 import { workezzy3Api } from '../../api/workezzy3Api';
@@ -166,7 +167,7 @@ export const AiCeoPage: React.FC = () => {
             <button type="submit" className="rounded-lg bg-violet-700 px-3 py-2 text-sm font-bold text-white">Save employee profile</button>
           </form><p role="status" className="text-sm text-slate-600">{rosterMsg}</p>
         </section>}
-        {independent&&!dashboard&&error&&<Link to="/ai-chiefs?purchase=ai-ceo" className="inline-flex rounded-lg bg-violet-700 px-4 py-2 text-sm font-bold text-white">Review AI CEO subscription</Link>}
+        {independent&&!dashboard&&error&&<div className="space-y-3"><ReferralCodeBox product="ai_chiefs" skuOrPlan="ai-ceo" /><Link to="/ai-chiefs?purchase=ai-ceo" className="inline-flex rounded-lg bg-violet-700 px-4 py-2 text-sm font-bold text-white">Review AI CEO subscription</Link></div>}
         {pulseSummary && (
           <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950 space-y-1.5">
             <div className="font-bold">

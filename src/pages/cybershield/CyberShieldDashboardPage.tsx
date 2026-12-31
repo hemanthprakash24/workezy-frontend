@@ -27,6 +27,7 @@ import {
 import api from '../../api/cyberCustomerApi';
 import {clearCyberCustomerSession,getCyberCustomerSession,onCyberCustomerSessionChange,saveCyberCustomerSession} from '../../store/cyberCustomerSession';
 import { getCyberQuote, getCyberPaymentStatus, openCyberCheckout, type CyberQuote } from '../../utils/cyberCustomerCheckout';
+import { ReferralCodeBox } from '../../components/ReferralCodeBox';
 import { CheckoutConsentBox } from '../../components/CheckoutConsentBox';
 import {CyberCustomerProtectionTools,type CustomerHealthSnapshot} from '../../components/cybershield/CyberCustomerProtectionTools';
 import { translateDashboardText } from '../../data/cyberDashboardText';
@@ -1365,6 +1366,7 @@ export const CyberShieldDashboardPage: React.FC = () => {
                   <p className="font-semibold">{currentQuote.plan.name}</p>
                   <p className="text-sm">{translate('Plan amount')}: ₹{currentQuote.bill.basePriceRupees.toLocaleString('en-IN')} + GST ₹{currentQuote.bill.gstAmountRupees.toLocaleString('en-IN')}</p>
                   <p className="font-extrabold">{translate('Total payable')}: ₹{currentQuote.bill.totalAmountRupees.toLocaleString('en-IN')}</p>
+                  <ReferralCodeBox product="cyber_thad" skuOrPlan={currentQuote.plan.code} />
                   {currentQuote.mode === 'test' && <p className="text-xs text-amber-900">{translate('Test payment only. No real money will be collected.')}</p>}
                   {currentQuote.checkoutEnabled && <CheckoutConsentBox accepted={checkoutAccepted} onChange={setCheckoutAccepted} productLabel={currentQuote.plan.name}/>}
                 </>}

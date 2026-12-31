@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import { workezzy3Api, ExchangePlanId } from '../../api/workezzy3Api';
 import { paymentApi } from '../../api/paymentApi';
+import { ReferralCodeBox } from '../../components/ReferralCodeBox';
 import { Handshake, Lock, ShieldCheck, Send, CheckCircle2, XCircle, MessageSquare, AlertTriangle } from 'lucide-react';
 
 export const ExchangePage: React.FC = () => {
@@ -184,6 +185,7 @@ export const ExchangePage: React.FC = () => {
               </ul>
             </div>
 
+            <ReferralCodeBox product="hiresmart" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {(catalog?.plans || []).map((p: any) => (
                 <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between">

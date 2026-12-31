@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { CheckoutConsentBox } from '../components/CheckoutConsentBox';
 import { POLICY_VERSION } from '../config/merchantConfig';
 import { startRazorpayCheckout, retryRazorpayVerification } from '../utils/razorpayCheckout';
+import { ReferralCodeBox } from '../components/ReferralCodeBox';
 import type { VerifyPaymentParams } from '../api/paymentApi';
 import { ArrowRight, Bot, CheckCircle2, Clock, CreditCard, Sparkles } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
@@ -166,6 +167,7 @@ export const AiChiefsPublic: React.FC = () => {
           </span>
         </div>
 
+        <ReferralCodeBox product="ai_chiefs" skuOrPlan={quote?.sku} className="mb-6" />
         {quote && <div className="mb-6 rounded-2xl border border-violet-200 bg-white p-5 space-y-3" aria-live="polite">
           <h3 className="font-bold">{quote.sku==='ai-ceo'?'AI CEO':'AI Chief Sales Officer'} subscription</h3>
           <p>Plan amount: {money(quote.bill.basePriceRupees)} + GST {money(quote.bill.gstAmountRupees)}</p>

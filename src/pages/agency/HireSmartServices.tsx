@@ -15,6 +15,7 @@ import { agencyApi } from '../../api/agencyApi';
 import { HireSmartSidebar } from '../../components/HireSmartSidebar';
 import type { VerifyPaymentParams } from '../../api/paymentApi';
 import { retryRazorpayVerification, startRazorpayCheckout } from '../../utils/razorpayCheckout';
+import { ReferralCodeBox } from '../../components/ReferralCodeBox';
 
 export const HireSmartServices: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
@@ -433,6 +434,7 @@ export const HireSmartServices: React.FC = () => {
                   <dt>GST ({gstRate}%)</dt><dd>{inr(tax)}</dd>
                   <dt className="font-bold">Total due</dt><dd className="font-bold">{inr(subtotal + tax)}</dd>
                 </dl> : <p role="alert" className="text-rose-700">Enter a whole number from 1 to 100.</p>}
+                <ReferralCodeBox product="hiresmart" skuOrPlan={selection.packageType} />
                 <button type="submit" disabled={!validCount || busy || !!pending} className="w-full rounded-xl bg-indigo-600 py-3 font-bold text-white disabled:opacity-50">
                   {busy ? 'Opening checkout…' : validCount ? `Pay ${inr(subtotal + tax)} via Razorpay` : 'Pay via Razorpay'}
                 </button>

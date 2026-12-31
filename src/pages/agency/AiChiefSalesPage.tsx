@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { AiChiefsSidebar } from '../../components/AiChiefsSidebar';
+import { ReferralCodeBox } from '../../components/ReferralCodeBox';
 import {
   AlertTriangle,
   Bot,
@@ -358,6 +359,7 @@ export const AiChiefSalesPage: React.FC = () => {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
               <h2 className="text-lg font-bold text-slate-900">2. Review paid AI CSO subscription</h2>
               <p className="text-sm text-slate-600">Use official checkout to review the current price and taxes. Verified payment automatically activates your subscription. A manual payment reference is not required.</p>
+              <ReferralCodeBox product="ai_chiefs" skuOrPlan="ai-cso" />
               <Link to="/ai-chiefs?purchase=ai-cso" className="inline-flex rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">Review plan and pay</Link>
             </section>
           </div>
