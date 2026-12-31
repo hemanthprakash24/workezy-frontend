@@ -87,6 +87,7 @@ export const MyWorkPortalPage: React.FC = () => {
   const [invitePosition, setInvitePosition] = useState('Team Member');
   const [inviteIsSales, setInviteIsSales] = useState(false);
   const [createdInviteToken, setCreatedInviteToken] = useState<string | null>(null);
+  const [coverageEdits, setCoverageEdits] = useState<Record<string, Record<string, string>>>({});
 
   const portalRole = context?.employee?.portalRole || 'employee';
   const isLeadOrAbove = ['owner', 'admin', 'hr', 'manager', 'lead'].includes(portalRole);
@@ -555,8 +556,6 @@ export const MyWorkPortalPage: React.FC = () => {
                         <option value="none">No Collection</option>
                         <option value="booked">Booked Value</option>
                         <option value="invoiced">Invoiced</option>
-                        <option value="payment_verified">Payment Verified</option>
-                        <option value="refunded">Refunded</option>
                       </select>
                     </div>
                   )}
@@ -884,27 +883,67 @@ export const MyWorkPortalPage: React.FC = () => {
                 <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
                   <h2 className="text-base font-bold text-slate-900">Coverage & Handover Plans</h2>
                   {coveragePlans.map((p) => (
-                    <div key={p._id} className="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-4">
-                      <div className="text-xs space-y-1">
-                        <p className="font-bold text-slate-900">
-                          {p.targetDate} ({p.planType}) — Coverage {p.availableStaffCount}/{p.totalStaffCount} ({p.coverageRatioPct}%)
-                        </p>
-                        <p className="text-slate-600">{p.revisedTargetNote}</p>
+                    <div key={p._id} className="rounded-xl border border-slate-200 p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="text-xs space-y-1">
+                          <p className="font-bold text-slate-900">
+                            {p.targetDate} ({p.planType}) — Coverage {p.availableStaffCount}/{p.totalStaffCount} ({p.coverageRatioPct}%)
+                          </p>
+                          <p className="text-slate-600">{p.revisedTargetNote}</p>
+                        </div>
+                        {!p.leadConfirmed ? (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const edits = coverageEdits[p._id] || {};
+                              const leadReassignments = Object.entries(edits)
+                                .filter(([, toUid]) => Boolean(toUid))
+                                .map(([leadId, reassignedToUserId]) => ({ leadId, reassignedToUserId }));
+                              await workPortalApi.confirmCoveragePlan(
+                                p._id,
+                                leadReassignments.length > 0 ? { leadReassignments } : {}
+                              );
+                              flash('Coverage plan & reassignments confirmed.');
+                              await loadAll();
+                            }}
+                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shrink-0"
+                          >
+                            Confirm Handover
+                          </button>
+                        ) : (
+                          <span className="text-xs font-semibold text-emerald-700">Confirmed</span>
+                        )}
                       </div>
-                      {!p.leadConfirmed ? (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await workPortalApi.confirmCoveragePlan(p._id);
-                            flash('Coverage plan & reassignments confirmed.');
-                            await loadAll();
-                          }}
-                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shrink-0"
-                        >
-                          Confirm Handover
-                        </button>
-                      ) : (
-                        <span className="text-xs font-semibold text-emerald-700">Confirmed</span>
+                      {(p.affectedLeads || []).length > 0 && (
+                        <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                          {p.affectedLeads.map((al: any) => (
+                            <div key={String(al.leadId)} className="flex items-center justify-between gap-2 text-xs">
+                              <span className="text-slate-700">
+                                Lead: <strong>{al.customerName}</strong> ({al.company})
+                              </span>
+                              {!p.leadConfirmed && (
+                                <select
+                                  aria-label={`Reassign ${al.customerName}`}
+                                  value={coverageEdits[p._id]?.[String(al.leadId)] ?? String(al.suggestedToUserId || '')}
+                                  onChange={(e) =>
+                                    setCoverageEdits((prev) => ({
+                                      ...prev,
+                                      [p._id]: { ...(prev[p._id] || {}), [String(al.leadId)]: e.target.value },
+                                    }))
+                                  }
+                                  className="rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                                >
+                                  <option value="">Select teammate</option>
+                                  {employees.map((emp) => (
+                                    <option key={String(emp.userId)} value={String(emp.userId)}>
+                                      {emp.fullName}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       )}
                     </div>
                   ))}
@@ -926,6 +965,30 @@ export const MyWorkPortalPage: React.FC = () => {
                           {r.verifiedMetrics.domainTasksCompleted} • Verified Rev: ₹
                           {(r.verifiedMetrics.netVerifiedRevenuePaise / 100).toLocaleString('en-IN')}
                         </p>
+                        {['owner', 'admin'].includes(portalRole) &&
+                          (r.events || [])
+                            .filter((ev: any) => ev.collectionStage === 'booked' || ev.collectionStage === 'invoiced')
+                            .map((ev: any) => (
+                              <div key={ev._id} className="mt-1.5 flex items-center justify-between bg-white rounded-lg border border-slate-200 px-2.5 py-1">
+                                <span>
+                                  {ev.customerName} ({ev.collectionStage}): ₹{((ev.valuePaise || 0) / 100).toLocaleString('en-IN')}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await workPortalApi.reconcileActivity(ev._id, {
+                                      collectionStage: 'payment_verified',
+                                      referenceNote: 'Verified in Work Portal',
+                                    });
+                                    flash('Payment verified and reconciled.');
+                                    await loadAll();
+                                  }}
+                                  className="rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white"
+                                >
+                                  Verify Payment
+                                </button>
+                              </div>
+                            ))}
                       </div>
                     ))}
                   </div>
