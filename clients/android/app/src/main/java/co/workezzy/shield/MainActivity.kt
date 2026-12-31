@@ -276,7 +276,16 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     val allowedHost = host == "www.workezzy.co.in" ||
                         host == "workezzy.co.in" ||
                         host.endsWith(".razorpay.com")
-                    return !allowedHost
+                    if (!allowedHost) return true
+                    val reqPath = uri.path.orEmpty()
+                    if ((host == "www.workezzy.co.in" || host == "workezzy.co.in") && (reqPath.isEmpty() || reqPath == "/")) {
+                        runOnUiThread {
+                            destroyWebView()
+                            renderLauncher()
+                        }
+                        return true
+                    }
+                    return false
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -292,7 +301,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                             'header.sticky, body footer { display: none !important; }',
                             'main { padding-top: 12px !important; padding-bottom: 24px !important; min-height: auto !important; }',
                             'main > section { margin-top: 0 !important; padding-top: 18px !important; padding-bottom: 18px !important; }',
-                            'main a[href="/ai-chiefs"] { display: none !important; }'
+                            'main a[href="/ai-chiefs"], a[href="/"] { display: none !important; }'
                           ].join('\n');
                           document.head.appendChild(s);
                         })();
