@@ -1,3 +1,4 @@
+import { classifyQuickScamRisk } from '../../utils/cyberQuickCheck';
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -272,20 +273,15 @@ function analyzeQuickInput(raw: string, lang: CyberLang): {
   risk: 'HIGH' | 'MEDIUM' | 'LOW';
   message: string;
 } {
-  const text = raw.trim().toLowerCase();
-  const hasHighRiskWords = /upi|collect|pin|otp|kyc|refund|lottery|prize|digital\s*arrest|cbi|police|customs/.test(text);
-  const hasSuspiciousLink = /http:\/\/|bit\.ly|tinyurl|t\.co|\.apk|ngrok/.test(text);
-  const hasQrLure = /qr|scan\s*to\s*receive|paytm|gpay|phonepe/.test(text);
-
-  const hits = [hasHighRiskWords, hasSuspiciousLink, hasQrLure].filter(Boolean).length;
-  if (hits >= 2) {
+  const risk = classifyQuickScamRisk(raw);
+  if (risk === 'HIGH') {
     return {
       risk: 'HIGH',
       message:
         translateDashboardText(lang, 'High risk: Do not click, scan, or share OTP/PIN. Call 1930 if money was debited.', TAMIL_WARNING_TEXT),
     };
   }
-  if (hits === 1) {
+  if (risk === 'MEDIUM') {
     return {
       risk: 'MEDIUM',
       message:

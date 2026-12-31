@@ -67,6 +67,13 @@ export const AiChiefSalesPage: React.FC = () => {
     try {
       const cfg = await api.get('/ai-cso/config').then((r) => r.data);
       setConfigData(cfg);
+      if (cfg.workspace) {
+        const saved = cfg.workspace;
+        setCompanyName(saved.companyName || '');
+        setIndustry(saved.industry || '');
+        setAnnualTargetInr(Number(saved.annualRevenueTargetPaise || 0) / 100);
+        setSalesStrategy(saved.salesStrategy || '');
+      }
 
       if (cfg.workspace?.subscriptionStatus === 'active') {
         if (view === 'owner') {

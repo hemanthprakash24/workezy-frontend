@@ -265,15 +265,15 @@ export const CyberShieldPublic: React.FC = () => {
       {/* Emerald / Teal Split-Screen Hero */}
       <section className="bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#0D9488] text-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="flex items-center justify-between mb-10">
-            <div className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-10">
+            <div className="inline-flex min-w-0 max-w-full items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-[#D1FAE5]">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span>{t.brand}</span>
+              <span className="min-w-0 break-words">{t.brand}</span>
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
+            <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">
               <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
               <select
                 id="cybershield-language"
@@ -292,15 +292,15 @@ export const CyberShieldPublic: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D1FAE5]">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-6">
+              <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D1FAE5]">
                 Cyber THaD — Intelligent Cybersecurity
               </span>
-              <h1 className="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              <h1 className="mt-4 break-words [overflow-wrap:anywhere] text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                 {i18n.headline}
               </h1>
-              <p className="mt-4 text-lg sm:text-xl font-medium text-[#D1FAE5]">
+              <p className="mt-4 break-words [overflow-wrap:anywhere] text-lg sm:text-xl font-medium text-[#D1FAE5]">
                 {i18n.subheading}
               </p>
               <p className="mt-3 text-sm sm:text-base text-emerald-100/90 leading-relaxed">
@@ -317,7 +317,7 @@ export const CyberShieldPublic: React.FC = () => {
                 </Link>
               </div>
             </div>
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl">
                 <img
                   src="/images/workezzy/cybershield-showcase.jpg"

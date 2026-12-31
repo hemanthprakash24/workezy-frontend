@@ -86,6 +86,8 @@ export const MyWorkPortalPage: React.FC = () => {
   const [inviteRole, setInviteRole] = useState<'employee' | 'lead' | 'manager' | 'hr' | 'admin'>('employee');
   const [invitePosition, setInvitePosition] = useState('Team Member');
   const [inviteIsSales, setInviteIsSales] = useState(false);
+  const [inviteLead, setInviteLead] = useState('');
+  const [inviteManager, setInviteManager] = useState('');
   const [createdInviteToken, setCreatedInviteToken] = useState<string | null>(null);
   const [coverageEdits, setCoverageEdits] = useState<Record<string, Record<string, string>>>({});
 
@@ -107,6 +109,7 @@ export const MyWorkPortalPage: React.FC = () => {
       ]);
       setContext(ctx);
       setMyWork(mw);
+      setPlanNotes(mw?.morningPlan?.notes || '');
       setThreads(th.threads || []);
       setMyLeaves(lv.leaves || []);
       setMorningBrief(brief);
@@ -175,9 +178,18 @@ export const MyWorkPortalPage: React.FC = () => {
   const handleSaveMorningPlan = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const savedTasks = Array.isArray(myWork?.morningPlan?.domainTasks) ? myWork.morningPlan.domainTasks : [];
+      const nextTask = taskTitle.trim();
+      const domainTasks = nextTask ? [...savedTasks, { id: crypto.randomUUID(), title: nextTask, completed: false }] : savedTasks;
+      const savedPlan = myWork?.morningPlan || {};
       await workPortalApi.saveMorningPlan({
         notes: planNotes,
-        domainTasks: taskTitle.trim() ? [{ id: `t-${Date.now()}`, title: taskTitle.trim(), completed: false }] : [],
+        domainTasks,
+        plannedTargets: savedPlan.plannedTargets || {},
+        plannedContacts: savedPlan.plannedContacts || [],
+        plannedAppointments: savedPlan.plannedAppointments || [],
+        expectedCollectionsPaise: savedPlan.expectedCollectionsPaise || 0,
+        plannedFieldVisits: savedPlan.plannedFieldVisits || [],
       });
       setTaskTitle('');
       flash('Morning plan saved.');
@@ -329,9 +341,13 @@ export const MyWorkPortalPage: React.FC = () => {
         portalRole: inviteRole,
         positionTitle: invitePosition,
         isSalesRole: inviteIsSales,
+        reportingLeadUserId: inviteLead || undefined,
+        managerUserId: inviteManager || undefined,
       });
       setInviteEmail('');
       setInviteName('');
+      setInviteLead('');
+      setInviteManager('');
       if (res.inviteToken) setCreatedInviteToken(res.inviteToken);
       flash(res.integratedExistingUser ? 'Existing user integrated into Work Portal!' : 'Employee invitation created.');
       await loadAll();
@@ -473,6 +489,13 @@ export const MyWorkPortalPage: React.FC = () => {
                 {/* Morning Plan */}
                 <form onSubmit={handleSaveMorningPlan} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
                   <h2 className="text-base font-bold text-slate-900">1. Morning Plan</h2>
+                  {Array.isArray(myWork?.morningPlan?.domainTasks) && myWork.morningPlan.domainTasks.length > 0 && (
+                    <ul aria-label="Saved morning tasks" className="space-y-1 rounded-xl bg-violet-50 px-3 py-2 text-sm text-slate-800">
+                      {myWork.morningPlan.domainTasks.map((task: any, index: number) => (
+                        <li key={task.id || index} className="break-words">{task.title}</li>
+                      ))}
+                    </ul>
+                  )}
                   <input
                     value={taskTitle}
                     onChange={(e) => setTaskTitle(e.target.value)}
@@ -483,6 +506,7 @@ export const MyWorkPortalPage: React.FC = () => {
                     value={planNotes}
                     onChange={(e) => setPlanNotes(e.target.value)}
                     rows={2}
+                    aria-label="Morning plan notes"
                     placeholder="Morning plan notes, expected collections, appointments..."
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
@@ -1089,6 +1113,7 @@ export const MyWorkPortalPage: React.FC = () => {
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <select
+                      aria-label="Employee role"
                       value={inviteRole}
                       onChange={(e) => setInviteRole(e.target.value as any)}
                       className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
@@ -1106,6 +1131,22 @@ export const MyWorkPortalPage: React.FC = () => {
                       className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
                     />
                   </div>
+                  <label className="block text-xs font-semibold text-slate-700">Reporting lead
+                    <select aria-label="Reporting lead" value={inviteLead} onChange={(e) => setInviteLead(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                      <option value="">Use organization default</option>
+                      {employees.filter((emp: any) => ['owner','admin','hr','manager','lead'].includes(emp.portalRole)).map((emp: any) => (
+                        <option key={String(emp.userId)} value={String(emp.userId)}>{emp.fullName} ({emp.portalRole})</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold text-slate-700">Reporting manager
+                    <select aria-label="Reporting manager" value={inviteManager} onChange={(e) => setInviteManager(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                      <option value="">Use organization default</option>
+                      {employees.filter((emp: any) => ['owner','admin','hr','manager'].includes(emp.portalRole)).map((emp: any) => (
+                        <option key={String(emp.userId)} value={String(emp.userId)}>{emp.fullName} ({emp.portalRole})</option>
+                      ))}
+                    </select>
+                  </label>
                   <label className="flex items-center gap-2 text-xs text-slate-700">
                     <input
                       type="checkbox"
