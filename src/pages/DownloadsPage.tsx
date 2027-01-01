@@ -54,6 +54,37 @@ const DEFAULT_RELEASE_STATUS: HybridReleaseStatus = {
   releaseNotes: null,
 };
 
+/** Preview binaries must never be offered as a verified commercial release.
+ * A platform approval flag alone cannot validate an arbitrary executable URL.
+ * Only approved official-store listings can be linked, with the known Android
+ * package identifier and a Microsoft Store product identifier.
+ */
+export function approvedNativeStoreUrl(
+  platform: 'windows' | 'android',
+  approved: boolean,
+  rawUrl: string | null | undefined,
+): string | null {
+  if (!approved || !rawUrl) return null;
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    if (platform === 'android') {
+      return url.hostname === 'play.google.com'
+        && url.pathname === '/store/apps/details'
+        && url.searchParams.getAll('id').length === 1
+        && url.searchParams.get('id') === 'co.workezzy.shield'
+        ? 'https://play.google.com/store/apps/details?id=co.workezzy.shield'
+        : null;
+    }
+    const productId = /^\/detail\/([a-z0-9]{12})\/?$/i.exec(url.pathname)?.[1];
+    return url.hostname === 'apps.microsoft.com' && productId
+      ? 'https://apps.microsoft.com/detail/' + productId
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 type DetectedOS = 'Windows' | 'Android' | 'macOS' | 'Linux' | 'iOS' | 'Desktop / Mobile';
 type DetectedBrowser = 'Edge' | 'Firefox' | 'Chrome' | 'Safari' | 'Browser';
 
@@ -83,6 +114,8 @@ export const DownloadsPage: React.FC = () => {
   const [activatingSmart, setActivatingSmart] = useState(false);
   const [releaseStatus, setReleaseStatus] = useState<HybridReleaseStatus>(DEFAULT_RELEASE_STATUS);
 
+  const windowsStoreUrl = approvedNativeStoreUrl('windows', releaseStatus.nativeWindowsApproved, releaseStatus.nativeWindowsUrl);
+  const androidStoreUrl = approvedNativeStoreUrl('android', releaseStatus.nativeAndroidApproved, releaseStatus.nativeAndroidUrl);
   const tr = (en: string, ta: string) => (lang === 'ta' ? ta : en);
 
   const platform = useMemo(
@@ -338,8 +371,8 @@ export const DownloadsPage: React.FC = () => {
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
             {tr(
-              'Install Cyber THaD Security, AI Boardroom, and HireSmart directly on your phone or computer — no complex setup required.',
-              'Cyber THaD பாதுகாப்பு, AI Boardroom மற்றும் HireSmart ஆகியவற்றை உங்கள் கணினி அல்லது மொபைலில் நேரடியாக நிறுவலாம் — சிக்கலான அமைப்பு தேவையில்லை.',
+              'Install the Workezzy web apps from your browser on your phone or computer. Native device protection is not yet commercially released.',
+              'உங்கள் கைபேசி அல்லது கணினியில் உலாவி மூலம் Workezzy இணையச் செயலிகளை நிறுவலாம். சாதனத்தின் தொடர்ச்சியான பாதுகாப்பு இன்னும் வணிக வெளியீட்டுக்கு தயாராகவில்லை.',
             )}
           </p>
 
@@ -463,8 +496,8 @@ export const DownloadsPage: React.FC = () => {
             {tr('Clear Protection Disclosure:', 'தெளிவான பாதுகாப்பு தகவல்:')}
           </strong>{' '}
           {tr(
-            'Cyber THaD Security currently provides online scam, phishing link, QR, account, and daily 8:00 PM security assessments. It does not replace your device’s built-in antivirus for local file scanning until our verified native apps are released.',
-            'Cyber THaD பாதுகாப்பு தற்போது ஆன்லைன் மோசடி, போலி இணைப்பு, QR, கணக்கு மற்றும் தினசரி இரவு 8:00 மணி பாதுகாப்பு மதிப்பீடுகளை வழங்குகிறது. சரிபார்க்கப்பட்ட கணினி/மொபைல் செயலிகள் வெளியாகும் வரை உங்கள் சாதனத்தின் உள்ளமைந்த வைரஸ் தடுப்பு தொடர்ந்து செயல்படும்.',
+            'Cyber THaD Security currently provides online scam, phishing link, QR, account, and daily 8:00 PM security assessments. It does not replace built-in device antivirus or continuously monitor your device.',
+            'Cyber THaD இணைய மோசடி, சந்தேக இணைப்பு, QR, கணக்கு மற்றும் தினசரி இரவு 8:00 மணி பாதுகாப்பு மதிப்பீடுகளை வழங்குகிறது. இது உங்கள் சாதனத்தின் உள்ளமைந்த வைரஸ் தடுப்பு மென்பொருளுக்கு மாற்றாகவோ தொடர்ச்சியான சாதனக் கண்காணிப்பாகவோ செயல்படாது.',
           )}
         </div>
 
@@ -512,35 +545,31 @@ export const DownloadsPage: React.FC = () => {
           <div className="mt-4 space-y-3 text-xs text-slate-700 leading-relaxed">
             <p>
               {tr(
-                'Verified Windows, Android, and Browser Guard store releases will appear here automatically once ready. Existing subscribers will be notified automatically and receive included upgrades at no extra cost.',
-                'சரிபார்க்கப்பட்ட Windows, Android மற்றும் Browser Guard பதிப்புகள் தயாரானதும் இங்கே தானாகத் தோன்றும். தற்போதைய சந்தாதாரர்களுக்கு தானாக அறிவிக்கப்பட்டு கூடுதல் கட்டணமின்றி வழங்கப்படும்.',
+                'Earlier Windows and Android preview binaries are withdrawn. Only approved official store listings are offered below. Until those releases are ready, use the supported browser apps; continuous device protection is unavailable.',
+                'முந்தைய Windows மற்றும் Android முன்னோட்ட நிறுவிகள் திரும்பப் பெறப்பட்டுள்ளன. அங்கீகரிக்கப்பட்ட அதிகாரப்பூர்வ செயலி அங்காடி இணைப்புகள் மட்டுமே இங்கு வழங்கப்படும். அவை தயாராகும் வரை உலாவிச் செயலிகளைப் பயன்படுத்தவும்; தொடர்ச்சியான சாதனப் பாதுகாப்பு தற்போது கிடைக்காது.',
               )}
             </p>
-            {(releaseStatus.nativeWindowsApproved && releaseStatus.nativeWindowsUrl) ||
-            (releaseStatus.nativeAndroidApproved && releaseStatus.nativeAndroidUrl) ||
-            (releaseStatus.browserEdgeApproved && releaseStatus.browserEdgeUrl) ||
-            (releaseStatus.browserFirefoxApproved && releaseStatus.browserFirefoxUrl) ||
-            (releaseStatus.browserChromeApproved && releaseStatus.browserChromeUrl) ? (
+            {windowsStoreUrl || androidStoreUrl ? (
               <div className="flex flex-wrap gap-2 pt-1">
-                {releaseStatus.nativeWindowsApproved && releaseStatus.nativeWindowsUrl && (
+                {windowsStoreUrl && (
                   <a
-                    href={releaseStatus.nativeWindowsUrl}
+                    href={windowsStoreUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 font-bold text-white"
                   >
-                    {tr('Download Verified Windows App', 'சரிபார்க்கப்பட்ட Windows செயலி')}
+                    {tr('View Windows on Microsoft Store', 'Microsoft Store-ல் Windows செயலியைப் பார்க்கவும்')}
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 )}
-                {releaseStatus.nativeAndroidApproved && releaseStatus.nativeAndroidUrl && (
+                {androidStoreUrl && (
                   <a
-                    href={releaseStatus.nativeAndroidUrl}
+                    href={androidStoreUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 font-bold text-white"
                   >
-                    {tr('Download Verified Android App', 'சரிபார்க்கப்பட்ட Android செயலி')}
+                    {tr('View Android on Google Play', 'Google Play-ல் Android செயலியைப் பார்க்கவும்')}
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 )}

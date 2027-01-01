@@ -7,6 +7,7 @@
     {"source": "/downloads/Workezzy-AI-Chiefs-Desktop.exe", "destination": "/downloads", "permanent": false},
     {"source": "/downloads/Workezzy-HireSmart-Desktop.exe", "destination": "/downloads", "permanent": false},
     {"source": "/downloads/Workezzy-CyberShield-Windows.exe", "destination": "/downloads", "permanent": false},
+    {"source": "/downloads/workezzy-cybershield-android.apk", "destination": "/downloads", "permanent": false},
     {
       "source": "/privacy",
       "destination": "/privacy-policy",
