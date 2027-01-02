@@ -49,5 +49,6 @@ test('compiled route HTML is present and sitemap includes only approved routes',
  const dist=resolve('dist');
  const locations=[...readFileSync(resolve(dist,'sitemap.xml'),'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1]);assert.deepEqual(locations,pages.map(p=>origin+p.path));
  for(const page of pages){const html=readFileSync(resolve(dist,page.path==='/'?'index.html':page.path.slice(1)+'.html'),'utf8');assert.ok(html.includes('href="'+origin+page.path+'"'));assert.ok(!html.includes('SEO_HEAD_START'));assert.ok(html.includes(page.heading));}
+ assert.doesNotMatch(readFileSync(resolve(dist,'sitemap.xml'),'utf8'),/<lastmod>/);
  assert.match(readFileSync(resolve(dist,'spa.html'),'utf8'),/noindex, nofollow/);
 });

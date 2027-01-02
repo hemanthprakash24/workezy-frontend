@@ -12,10 +12,9 @@ export function writeCrawlerFiles(dir,pages,origin){
  write('llms-full.txt',summary+'\n\n'+list.map(p=>['## '+p.heading,origin+p.path,p.description,
   ...(p.sections||[]).map(s=>'### '+s.heading+'\n\n'+s.text),
   ...(p.faqs||[]).map(q=>'### '+q.question+'\n\n'+q.answer)].join('\n\n')).join('\n\n'));
- const lastmod=new Date().toISOString().slice(0,10);
  const urls=pages.map(({path})=>{
   if(!/^\/[a-z0-9/-]*$/.test(path)||path.includes('//')||/^\/(admin|agency|candidate|api|my-products|app)(\/|$)/.test(path))throw Error('Unsafe sitemap path '+path);
-  return '<url><loc>'+origin+path+'</loc><lastmod>'+lastmod+'</lastmod></url>';
+  return '<url><loc>'+origin+path+'</loc></url>';
  });
  write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>');
 }
